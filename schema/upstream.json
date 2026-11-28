@@ -73,9 +73,9 @@
     },
     {
       "id": "fastmcp-docs",
-      "url": "https://gofastmcp.com/servers/skills.md",
+      "url": "https://gofastmcp.com/docs/servers/skills.md",
       "extract": "markdown-sections",
-      "params": {"headings": ["Where skills come from", "Read skills from a client", "Current limits"]}
+      "params": {"headings": ["## Skill definitions", "## Serving skills", "## Discovering and reading skills"]}
     },
     {
       "id": "fastmcp-pypi",
