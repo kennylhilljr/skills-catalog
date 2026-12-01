@@ -5,7 +5,7 @@
   {"id": "claude-haiku-5-5", "vendor": "anthropic", "status": "current", "replacement": null},
   {"id": "claude-opus-4-8", "vendor": "anthropic", "status": "current", "replacement": null},
   {"id": "claude-haiku-4-5-20251001", "vendor": "anthropic", "status": "current", "replacement": null},
-  {"id": "claude-sonnet-4-5-20250929", "vendor": "anthropic", "status": "deprecated", "replacement": "claude-sonnet-5-5"},
+  {"id": "claude-sonnet-4-5-20250929", "vendor": "anthropic", "status": "retired", "replacement": "claude-sonnet-5-5"},
   {"id": "claude-opus-4-1-20250805", "vendor": "anthropic", "status": "retired", "replacement": "claude-opus-4-8"},
   {"id": "claude-opus-4-20250514", "vendor": "anthropic", "status": "retired", "replacement": "claude-opus-4-8"},
   {"id": "claude-sonnet-4-20250514", "vendor": "anthropic", "status": "retired", "replacement": "claude-sonnet-5-5"},
