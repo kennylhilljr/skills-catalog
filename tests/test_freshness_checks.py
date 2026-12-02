@@ -165,6 +165,27 @@ class ModelTests(Base):
             self.assertEqual(set(m), {'id', 'vendor', 'status', 'replacement'})
             self.assertIn(m['status'], ('current', 'deprecated', 'retired'))
 
+    def test_models_table_consistent(self):
+        with open(os.path.join(ROOT, 'freshness', 'models.json')) as handle:
+            table = json.load(handle)
+        ids = [m['id'] for m in table]
+        self.assertEqual(len(ids), len(set(ids)))
+        status = {m['id']: m['status'] for m in table}
+        for m in table:
+            if m['status'] == 'deprecated':
+                self.assertEqual(status.get(m['replacement']), 'current', m['id'])
+            elif m['replacement'] in status:
+                self.assertEqual(status[m['replacement']], 'current', m['id'])
+
+    def test_models_table_minor_version_not_flagged(self):
+        with open(os.path.join(ROOT, 'freshness', 'models.json')) as handle:
+            table = json.load(handle)
+        folder = self.make('a-skill', body='Use gpt-realtime-2.1 and gpt-live-1.1.\n')
+        self.assertEqual(checks.check_models(folder, 'a-skill', table), [])
+        folder = self.make('b-skill', body='Use gpt-realtime-2 here.\n')
+        out = checks.check_models(folder, 'b-skill', table)
+        self.assertEqual([f['fix']['new'] for f in out], ['Use gpt-realtime-2.1 here.'])
+
 
 class PathTests(Base):
     def test_missing_reference(self):
