@@ -24,6 +24,8 @@
   {"id": "gpt-6.1-terra", "vendor": "openai", "status": "current", "replacement": null},
   {"id": "gpt-6-sol", "vendor": "openai", "status": "current", "replacement": null},
   {"id": "gpt-6-luna", "vendor": "openai", "status": "current", "replacement": null},
+  {"id": "gpt-realtime-2.1", "vendor": "openai", "status": "current", "replacement": null},
+  {"id": "gpt-live-1.1", "vendor": "openai", "status": "current", "replacement": null},
   {"id": "gpt-5", "vendor": "openai", "status": "deprecated", "replacement": "gpt-6.2-sol"},
   {"id": "gpt-5-mini", "vendor": "openai", "status": "deprecated", "replacement": "gpt-6.1-terra"},
   {"id": "gpt-5-nano", "vendor": "openai", "status": "deprecated", "replacement": "gpt-6-luna"},

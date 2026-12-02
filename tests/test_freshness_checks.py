@@ -172,7 +172,9 @@ class ModelTests(Base):
         self.assertEqual(len(ids), len(set(ids)))
         status = {m['id']: m['status'] for m in table}
         for m in table:
-            if m['replacement'] in status:
+            if m['status'] == 'deprecated':
+                self.assertEqual(status.get(m['replacement']), 'current', m['id'])
+            elif m['replacement'] in status:
                 self.assertEqual(status[m['replacement']], 'current', m['id'])
 
     def test_models_table_minor_version_not_flagged(self):
