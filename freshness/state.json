@@ -2,7 +2,9 @@
   "alerts": {
     "1783435ab0c065699fd20387f79ce18f8a8e28f6aba656294aefc767c4b54001": {
       "announced": true,
-      "clean_runs": [],
+      "clean_runs": [
+        "mac-20261204T113005Z"
+      ],
       "closed_at": null,
       "dwell_state": "actions-run",
       "evidence_sha": "ce919b5b10500d7719cefa80c2567184e50657daaf97e1029e9f93cf15580ef4",
@@ -47,25 +49,25 @@
     }
   },
   "classifier": {
-    "calls": 0,
-    "day": "2026-12-03"
+    "calls": 5,
+    "day": "2026-12-04"
   },
   "cli": {
     "claude": {
-      "checked_at": "2026-12-03T11:32:40Z",
+      "checked_at": "2026-12-04T11:30:06Z",
       "installed": "2.1.330",
-      "latest": null
+      "latest": "2.1.336"
     },
     "codex": {
-      "checked_at": "2026-12-03T11:32:40Z",
+      "checked_at": "2026-12-04T11:30:06Z",
       "installed": "0.169.1",
-      "latest": "0.173.0"
+      "latest": "0.174.0"
     }
   },
   "dwell_pings": {},
   "findings": {
     "0598050ce88713d960333e4caaa1b99b5ea584dcdfd80838d2b4c7363504d81d": {
-      "evidence_sha": "8c0550fa07c50a04bf8c1aa2feb5c654aecc3427168499bd6fdf87a756bfd9cb"
+      "evidence_sha": "c7e4b28d655b6d1c036e580b3aa551ffbb874d4b4a3ddc63c2ea43796f9fd43e"
     },
     "0671319bd1da380bcf38de488301ccf5f01208fe6ed9027a29ac6d899c76f820": {
       "evidence_sha": "48269b886c3abfa4d09c69f1379e0e37ba5ec76554188ac3ccf61a09157803d3"
@@ -79,14 +81,26 @@
     "245b4cf3331674ac7f9f5e5ff662971b3ae672f53f6c28f213f7bff00bd2cfca": {
       "evidence_sha": "2ef8c595274abbd9fec7aee2f73a98a977d9fb2d945aa0d3ee46fe590b51a7d9"
     },
+    "2ddd5785e4729d9b602afc7d4d26a8493cf9bc47f6891bdd2927c9d5b13d258f": {
+      "evidence_sha": "98590da8578c8147b568beb55897d9ef09284b5697739b05e3563a6d487c74b5"
+    },
     "3747ed10de5ed83c8395572d867182a0225dfd082496e81d775a6db2495fadda": {
       "evidence_sha": "70c5d7956ca8d8c25d56256bec87fdb2e2ac636b995ac17c8a2c13670ebd24f4"
+    },
+    "3f0889f82696a1d8a2b6c8279f357e79ff7572437118c55f8857019681bbd092": {
+      "evidence_sha": "07870d5b49faf6ea769f324efb6f09b936c0d5a75a17a4e43747f32bd7e9791a"
     },
     "44752c3c34777de78f77167ac6eecaa81e298f97f6af69fbe1eb68dded5813aa": {
       "evidence_sha": "8b2a85a7365be31562150aa1a3e97cb733a26772820b60064c30e3f48f499d90"
     },
+    "46b98594d112cfad533f38bff4452cfb9119e91dff2fc15e791f9250b4426ad2": {
+      "evidence_sha": "ff610398e8a1632a20872e5d0f1ec5d668ce1aa97108ba3bece40c135f761eef"
+    },
     "4dca18e5683885bb5be0746305d9d9b59a4ba295bd501d1177bdeceb86c99053": {
       "evidence_sha": "a03757c91e68c7cd012d17d7e665a2b1eb8c28528c1b0df3349569ed493bf0b6"
+    },
+    "53b98f9e9de63eae192e821d18bbc3e1b3aa14425a4a09617226924632c089dd": {
+      "evidence_sha": "32bf02e6f049e1a1d18405fda31bed0f70456b80283b0b6d8158b2b356264a3f"
     },
     "5571d468637b27c8d1f9d1b325e7b43637566c8715416df2896d1d598de82b2c": {
       "evidence_sha": "b20bc0e1961b969b1c7bbef22f6873cd226001531a2f2812c7c9feb03f1b1f65"
@@ -123,6 +137,9 @@
     },
     "9cd58edfce4fbbf98197c76bdc9700a25b09ee14908a2ca3c692f7d040e29807": {
       "evidence_sha": "b5c6377ae4c02791ef1ecf2cd1c5a8071dbd993ac1e3cd1c0955736b2de29dda"
+    },
+    "a376d2021dbee078b6eff7172214e78048c8549a65131df6b58474810fdcd9ea": {
+      "evidence_sha": "c8ecb77906aa8cdb7c9a57ee68582827c07789aed60a3c2ce93b00bc02549f05"
     },
     "a42129b9e2ae8e53d9a7ec3bec744016e522433395696646707993a1396251d8": {
       "evidence_sha": "77a182ab796d5395ef067e411ed8e745a026c28213d27785a7b5f8a6c611f6d1"
@@ -174,19 +191,18 @@
     "mac": {
       "counts": {
         "cli-lag": 1,
-        "heartbeat-actions": 1,
         "missing-command": 2
       },
-      "end": "2026-12-03T11:54:04+00:00",
-      "last_success": "2026-12-03T11:54:04+00:00",
+      "end": "2026-12-04T11:30:49+00:00",
+      "last_success": "2026-12-04T11:30:49+00:00",
       "result": "ok",
-      "run_id": "mac-20261203T113239Z",
-      "start": "2026-12-03T11:32:40+00:00"
+      "run_id": "mac-20261204T113005Z",
+      "start": "2026-12-04T11:30:06+00:00"
     }
   },
   "issues": {
-    "day": "2026-12-03",
-    "opened": 1,
+    "day": "2026-12-04",
+    "opened": 0,
     "storm_issue": null
   },
   "links": {
@@ -198,20 +214,12 @@
     }
   },
   "ops": {
-    "day": "2026-12-03",
+    "day": "2026-12-04",
     "digest_sent": false,
-    "dwell_groups": {
-      "actions-run": {
-        "attend": [],
-        "fp": "1783435ab0c065699fd20387f79ce18f8a8e28f6aba656294aefc767c4b54001",
-        "members": {
-          "1783435ab0c065699fd20387f79ce18f8a8e28f6aba656294aefc767c4b54001": "announce"
-        }
-      }
-    },
+    "dwell_groups": {},
     "failed": [],
     "pending": [],
-    "sent": 1
+    "sent": 0
   },
   "pr_seen": {},
   "rereview": {
@@ -222,208 +230,208 @@
       "actions_hash": "f1e81bb0d0f6f2a640b6eae3bb9340fdb3405a0a27370f2ad4d8559d38543da9",
       "actions_ok": true,
       "actions_run": "actions-47113261894",
-      "mac_at": "2026-12-03T11:32:40+00:00",
+      "mac_at": "2026-12-04T11:30:06+00:00",
       "mac_hash": "e77e037eddc5633810870b6419e2441b082d3ed253680ee6c759c5b33d44bbc5",
       "mac_ok": true,
-      "mac_run": "mac-20261203T113239Z"
+      "mac_run": "mac-20261204T113005Z"
     },
     "cross-review": {
       "actions_hash": "60e5bcc5010cafd0ee88c46e786f5c95c2b272ef4ea53fa2441592acd1ed6d20",
       "actions_ok": true,
       "actions_run": "actions-47113261894",
-      "mac_at": "2026-12-03T11:32:40+00:00",
+      "mac_at": "2026-12-04T11:30:06+00:00",
       "mac_hash": "60e5bcc5010cafd0ee88c46e786f5c95c2b272ef4ea53fa2441592acd1ed6d20",
       "mac_ok": true,
-      "mac_run": "mac-20261203T113239Z"
+      "mac_run": "mac-20261204T113005Z"
     },
     "ctxd-brief": {
       "actions_hash": "909ff18009858843f073f5c9dec2c4f1b9d78f1d58d9625144250039ca821763",
       "actions_ok": true,
       "actions_run": "actions-47113261894",
-      "mac_at": "2026-12-03T11:32:40+00:00",
+      "mac_at": "2026-12-04T11:30:06+00:00",
       "mac_hash": "909ff18009858843f073f5c9dec2c4f1b9d78f1d58d9625144250039ca821763",
       "mac_ok": true,
-      "mac_run": "mac-20261203T113239Z"
+      "mac_run": "mac-20261204T113005Z"
     },
     "ears-notation": {
       "actions_hash": "2e761887bab04bda3a8a5a667d5ce87507dae50586bcf1e29322e04a47a888ea",
       "actions_ok": true,
       "actions_run": "actions-47113261894",
-      "mac_at": "2026-12-03T11:32:40+00:00",
+      "mac_at": "2026-12-04T11:30:06+00:00",
       "mac_hash": "2e761887bab04bda3a8a5a667d5ce87507dae50586bcf1e29322e04a47a888ea",
       "mac_ok": true,
-      "mac_run": "mac-20261203T113239Z"
+      "mac_run": "mac-20261204T113005Z"
     },
     "ecc-operator": {
       "actions_hash": "d9c2470655a4cdfbf87df76f3a2c143b182f4ef7bf81ad77c758d5addc63078d",
       "actions_ok": true,
       "actions_run": "actions-47113261894",
-      "mac_at": "2026-12-03T11:32:40+00:00",
+      "mac_at": "2026-12-04T11:30:06+00:00",
       "mac_hash": "864d818b937ce12d5b7b7ecaa0f4120606d11feb314c5b088225c735bf335ecd",
       "mac_ok": false,
-      "mac_run": "mac-20261203T113239Z"
+      "mac_run": "mac-20261204T113005Z"
     },
     "new-agent": {
       "actions_hash": "622b91ae0330765bfc2d8ff12ca7ad989e74c1fc197e9105c076aff9d578dbd3",
       "actions_ok": true,
       "actions_run": "actions-47113261894",
-      "mac_at": "2026-12-03T11:32:40+00:00",
+      "mac_at": "2026-12-04T11:30:06+00:00",
       "mac_hash": "622b91ae0330765bfc2d8ff12ca7ad989e74c1fc197e9105c076aff9d578dbd3",
       "mac_ok": true,
-      "mac_run": "mac-20261203T113239Z"
+      "mac_run": "mac-20261204T113005Z"
     },
     "new-mcp": {
       "actions_hash": "15106a19ebdb99517b72d42519ff2f78ad353eb88f26b2727d10bc31009f5239",
       "actions_ok": true,
       "actions_run": "actions-47113261894",
-      "mac_at": "2026-12-03T11:32:40+00:00",
+      "mac_at": "2026-12-04T11:30:06+00:00",
       "mac_hash": "15106a19ebdb99517b72d42519ff2f78ad353eb88f26b2727d10bc31009f5239",
       "mac_ok": true,
-      "mac_run": "mac-20261203T113239Z"
+      "mac_run": "mac-20261204T113005Z"
     },
     "repo-matrix": {
       "actions_hash": "6efd6f7ff9cd35f46fadf58ca07eacf5e56b25e35d3b2b7e42755a9ae488c8ed",
       "actions_ok": true,
       "actions_run": "actions-47113261894",
-      "mac_at": "2026-12-03T11:32:40+00:00",
+      "mac_at": "2026-12-04T11:30:06+00:00",
       "mac_hash": "6efd6f7ff9cd35f46fadf58ca07eacf5e56b25e35d3b2b7e42755a9ae488c8ed",
       "mac_ok": true,
-      "mac_run": "mac-20261203T113239Z"
+      "mac_run": "mac-20261204T113005Z"
     },
     "review-change": {
       "actions_hash": "22349a52b06c4285db851ae827956d4ae3569889b77a55c5972a7c294949252f",
       "actions_ok": true,
       "actions_run": "actions-47113261894",
-      "mac_at": "2026-12-03T11:32:40+00:00",
+      "mac_at": "2026-12-04T11:30:06+00:00",
       "mac_hash": "22349a52b06c4285db851ae827956d4ae3569889b77a55c5972a7c294949252f",
       "mac_ok": true,
-      "mac_run": "mac-20261203T113239Z"
+      "mac_run": "mac-20261204T113005Z"
     },
     "sdd-adopt": {
       "actions_hash": "5be8739fb9f40e303a1e667a93dfd4217446e2dd0038631273bec3a70350fee6",
       "actions_ok": false,
       "actions_run": "actions-47113261894",
-      "mac_at": "2026-12-03T11:32:40+00:00",
+      "mac_at": "2026-12-04T11:30:06+00:00",
       "mac_hash": "5be8739fb9f40e303a1e667a93dfd4217446e2dd0038631273bec3a70350fee6",
       "mac_ok": true,
-      "mac_run": "mac-20261203T113239Z"
+      "mac_run": "mac-20261204T113005Z"
     },
     "sdd-clarify": {
       "actions_hash": "2218dea7d26d4f5506d00d368b08d69841c0e605f3d90ee2df26f4f5e6cb915c",
       "actions_ok": true,
       "actions_run": "actions-47113261894",
-      "mac_at": "2026-12-03T11:32:40+00:00",
+      "mac_at": "2026-12-04T11:30:06+00:00",
       "mac_hash": "2218dea7d26d4f5506d00d368b08d69841c0e605f3d90ee2df26f4f5e6cb915c",
       "mac_ok": true,
-      "mac_run": "mac-20261203T113239Z"
+      "mac_run": "mac-20261204T113005Z"
     },
     "sdd-hld": {
       "actions_hash": "3ee9b934792b3e92877d5a64506c115817b47e1c8014b7b560fae3a05e6ad287",
       "actions_ok": true,
       "actions_run": "actions-47113261894",
-      "mac_at": "2026-12-03T11:32:40+00:00",
+      "mac_at": "2026-12-04T11:30:06+00:00",
       "mac_hash": "3ee9b934792b3e92877d5a64506c115817b47e1c8014b7b560fae3a05e6ad287",
       "mac_ok": true,
-      "mac_run": "mac-20261203T113239Z"
+      "mac_run": "mac-20261204T113005Z"
     },
     "sdd-implement": {
       "actions_hash": "8332d5b94c05b1518bf9cfee4d6dfb774d0b906a235d03f12c12c0b1e91e8738",
       "actions_ok": true,
       "actions_run": "actions-47113261894",
-      "mac_at": "2026-12-03T11:32:40+00:00",
+      "mac_at": "2026-12-04T11:30:06+00:00",
       "mac_hash": "8332d5b94c05b1518bf9cfee4d6dfb774d0b906a235d03f12c12c0b1e91e8738",
       "mac_ok": true,
-      "mac_run": "mac-20261203T113239Z"
+      "mac_run": "mac-20261204T113005Z"
     },
     "sdd-intake": {
       "actions_hash": "78fa60cd5719fa34426d0a622141c3d5ba70656ecf7577dcaf6ab0b7313b8306",
       "actions_ok": true,
       "actions_run": "actions-47113261894",
-      "mac_at": "2026-12-03T11:32:40+00:00",
+      "mac_at": "2026-12-04T11:30:06+00:00",
       "mac_hash": "78fa60cd5719fa34426d0a622141c3d5ba70656ecf7577dcaf6ab0b7313b8306",
       "mac_ok": true,
-      "mac_run": "mac-20261203T113239Z"
+      "mac_run": "mac-20261204T113005Z"
     },
     "sdd-lld": {
       "actions_hash": "3cd43e6eb34c98b7da200e7c6c9a5487db822e6ef6d3f1a5dbad80802f8a1497",
       "actions_ok": true,
       "actions_run": "actions-47113261894",
-      "mac_at": "2026-12-03T11:32:40+00:00",
+      "mac_at": "2026-12-04T11:30:06+00:00",
       "mac_hash": "3cd43e6eb34c98b7da200e7c6c9a5487db822e6ef6d3f1a5dbad80802f8a1497",
       "mac_ok": true,
-      "mac_run": "mac-20261203T113239Z"
+      "mac_run": "mac-20261204T113005Z"
     },
     "sdd-spec": {
       "actions_hash": "b276bf73cf36482bf90db62c2013918677f9cd54cae574f8f23b0868e960f899",
       "actions_ok": true,
       "actions_run": "actions-47113261894",
-      "mac_at": "2026-12-03T11:32:40+00:00",
+      "mac_at": "2026-12-04T11:30:06+00:00",
       "mac_hash": "b276bf73cf36482bf90db62c2013918677f9cd54cae574f8f23b0868e960f899",
       "mac_ok": true,
-      "mac_run": "mac-20261203T113239Z"
+      "mac_run": "mac-20261204T113005Z"
     },
     "sdd-tasks": {
       "actions_hash": "64f53cf5a25ffed3bccc6c0b5d222a89a9538a3fef4694360b68ec809bf6d1f0",
       "actions_ok": true,
       "actions_run": "actions-47113261894",
-      "mac_at": "2026-12-03T11:32:40+00:00",
+      "mac_at": "2026-12-04T11:30:06+00:00",
       "mac_hash": "64f53cf5a25ffed3bccc6c0b5d222a89a9538a3fef4694360b68ec809bf6d1f0",
       "mac_ok": true,
-      "mac_run": "mac-20261203T113239Z"
+      "mac_run": "mac-20261204T113005Z"
     },
     "sdd-triage": {
       "actions_hash": "e1c86cdde374e4eccf05fcb444626a5d644c8b06502d1d9a15996ab6b0299f85",
       "actions_ok": true,
       "actions_run": "actions-47113261894",
-      "mac_at": "2026-12-03T11:32:40+00:00",
+      "mac_at": "2026-12-04T11:30:06+00:00",
       "mac_hash": "e1c86cdde374e4eccf05fcb444626a5d644c8b06502d1d9a15996ab6b0299f85",
       "mac_ok": true,
-      "mac_run": "mac-20261203T113239Z"
+      "mac_run": "mac-20261204T113005Z"
     },
     "sdd-verify": {
       "actions_hash": "55613d881aac7de8aea113e5480478c82d3e28cd0516174f9d2ec3e147103686",
       "actions_ok": true,
       "actions_run": "actions-47113261894",
-      "mac_at": "2026-12-03T11:32:40+00:00",
+      "mac_at": "2026-12-04T11:30:06+00:00",
       "mac_hash": "55613d881aac7de8aea113e5480478c82d3e28cd0516174f9d2ec3e147103686",
       "mac_ok": true,
-      "mac_run": "mac-20261203T113239Z"
+      "mac_run": "mac-20261204T113005Z"
     },
     "security-review": {
       "actions_hash": "a120b3dd10b4200e33d8245bffc1eeb11201e2b2b2787739125280aa8fb5a417",
       "actions_ok": true,
       "actions_run": "actions-47113261894",
-      "mac_at": "2026-12-03T11:32:40+00:00",
+      "mac_at": "2026-12-04T11:30:06+00:00",
       "mac_hash": "a120b3dd10b4200e33d8245bffc1eeb11201e2b2b2787739125280aa8fb5a417",
       "mac_ok": true,
-      "mac_run": "mac-20261203T113239Z"
+      "mac_run": "mac-20261204T113005Z"
     },
     "simplify-change": {
       "actions_hash": "58a084333165893dbe2ce5d7f2636f74f1c6a2c7861b6c9702da74a6302ca199",
       "actions_ok": true,
       "actions_run": "actions-47113261894",
-      "mac_at": "2026-12-03T11:32:40+00:00",
+      "mac_at": "2026-12-04T11:30:06+00:00",
       "mac_hash": "58a084333165893dbe2ce5d7f2636f74f1c6a2c7861b6c9702da74a6302ca199",
       "mac_ok": true,
-      "mac_run": "mac-20261203T113239Z"
+      "mac_run": "mac-20261204T113005Z"
     },
     "verify-change": {
       "actions_hash": "34322773ff96dd0b93f38d9c68d63543620bb5a3b5594b9bc37f5f1e0a5e83af",
       "actions_ok": true,
       "actions_run": "actions-47113261894",
-      "mac_at": "2026-12-03T11:32:40+00:00",
+      "mac_at": "2026-12-04T11:30:06+00:00",
       "mac_hash": "34322773ff96dd0b93f38d9c68d63543620bb5a3b5594b9bc37f5f1e0a5e83af",
       "mac_ok": true,
-      "mac_run": "mac-20261203T113239Z"
+      "mac_run": "mac-20261204T113005Z"
     },
     "zz-canary": {
       "actions_hash": "cd409b6f7228c8669fb8083dd8d81a18188cf3db3ab0f93d2931fd24dd5ef469",
       "actions_ok": false,
       "actions_run": "actions-47113261894",
-      "mac_at": "2026-12-03T11:32:40+00:00",
+      "mac_at": "2026-12-04T11:30:06+00:00",
       "mac_hash": "cd409b6f7228c8669fb8083dd8d81a18188cf3db3ab0f93d2931fd24dd5ef469",
       "mac_ok": true,
-      "mac_run": "mac-20261203T113239Z"
+      "mac_run": "mac-20261204T113005Z"
     }
   },
   "sources": {
@@ -580,51 +588,5 @@
       "sha256": "9aa80b4719f69c8b1f7ecbd1eaab777429666632ed4c0377d02b675e57c84322"
     }
   },
-  "upstream_pending": {
-    "2ddd5785e4729d9b602afc7d4d26a8493cf9bc47f6891bdd2927c9d5b13d258f": {
-      "evidence": "--- claude-code-releases-github (stored)\n+++ claude-code-releases-github (fetched)\n@@ -1,2 +1,32 @@\n+v2.1.335 2026-12-03\n+  - Added `claude mcp add --web` to add a remote MCP server as a claude.ai connector from your terminal, on paid plans\n+  - Added Tab completion for `/model`, `/effort`, `/mcp`, `/advisor`, `/tui` and `/color` arguments; in these and the `/plugin` and `/config` menus, Enter runs what you typed unless you arrow to a row\n+  - Added click to view: in fullscreen outside VS Code, in a git repository and a window 110 columns or wider, click a file path in a reply or tool row to see the file beside the chat, at the line named\n+  - Added support for cloud sessions loading the plugins and mods in a repository's `.claude/skills`; a hook that reaches out of its plugin's folder with `../` fails there and can block shell commands\n+  - Linux: Added `/desktop` and `claude --desktop` on Linux desktops\n+  - Added `requiredByOrganization` to `claude plugin list --json` for plugins your organization requires\n+  - Windows: Added the `disableWindowsBashCommandSplit` managed setting: on Pro and Max, `true` keeps Bash commands in one argument for tools matching command lines; long ones may fail (v2.1.319 or later)\n+  - Fixed the Artifact tool blaming the owner's organization when Claude can't reach the stored data of an artifact shared from another organization\n+  - Fixed the Artifact tool dropping your edits to most pages' built-in styles or body tag on the next publish, after it restored the page's missing source file\n+  - Fixed `claude --resume <name>` and `/resume <name>` not finding a session whose name has zero-width characters, as in Persian and Hindi words and some emoji\n+  - Fixed `claude plugin list` and VS Code's Manage plugins showing the wrong on or off state for a plugin that managed settings decide\n+  - Fixed messages in IDE extensions and the Desktop app waiting up to a minute behind a plugin's unanswered question or a pane waiting for an answer\n+  - Fixed `/context` listing MCP tools as deferred after the API endpoint had refused tool search\n+  - Fixed `/rewind` leaving out the row of a stopped `context: fork` skill when a message was queued as you pressed Esc, so its edits counted under the prompt before\n+  - Fixed `claude plugin marketplace add --claudeai` refusing right after a first sign-in, until two sessions had been started\n+  - Mods: Fixed a toast pushing a warning off the notification line outside fullscreen, a `placement: \"full\"` pane docking after a long wait, and ctrl+x ctrl+a saying \"plugin panel hidden\" with no panel\n+  - Fixed `/exit` in a new session leaving an empty conversation for `--continue` to open\n+  - Improved `/claude-api prompt-audit`: it now flags broad ask-first rules, always-delegate instructions and \"treat earlier answers as done\" lines, and keeps stop-early guidance the model needs\n+  - Improved sessions whose host app is disconnected: Claude is told that the app's tools can't run, so it moves on instead of retrying each one\n+  - Updated the `/claude-api` skill with the SDKs' error codes and stream errors, simplified its retry guidance, and fixed its rate limit header names and C# exception classes\n+  - Changed the managed settings approval dialog to stop showing when an organization only enables a plugin\n+  - Changed Claude Code to treat ssh.bitbucket.org as Bitbucket Cloud: sessions name bitbucket.org as their source, `--teleport` matches them, and OpenTelemetry repository attributes report bitbucket.org\n+  - Self-hosted runner: Changed `--git-ssh-rewrite ssh.bitbucket.org` to also cover bitbucket.org sources, so its key needs access to those repositories; update runners before users' CLIs update\n+  - Changed how `ssh.bitbucket.org` and `altssh.bitbucket.org` sources are sent: update self-hosted runners whose `--git-ssh-rewrite` lists only those hosts before users' CLIs do, or they clone over https\n+  - Changed plugins fetched during a headless first start (`-p`, Agent SDK): they may not load until a later start or an SDK reload\n+  - [VSCode] Fixed plugin installs and updates saying the source couldn't be reached for a name with \"network\" or a package npm says doesn't exist, and showing a general error when git lost its connection\n+  - [VSCode] Fixed plugins that redraw often: clicks on their buttons being ignored, and long conversations getting slower by the minute\n+  - [VSCode] Fixed Manage plugins showing a running MCP server as not loaded when a plugin's own name differs from the name its marketplace lists\n+\n v2.1.334 2026-12-01\n   - Windows: Added `/desktop` and `claude --desktop` on Arm computers\n@@ -391,34 +421,2 @@\n   - Changed `--await-initialize` to be refused with `--bg` or `--worktree --tmux`, which never read the initialize request, instead of starting without the fields it carries\n   - Changed the `/claude-api` skill to build agents on Managed Agents by default, unless you want to host the agent loop yourself\n-\n-v2.1.325 2026-11-13\n-  - Fixed `/security-review` and skills' inline git commands stopping with an error in worktrees of bare repositories, `--separate-git-dir` checkouts and Android `repo` checkouts\n-  - Fixed `/voice` saying voice mode changed when managed settings, `--settings`, or the project's `.claude/settings.json` or `.claude/settings.local.json` kept it as it was; it now says what holds it\n-  - Fixed `claude plugin eval --output-dir ''` writing the report into the current folder; it now exits with an error\n-  - Fixed `--worktree` skipping a `WorktreeCreate` hook from a plugin in `CLAUDE_CODE_PLUGIN_SEED_DIR` on the first run in a new home directory\n-  - Fixed Claude saying a working Atlassian, Asana or Sentry connector had failed in cloud sessions when a plugin listed it at a different URL\n-  - Fixed `/mcp` still listing a plugin's MCP server after a plugin reload removed it while it was connecting\n-  - Fixed MCP elicitation requests being cancelled without asking in headless mode after a server's connection was replaced during a tool call\n-  - Fixed MCP tool calls from an SDK host answering \"Not connected\" after a tool call had reconnected the MCP server\n-  - Fixed `worktree.sparsePaths` and sparse plugin and marketplace clones leaving out the repository's root files on older git versions, such as 2.34\n-  - Fixed deny and ask permission rules and hooks for the Artifact tool not applying in some cloud sessions\n-  - Fixed a missing OpenTelemetry `user_prompt` event for a message sent while tool calls run. The event has `delivery.mode: \"mid_turn\"` and the running turn's `prompt.id`\n-  - Fixed a slash command's `allowed-tools` grants applying to background agents woken during or after its turn\n-  - Fixed deny and ask permission rules starting with `mcp__plugin_*_` missing a plugin's MCP server or tool spelled in another letter case\n-  - Fixed a connector tool's approval prompt in cloud sessions being answered automatically while plugins were still loading\n-  - Fixed a managed `strictPluginOnlyCustomization` lock on agents and skills not taking effect in sessions that were already running\n-  - Improved the `HTTPS authentication failed` message for private plugin marketplaces: it now says git's terminal prompts and askpass programs are disabled, and it also appears with newer git versions\n-  - Improved the add-marketplace confirmations, plugin recommendation prompts and plugin install warning to say that plugins can run code on your computer, with access to your files and shell\n-  - Improved the `claude --desktop` sign-in error to name the API key, provider or setting that stops a Claude account sign-in from working\n-  - Improved the bundled dataviz skill's part-to-whole advice for static images and for parts with a natural order, such as age bands\n-  - Changed read-only git commands to ask first in a repository that isn't the project's or one you trusted; name it with `--add-dir`, not the `additionalDirectories` setting, to run them without prompts\n-  - Changed scheduled tasks and `/loop` to ask before running a skill that declares `allowed-tools` or hooks; add `Skill(name)` to `permissions.allow` to run it unattended\n-  - Changed the sandbox to refuse sandboxed writes to `.claude` settings, skills, agents, commands and hooks in added directories, as it does in the launch folder\n-  - Changed plugin MCP bundles (`.mcpb`, `.dxt`) to unpack under the plugins directory, not `.mcpb-cache` in the plugin's folder, so read-only plugin folders load; one fetched by URL downloads again once\n-  - Changed plugins of a remote marketplace that managed settings declare, enable and list in `prependPlugins` or `appendPlugins` to count as the organization's; `pluginDigests` is deprecated and ignored\n-  - Changed plugin loading to skip, and `claude plugin validate` to report, some unsafe paths and links in a plugin's folder\n-  - Changed nested skill loading: `.claude/skills` folders in `--plugin-dir` plugins no longer load from a session started above them; start Claude Code in the plugin folder instead\n-  - Changed `/cost`, `$.session.usage()`, `--max-budget-usd` and the cost and token metrics to count a mod's `$.model.complete` and `$.model.classify` calls\n-  - Changed plugin marketplace and plugin downloads to use a CONNECT tunnel when `ALL_PROXY` is the only proxy set; a proxy that refuses CONNECT now fails them\n-  - [VSCode] Fixed the permission prompt for MCP tools not saying why Claude Code asks when a safety check raises the question\n-  - [Claude Code on the web] Fixed new cloud sessions cutting MCP tool descriptions loaded through tool search at 4,096 characters; the limit is now 16,384, as in other Claude Code sessions",
-      "file": null,
-      "fix": null,
-      "kind": "upstream-change",
-      "line": null,
-      "skill": "claude-code-releases-github",
-      "subject": "claude-code-releases-github:3506a026f693550357dac77be5d22bb8089b114f973fa965684df9bcfbf1b815"
-    },
-    "3f0889f82696a1d8a2b6c8279f357e79ff7572437118c55f8857019681bbd092": {
-      "evidence": "--- fastmcp-pypi (stored)\n+++ fastmcp-pypi (fetched)\n@@ -1,3 +1,4 @@\n latest: 4.2.6\n+4.2.7a3 (pre-release)\n 4.2.7a2 (pre-release)\n 4.2.7a1 (pre-release)",
-      "file": null,
-      "fix": null,
-      "kind": "upstream-change",
-      "line": null,
-      "skill": "fastmcp-pypi",
-      "subject": "fastmcp-pypi:3ab3c31f0fb4570e04ad0486f9500d03883506b73a5e75aa10fe8b7bccee7574"
-    },
-    "46b98594d112cfad533f38bff4452cfb9119e91dff2fc15e791f9250b4426ad2": {
-      "evidence": "--- claude-code-releases-npm (stored)\n+++ claude-code-releases-npm (fetched)\n@@ -1 +1 @@\n-latest: 2.1.334\n+latest: 2.1.335",
-      "file": null,
-      "fix": null,
-      "kind": "upstream-change",
-      "line": null,
-      "skill": "claude-code-releases-npm",
-      "subject": "claude-code-releases-npm:e7404d6c28fbb5373b34553d124ca769363f2c80aca1216b527513ceb285e7dc"
-    },
-    "53b98f9e9de63eae192e821d18bbc3e1b3aa14425a4a09617226924632c089dd": {
-      "evidence": "--- claude-code-skills-frontmatter (stored)\n+++ claude-code-skills-frontmatter (fetched)\n@@ -34,7 +34,7 @@\n | `agent` | No | Which subagent type to use when `context: fork` is set. |\n | `background` | No | Only applies with `context: fork`. Set to `false` to wait for the forked subagent's result in the turn that invoked the skill, instead of [running it in the background](#run-skills-in-a-subagent). Default: `true`. |\n-| `hooks` | No | Hooks that Claude Code registers when the skill is invoked and keeps running for the rest of the session. See [Hooks in skills and agents](https://code.claude.com/docs/en/hooks.md#hooks-in-skills-and-agents) for the configuration format, the `once` option, and the [limits on skill hooks](https://code.claude.com/docs/en/hooks.md#limits-on-skill-hooks). |\n-| `paths` | No | Glob patterns for the files that activate this skill. Accepts a comma-separated string or a YAML list. Patterns are relative to Claude's current working directory. In the main conversation, they stay relative to the [primary working directory](https://code.claude.com/docs/en/permissions.md#working-directories) after a `cd` into one of its subdirectories in the same Git worktree. Patterns match only files inside the directory they're relative to. Uses the same glob format as [path-specific rules](https://code.claude.com/docs/en/memory.md#path-specific-rules). |\n-| `shell` | No | Shell to use for `` !`command` `` and ` ```! ` blocks in this skill. Accepts `bash` (default) or `powershell`. Setting `powershell` runs inline shell commands via PowerShell when the [PowerShell tool](https://code.claude.com/docs/en/tools-reference.md#powershell-tool) is enabled: it's on by default on Windows without Git Bash, on by default with Git Bash for claude.ai and Console accounts, and needs `CLAUDE_CODE_USE_POWERSHELL_TOOL=1` in Amazon Bedrock, Google Cloud's Agent Platform, and Microsoft Foundry sessions and on macOS, Linux, and WSL. Set it to `0` to turn the tool off. |\n+| `hooks` | No | Hook definitions as a YAML map keyed by event name, such as `PreToolUse`. See [Hooks in skills and agents](https://code.claude.com/docs/en/hooks.md#hooks-in-skills-and-agents) for the configuration format, the `once` option, and the [limits on skill hooks](https://code.claude.com/docs/en/hooks.md#limits-on-skill-hooks). |\n+| `paths` | No | Glob patterns for the files that activate this skill, as a comma-separated string or a YAML list. Write them in the same format as [path-specific rules](https://code.claude.com/docs/en/memory.md#path-specific-rules), relative to your [primary working directory](https://code.claude.com/docs/en/permissions.md#working-directories). [Some cases](#skill-paths-dont-match) use Claude's current directory instead. |\n+| `shell` | No | Shell to use for `` !`command` `` and ` ```! ` blocks in this skill. Accepts `bash` or `powershell`. Defaults to `bash`, or to `powershell` on Windows without Git Bash. Setting `powershell` runs these commands via PowerShell when the [PowerShell tool](https://code.claude.com/docs/en/tools-reference.md#powershell-tool) is enabled. See [How injected commands run](#how-injected-commands-run). |\n | `metadata` | No | Free-form YAML map for your own key-value data, such as entitlement or catalog fields, read by your own tooling from `SKILL.md`. Claude Code doesn't act on its contents, and drops a value that isn't a map. Don't reuse frontmatter field names such as `paths` as keys. |\n | `license` | No | License covering the skill. Part of the [Agent Skills](https://agentskills.io) spec; see [Using skill frontmatter outside Claude Code](#using-skill-frontmatter-outside-claude-code). Claude Code accepts the field but doesn't act on it. |",
-      "file": null,
-      "fix": null,
-      "kind": "upstream-change",
-      "line": null,
-      "skill": "claude-code-skills-frontmatter",
-      "subject": "claude-code-skills-frontmatter:f41dfe4aa3df8db5f67520fc43d2464d3493626a2d3f9eff8856bdaaf038bf5e"
-    },
-    "a376d2021dbee078b6eff7172214e78048c8549a65131df6b58474810fdcd9ea": {
-      "evidence": "--- claude-code-skills-locations (stored)\n+++ claude-code-skills-locations (fetched)\n@@ -29,4 +29,8 @@\n \n Skills in a `.claude/skills/` directory below where you started don't load at startup. They load the first time Claude reads or edits a file in that subdirectory and stay available for the rest of the session. Until then they don't appear in the `/` menu and you can't invoke them by name. To load them sooner, run `/add-dir` with the subdirectory's path, which requires Claude Code v2.1.257 or later. For a worktree session that you start from the desktop app, see [What worktrees share with the main checkout](https://code.claude.com/docs/en/worktrees.md#what-worktrees-share-with-the-main-checkout).\n+\n+> [!NOTE]\n+>\n+> While the [sandbox](https://code.claude.com/docs/en/sandboxing.md) is on, and until you restart after turning it off, nested skills don't load when Claude works on files in their subdirectory. To use them, start Claude Code in the subdirectory or run `/cd` with its path.\n \n When a nested skill's directory name matches another skill's name, both stay available. With a `deploy` skill at the repository root and another in `apps/web/.claude/skills/`:\n@@ -73,5 +77,5 @@\n [Cowork](https://claude.com/product/cowork) sessions and [cloud sessions](https://code.claude.com/docs/en/cloud-environments.md#what-carries-over-from-your-setup), including [cloud scheduled tasks](https://code.claude.com/docs/en/routines.md), don't read `~/.claude/skills/` on your machine. Both interactive and scheduled Cowork sessions load the skills enabled for your claude.ai account, synced at session start. Manage those skills at [claude.ai/customize/skills/yours](https://claude.ai/customize/skills/yours).\n \n-If a skill exists only in `~/.claude/skills/` on your machine, Claude Code reports that the skill was not found when a [cloud scheduled task](https://code.claude.com/docs/en/routines.md) invokes it. This happens because each run starts as a fresh cloud session. To make a personal skill available in these sessions:\n+If a skill exists only in `~/.claude/skills/` on your machine, Claude Code reports that the skill was not found when a [cloud scheduled task](https://code.claude.com/docs/en/routines.md) invokes it. This happens because each run starts as a fresh cloud session. You can make a personal skill available in these sessions through your claude.ai account or the repository:\n \n * For Cowork sessions, cloud sessions, and cloud threads in a [project](https://code.claude.com/docs/en/claude-projects.md#what-threads-pick-up-from-your-repositories), enable the skill for your claude.ai account. [Some sessions in a self-hosted environment](https://code.claude.com/docs/en/self-hosted-environments-configuration.md#how-each-session’s-config-is-assembled) don't load your account's skills.\n@@ -145,5 +149,5 @@\n #### Names reserved for synced skills\n \n-Claude Code reserves the name `anthropic-skills`, and every name inside that namespace such as `anthropic-skills:pdf`, for skills synced from claude.ai, so a synced skill's full name never runs anything else. The name is reserved in every session, whether or not you sign in with a claude.ai account.\n+Claude Code reserves the name `anthropic-skills`, and every name inside that namespace such as `anthropic-skills:pdf`, for skills synced from claude.ai. The name is reserved in every session.\n \n * **A skill folder, a frontmatter `name`, a file or subfolder in `.claude/commands/`, or a [saved workflow](https://code.claude.com/docs/en/workflows.md#save-the-workflow-for-reuse)**: it doesn't load. A [startup notice](https://code.claude.com/docs/en/errors.md#a-skill-command-or-workflow-wasnt-loaded-because-its-name-is-reserved) names the first item to rename or edit.\n@@ -155,5 +159,5 @@\n Claude Code applies two rules to a synced skill's frontmatter:\n \n-* The frontmatter applies in every kind of session, so an `allowed-tools` grant goes through the normal [permission flow](https://code.claude.com/docs/en/permissions.md). If your organization sets `allowManagedPermissionRulesOnly`, the grant [doesn't apply](#when-only-managed-permission-rules-apply).\n+* The skill's [`allowed-tools` field](#pre-approve-tools-for-a-skill) applies in terminal, VS Code, and Agent SDK sessions on your machine. If your organization turns on the `allowManagedPermissionRulesOnly` setting, the field [doesn't apply](#when-only-managed-permission-rules-apply).\n * Claude Code sanitizes the display text the skill supplies, such as its description. It removes control characters, and in text that reaches Claude, such as the description, it also escapes angle brackets so the text can't imitate Claude Code's internal formatting. This sanitization requires Claude Code v2.1.228 or later.\n \n@@ -162,7 +166,9 @@\n What Claude Code does with a synced skill's body depends on where the session runs:\n \n-* In a cloud session, the body keeps the behavior a local skill has, because the session runs in an isolated container.\n+* In a cloud session, [`!` commands](#inject-dynamic-context) can run under the usual [permission checks](#permission-checks-on-injected-commands).\n * In a Cowork session on your desktop, the body keeps the behavior a local skill has, except that Claude Code replaces every `!` command line with the [`disableSkillShellExecution` placeholder](#inject-dynamic-context), as it does for every skill you supply there.\n-* In a terminal or VS Code session, Claude Code doesn't run [`!` commands](#inject-dynamic-context), doesn't attach the files that `@` references name, and doesn't substitute the `${CLAUDE_PROJECT_DIR}` and `${CLAUDE_SESSION_ID}` placeholders. The `@` references and both placeholders reach Claude as literal text. A `!` command line reaches Claude as literal text too, or as the `disableSkillShellExecution` placeholder when that setting is on. This handling requires Claude Code v2.1.228 or later.\n+* In a terminal or VS Code session, [`!` commands](#inject-dynamic-context) can run under the usual [permission checks](#permission-checks-on-injected-commands). To stop them, turn on the [`disableSkillShellExecution`](https://code.claude.com/docs/en/settings-reference#disableskillshellexecution) setting, which also stops `!` commands in your own skills and in plugins.\n+\n+In a terminal or VS Code session, a synced skill's `!` lines, `@` file references, and `${CLAUDE_PROJECT_DIR}` and `${CLAUDE_SESSION_ID}` placeholders can also reach Claude as literal text.\n \n ### Skills from MCP servers",
-      "file": null,
-      "fix": null,
-      "kind": "upstream-change",
-      "line": null,
-      "skill": "claude-code-skills-locations",
-      "subject": "claude-code-skills-locations:a6ca296e22db01c626e746f2945b610e86ea29a9d20daff0bc8037190132763a"
-    }
-  }
+  "upstream_pending": {}
 }
