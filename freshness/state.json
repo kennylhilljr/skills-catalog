@@ -3,7 +3,8 @@
     "1783435ab0c065699fd20387f79ce18f8a8e28f6aba656294aefc767c4b54001": {
       "announced": true,
       "clean_runs": [
-        "mac-20261204T113005Z"
+        "mac-20261204T113005Z",
+        "mac-20261205T113005Z"
       ],
       "closed_at": null,
       "dwell_state": "actions-run",
@@ -11,7 +12,7 @@
       "issue": 166,
       "kind": "heartbeat-actions",
       "last_comment_at": null,
-      "last_reminder_at": "2026-12-03T11:32:40+00:00",
+      "last_reminder_at": "2026-12-05T11:30:05+00:00",
       "subject": "actions-run:actions"
     },
     "21d5eca0bbab41979d50398df1614f8bea7fc085ef5b4cf019986c00eab71ea5": {
@@ -50,16 +51,16 @@
   },
   "classifier": {
     "calls": 5,
-    "day": "2026-12-04"
+    "day": "2026-12-05"
   },
   "cli": {
     "claude": {
-      "checked_at": "2026-12-04T11:30:06Z",
+      "checked_at": "2026-12-05T11:30:05Z",
       "installed": "2.1.330",
-      "latest": "2.1.336"
+      "latest": "2.1.337"
     },
     "codex": {
-      "checked_at": "2026-12-04T11:30:06Z",
+      "checked_at": "2026-12-05T11:30:05Z",
       "installed": "0.169.1",
       "latest": "0.174.0"
     }
@@ -86,6 +87,9 @@
     },
     "3747ed10de5ed83c8395572d867182a0225dfd082496e81d775a6db2495fadda": {
       "evidence_sha": "70c5d7956ca8d8c25d56256bec87fdb2e2ac636b995ac17c8a2c13670ebd24f4"
+    },
+    "382268013042c020216f9aa81ba357053769a95498602c434845fb295a6ce02e": {
+      "evidence_sha": "1d7c1c123e56c0e4f4bc90711e0c3557420b9c406fa9595e66dce44f09affd09"
     },
     "3f0889f82696a1d8a2b6c8279f357e79ff7572437118c55f8857019681bbd092": {
       "evidence_sha": "07870d5b49faf6ea769f324efb6f09b936c0d5a75a17a4e43747f32bd7e9791a"
@@ -114,6 +118,9 @@
     "75897fb694ad2bac33a10a66dee86a3b99c3c0924b0fc5bedb4ca593bb77a9bc": {
       "evidence_sha": "c707e67fda82fd8125cffa6387a811cb9f76aeaedc847a9c2443ec1a151b2d3d"
     },
+    "793b93e895b7844948c14903473ce9aa427bbe0732b16bbcbc411d6541aca454": {
+      "evidence_sha": "ef5eebe27d302abfade3e94e61d714d1febcdc1be6683c15f305e8d906172e89"
+    },
     "7ccbcc78e1b0f35ae7d556b724c8fd3328d788e119e7c95b58df1a78bef2d009": {
       "evidence_sha": "0848e7b4cf4530d01e0f7310bb77f22a3f041c1e4da44a60771b267ad1856efa"
     },
@@ -126,6 +133,12 @@
     "8235212ba920c5c147794a0c4070841b5a39cf4eada64289a466da977f3ec7ba": {
       "evidence_sha": "4bf46167dcb8176fca4ffa631e18539b16e841d3fd1228e743a4c1c95ea230d0"
     },
+    "88c63bc470810b679b82dd94fe3b91b7a3a3d36ac7c40b320c38dcdb3aedd657": {
+      "evidence_sha": "a58a082b8b5dde4782b89e5c99a4485cbc94fc39127528be5b4d11996966669c"
+    },
+    "8aab70bdd962a160055bb072151f2e4e916b3d316c9b8e6840e2117002f4070e": {
+      "evidence_sha": "486519b549801a6916ff2f6f7f20218fd64bdb08627e59c7be9a71f10650ea4b"
+    },
     "933cf30001ebaefcc8d85b13ba0614dcd3c06dfab3d5116e204c698be8eafddd": {
       "evidence_sha": "038b6b8cd6b2f3f8a0a28bed0434b124e5d03e23007a2e14a4bd5357c47c8b52"
     },
@@ -137,6 +150,9 @@
     },
     "9cd58edfce4fbbf98197c76bdc9700a25b09ee14908a2ca3c692f7d040e29807": {
       "evidence_sha": "b5c6377ae4c02791ef1ecf2cd1c5a8071dbd993ac1e3cd1c0955736b2de29dda"
+    },
+    "a0b2ab83209c9ffbb9ff953c19bb9b277dc88a1b62b5e78d552389d7a4a61233": {
+      "evidence_sha": "9f3ee4387742ecb1bff703ef641bc0677abf39e0b79542eb4032d2175d4be624"
     },
     "a376d2021dbee078b6eff7172214e78048c8549a65131df6b58474810fdcd9ea": {
       "evidence_sha": "c8ecb77906aa8cdb7c9a57ee68582827c07789aed60a3c2ce93b00bc02549f05"
@@ -193,15 +209,15 @@
         "cli-lag": 1,
         "missing-command": 2
       },
-      "end": "2026-12-04T11:30:49+00:00",
-      "last_success": "2026-12-04T11:30:49+00:00",
+      "end": "2026-12-05T11:31:15+00:00",
+      "last_success": "2026-12-05T11:31:15+00:00",
       "result": "ok",
-      "run_id": "mac-20261204T113005Z",
-      "start": "2026-12-04T11:30:06+00:00"
+      "run_id": "mac-20261205T113005Z",
+      "start": "2026-12-05T11:30:05+00:00"
     }
   },
   "issues": {
-    "day": "2026-12-04",
+    "day": "2026-12-05",
     "opened": 0,
     "storm_issue": null
   },
@@ -214,12 +230,12 @@
     }
   },
   "ops": {
-    "day": "2026-12-04",
+    "day": "2026-12-05",
     "digest_sent": false,
     "dwell_groups": {},
     "failed": [],
     "pending": [],
-    "sent": 0
+    "sent": 1
   },
   "pr_seen": {},
   "rereview": {
@@ -230,208 +246,208 @@
       "actions_hash": "f1e81bb0d0f6f2a640b6eae3bb9340fdb3405a0a27370f2ad4d8559d38543da9",
       "actions_ok": true,
       "actions_run": "actions-47410651900",
-      "mac_at": "2026-12-04T11:30:06+00:00",
+      "mac_at": "2026-12-05T11:30:05+00:00",
       "mac_hash": "e77e037eddc5633810870b6419e2441b082d3ed253680ee6c759c5b33d44bbc5",
       "mac_ok": true,
-      "mac_run": "mac-20261204T113005Z"
+      "mac_run": "mac-20261205T113005Z"
     },
     "cross-review": {
       "actions_hash": "60e5bcc5010cafd0ee88c46e786f5c95c2b272ef4ea53fa2441592acd1ed6d20",
       "actions_ok": true,
       "actions_run": "actions-47410651900",
-      "mac_at": "2026-12-04T11:30:06+00:00",
+      "mac_at": "2026-12-05T11:30:05+00:00",
       "mac_hash": "60e5bcc5010cafd0ee88c46e786f5c95c2b272ef4ea53fa2441592acd1ed6d20",
       "mac_ok": true,
-      "mac_run": "mac-20261204T113005Z"
+      "mac_run": "mac-20261205T113005Z"
     },
     "ctxd-brief": {
       "actions_hash": "909ff18009858843f073f5c9dec2c4f1b9d78f1d58d9625144250039ca821763",
       "actions_ok": true,
       "actions_run": "actions-47410651900",
-      "mac_at": "2026-12-04T11:30:06+00:00",
+      "mac_at": "2026-12-05T11:30:05+00:00",
       "mac_hash": "909ff18009858843f073f5c9dec2c4f1b9d78f1d58d9625144250039ca821763",
       "mac_ok": true,
-      "mac_run": "mac-20261204T113005Z"
+      "mac_run": "mac-20261205T113005Z"
     },
     "ears-notation": {
       "actions_hash": "2e761887bab04bda3a8a5a667d5ce87507dae50586bcf1e29322e04a47a888ea",
       "actions_ok": true,
       "actions_run": "actions-47410651900",
-      "mac_at": "2026-12-04T11:30:06+00:00",
+      "mac_at": "2026-12-05T11:30:05+00:00",
       "mac_hash": "2e761887bab04bda3a8a5a667d5ce87507dae50586bcf1e29322e04a47a888ea",
       "mac_ok": true,
-      "mac_run": "mac-20261204T113005Z"
+      "mac_run": "mac-20261205T113005Z"
     },
     "ecc-operator": {
       "actions_hash": "d9c2470655a4cdfbf87df76f3a2c143b182f4ef7bf81ad77c758d5addc63078d",
       "actions_ok": true,
       "actions_run": "actions-47410651900",
-      "mac_at": "2026-12-04T11:30:06+00:00",
+      "mac_at": "2026-12-05T11:30:05+00:00",
       "mac_hash": "864d818b937ce12d5b7b7ecaa0f4120606d11feb314c5b088225c735bf335ecd",
       "mac_ok": false,
-      "mac_run": "mac-20261204T113005Z"
+      "mac_run": "mac-20261205T113005Z"
     },
     "new-agent": {
       "actions_hash": "622b91ae0330765bfc2d8ff12ca7ad989e74c1fc197e9105c076aff9d578dbd3",
       "actions_ok": true,
       "actions_run": "actions-47410651900",
-      "mac_at": "2026-12-04T11:30:06+00:00",
+      "mac_at": "2026-12-05T11:30:05+00:00",
       "mac_hash": "622b91ae0330765bfc2d8ff12ca7ad989e74c1fc197e9105c076aff9d578dbd3",
       "mac_ok": true,
-      "mac_run": "mac-20261204T113005Z"
+      "mac_run": "mac-20261205T113005Z"
     },
     "new-mcp": {
       "actions_hash": "15106a19ebdb99517b72d42519ff2f78ad353eb88f26b2727d10bc31009f5239",
       "actions_ok": true,
       "actions_run": "actions-47410651900",
-      "mac_at": "2026-12-04T11:30:06+00:00",
+      "mac_at": "2026-12-05T11:30:05+00:00",
       "mac_hash": "15106a19ebdb99517b72d42519ff2f78ad353eb88f26b2727d10bc31009f5239",
       "mac_ok": true,
-      "mac_run": "mac-20261204T113005Z"
+      "mac_run": "mac-20261205T113005Z"
     },
     "repo-matrix": {
       "actions_hash": "6efd6f7ff9cd35f46fadf58ca07eacf5e56b25e35d3b2b7e42755a9ae488c8ed",
       "actions_ok": true,
       "actions_run": "actions-47410651900",
-      "mac_at": "2026-12-04T11:30:06+00:00",
+      "mac_at": "2026-12-05T11:30:05+00:00",
       "mac_hash": "6efd6f7ff9cd35f46fadf58ca07eacf5e56b25e35d3b2b7e42755a9ae488c8ed",
       "mac_ok": true,
-      "mac_run": "mac-20261204T113005Z"
+      "mac_run": "mac-20261205T113005Z"
     },
     "review-change": {
       "actions_hash": "22349a52b06c4285db851ae827956d4ae3569889b77a55c5972a7c294949252f",
       "actions_ok": true,
       "actions_run": "actions-47410651900",
-      "mac_at": "2026-12-04T11:30:06+00:00",
+      "mac_at": "2026-12-05T11:30:05+00:00",
       "mac_hash": "22349a52b06c4285db851ae827956d4ae3569889b77a55c5972a7c294949252f",
       "mac_ok": true,
-      "mac_run": "mac-20261204T113005Z"
+      "mac_run": "mac-20261205T113005Z"
     },
     "sdd-adopt": {
       "actions_hash": "5be8739fb9f40e303a1e667a93dfd4217446e2dd0038631273bec3a70350fee6",
       "actions_ok": false,
       "actions_run": "actions-47410651900",
-      "mac_at": "2026-12-04T11:30:06+00:00",
+      "mac_at": "2026-12-05T11:30:05+00:00",
       "mac_hash": "5be8739fb9f40e303a1e667a93dfd4217446e2dd0038631273bec3a70350fee6",
       "mac_ok": true,
-      "mac_run": "mac-20261204T113005Z"
+      "mac_run": "mac-20261205T113005Z"
     },
     "sdd-clarify": {
       "actions_hash": "2218dea7d26d4f5506d00d368b08d69841c0e605f3d90ee2df26f4f5e6cb915c",
       "actions_ok": true,
       "actions_run": "actions-47410651900",
-      "mac_at": "2026-12-04T11:30:06+00:00",
+      "mac_at": "2026-12-05T11:30:05+00:00",
       "mac_hash": "2218dea7d26d4f5506d00d368b08d69841c0e605f3d90ee2df26f4f5e6cb915c",
       "mac_ok": true,
-      "mac_run": "mac-20261204T113005Z"
+      "mac_run": "mac-20261205T113005Z"
     },
     "sdd-hld": {
       "actions_hash": "3ee9b934792b3e92877d5a64506c115817b47e1c8014b7b560fae3a05e6ad287",
       "actions_ok": true,
       "actions_run": "actions-47410651900",
-      "mac_at": "2026-12-04T11:30:06+00:00",
+      "mac_at": "2026-12-05T11:30:05+00:00",
       "mac_hash": "3ee9b934792b3e92877d5a64506c115817b47e1c8014b7b560fae3a05e6ad287",
       "mac_ok": true,
-      "mac_run": "mac-20261204T113005Z"
+      "mac_run": "mac-20261205T113005Z"
     },
     "sdd-implement": {
       "actions_hash": "8332d5b94c05b1518bf9cfee4d6dfb774d0b906a235d03f12c12c0b1e91e8738",
       "actions_ok": true,
       "actions_run": "actions-47410651900",
-      "mac_at": "2026-12-04T11:30:06+00:00",
+      "mac_at": "2026-12-05T11:30:05+00:00",
       "mac_hash": "8332d5b94c05b1518bf9cfee4d6dfb774d0b906a235d03f12c12c0b1e91e8738",
       "mac_ok": true,
-      "mac_run": "mac-20261204T113005Z"
+      "mac_run": "mac-20261205T113005Z"
     },
     "sdd-intake": {
       "actions_hash": "78fa60cd5719fa34426d0a622141c3d5ba70656ecf7577dcaf6ab0b7313b8306",
       "actions_ok": true,
       "actions_run": "actions-47410651900",
-      "mac_at": "2026-12-04T11:30:06+00:00",
+      "mac_at": "2026-12-05T11:30:05+00:00",
       "mac_hash": "78fa60cd5719fa34426d0a622141c3d5ba70656ecf7577dcaf6ab0b7313b8306",
       "mac_ok": true,
-      "mac_run": "mac-20261204T113005Z"
+      "mac_run": "mac-20261205T113005Z"
     },
     "sdd-lld": {
       "actions_hash": "3cd43e6eb34c98b7da200e7c6c9a5487db822e6ef6d3f1a5dbad80802f8a1497",
       "actions_ok": true,
       "actions_run": "actions-47410651900",
-      "mac_at": "2026-12-04T11:30:06+00:00",
+      "mac_at": "2026-12-05T11:30:05+00:00",
       "mac_hash": "3cd43e6eb34c98b7da200e7c6c9a5487db822e6ef6d3f1a5dbad80802f8a1497",
       "mac_ok": true,
-      "mac_run": "mac-20261204T113005Z"
+      "mac_run": "mac-20261205T113005Z"
     },
     "sdd-spec": {
       "actions_hash": "b276bf73cf36482bf90db62c2013918677f9cd54cae574f8f23b0868e960f899",
       "actions_ok": true,
       "actions_run": "actions-47410651900",
-      "mac_at": "2026-12-04T11:30:06+00:00",
+      "mac_at": "2026-12-05T11:30:05+00:00",
       "mac_hash": "b276bf73cf36482bf90db62c2013918677f9cd54cae574f8f23b0868e960f899",
       "mac_ok": true,
-      "mac_run": "mac-20261204T113005Z"
+      "mac_run": "mac-20261205T113005Z"
     },
     "sdd-tasks": {
       "actions_hash": "64f53cf5a25ffed3bccc6c0b5d222a89a9538a3fef4694360b68ec809bf6d1f0",
       "actions_ok": true,
       "actions_run": "actions-47410651900",
-      "mac_at": "2026-12-04T11:30:06+00:00",
+      "mac_at": "2026-12-05T11:30:05+00:00",
       "mac_hash": "64f53cf5a25ffed3bccc6c0b5d222a89a9538a3fef4694360b68ec809bf6d1f0",
       "mac_ok": true,
-      "mac_run": "mac-20261204T113005Z"
+      "mac_run": "mac-20261205T113005Z"
     },
     "sdd-triage": {
       "actions_hash": "e1c86cdde374e4eccf05fcb444626a5d644c8b06502d1d9a15996ab6b0299f85",
       "actions_ok": true,
       "actions_run": "actions-47410651900",
-      "mac_at": "2026-12-04T11:30:06+00:00",
+      "mac_at": "2026-12-05T11:30:05+00:00",
       "mac_hash": "e1c86cdde374e4eccf05fcb444626a5d644c8b06502d1d9a15996ab6b0299f85",
       "mac_ok": true,
-      "mac_run": "mac-20261204T113005Z"
+      "mac_run": "mac-20261205T113005Z"
     },
     "sdd-verify": {
       "actions_hash": "55613d881aac7de8aea113e5480478c82d3e28cd0516174f9d2ec3e147103686",
       "actions_ok": true,
       "actions_run": "actions-47410651900",
-      "mac_at": "2026-12-04T11:30:06+00:00",
+      "mac_at": "2026-12-05T11:30:05+00:00",
       "mac_hash": "55613d881aac7de8aea113e5480478c82d3e28cd0516174f9d2ec3e147103686",
       "mac_ok": true,
-      "mac_run": "mac-20261204T113005Z"
+      "mac_run": "mac-20261205T113005Z"
     },
     "security-review": {
       "actions_hash": "a120b3dd10b4200e33d8245bffc1eeb11201e2b2b2787739125280aa8fb5a417",
       "actions_ok": true,
       "actions_run": "actions-47410651900",
-      "mac_at": "2026-12-04T11:30:06+00:00",
+      "mac_at": "2026-12-05T11:30:05+00:00",
       "mac_hash": "a120b3dd10b4200e33d8245bffc1eeb11201e2b2b2787739125280aa8fb5a417",
       "mac_ok": true,
-      "mac_run": "mac-20261204T113005Z"
+      "mac_run": "mac-20261205T113005Z"
     },
     "simplify-change": {
       "actions_hash": "58a084333165893dbe2ce5d7f2636f74f1c6a2c7861b6c9702da74a6302ca199",
       "actions_ok": true,
       "actions_run": "actions-47410651900",
-      "mac_at": "2026-12-04T11:30:06+00:00",
+      "mac_at": "2026-12-05T11:30:05+00:00",
       "mac_hash": "58a084333165893dbe2ce5d7f2636f74f1c6a2c7861b6c9702da74a6302ca199",
       "mac_ok": true,
-      "mac_run": "mac-20261204T113005Z"
+      "mac_run": "mac-20261205T113005Z"
     },
     "verify-change": {
       "actions_hash": "34322773ff96dd0b93f38d9c68d63543620bb5a3b5594b9bc37f5f1e0a5e83af",
       "actions_ok": true,
       "actions_run": "actions-47410651900",
-      "mac_at": "2026-12-04T11:30:06+00:00",
+      "mac_at": "2026-12-05T11:30:05+00:00",
       "mac_hash": "34322773ff96dd0b93f38d9c68d63543620bb5a3b5594b9bc37f5f1e0a5e83af",
       "mac_ok": true,
-      "mac_run": "mac-20261204T113005Z"
+      "mac_run": "mac-20261205T113005Z"
     },
     "zz-canary": {
       "actions_hash": "cd409b6f7228c8669fb8083dd8d81a18188cf3db3ab0f93d2931fd24dd5ef469",
       "actions_ok": false,
       "actions_run": "actions-47410651900",
-      "mac_at": "2026-12-04T11:30:06+00:00",
+      "mac_at": "2026-12-05T11:30:05+00:00",
       "mac_hash": "cd409b6f7228c8669fb8083dd8d81a18188cf3db3ab0f93d2931fd24dd5ef469",
       "mac_ok": true,
-      "mac_run": "mac-20261204T113005Z"
+      "mac_run": "mac-20261205T113005Z"
     }
   },
   "sources": {
@@ -588,51 +604,5 @@
       "sha256": "9aa80b4719f69c8b1f7ecbd1eaab777429666632ed4c0377d02b675e57c84322"
     }
   },
-  "upstream_pending": {
-    "382268013042c020216f9aa81ba357053769a95498602c434845fb295a6ce02e": {
-      "evidence": "--- claude-code-releases-github (stored)\n+++ claude-code-releases-github (fetched)\n@@ -1,2 +1,63 @@\n+v2.1.337 2026-12-04\n+  - Added `/plugin install <git address>` in the terminal: type or paste a `git@`, `https://` or `owner/repo` address to install a plugin and use it right away\n+  - Added \"Run in background\" for a running skill in Desktop, cloud and Remote Control sessions, except on third-party providers; `background: false` in its frontmatter keeps it in the conversation\n+  - Self-hosted runner: Fixed a resumed session getting no branch when git refuses its pushed branch under `--push-outcome-on-release`, unless the local branch has unpushed commits\n+  - Fixed launches stopping when `--allowedTools` or `--tools` held an old tool name or a bare `*`, and the resume command printed at exit being refused for some lists (regression in 2.1.333)\n+  - Fixed Claude Code refusing to send emails, messages and calendar invites through MCP tools when they included your email address and a link to the SEC's website\n+  - Fixed `/plugin help` closing without leaving its list of commands on screen\n+  - Fixed `/plugin tag` hanging on \"Preparing the tag…\" after an unexpected error, and drawing parts of its report as Markdown\n+  - Fixed Enable, Disable and Clear authentication in `/mcp` and `/plugin` going wrong when the MCP server had changed since the screen was drawn\n+  - Fixed `/desktop` exiting and losing the conversation when transcript saving is off; it also names the launch flags that Claude Desktop won't use\n+  - Fixed the `/plugin` usage page leaving out a plugin's skills: it now lists them and counts their context cost as the skill listing does\n+  - Fixed skills from MCP servers (beta) disappearing when the server rate-limited a second request for them at startup\n+  - Fixed the Artifact tool's login error behind an LLM gateway telling people to unset the credential their session needs\n+  - Fixed Ctrl+R starting a prompt history search behind an open slash-command screen while Claude is working, outside fullscreen mode\n+  - Fixed `--model default` failing on Amazon Bedrock (Mantle) in headless runs when the newest Opus model is not enabled\n+  - Fixed `/plugin` not telling you when turning off computer use could not be saved\n+  - Fixed removing a marketplace in `/plugin` turning off its plugins when the removal was refused, or uninstalling a plugin that the confirmation didn't list\n+  - Improved detection of streamed replies damaged on the way, so fewer tool calls run on incomplete input\n+  - Improved MCP tool calls after compaction on third-party providers or with telemetry or feature flags turned off: Claude now knows which tools it had loaded and can load them again\n+  - Improved plugins installed by `claude plugin install` in another terminal or by a SessionStart hook: an open session can now load them without `/reload-plugins`\n+  - Self-hosted runner: Changed a session re-opened with nothing to run to be released at `--release-idle-session-min` if that is sooner; a `ready_idle_sessions` metric counts such sessions\n+  - Changed `claude plugin configure`, `claude plugin install --config` and `/plugin install` to refuse options for a plugin that your organization blocks\n+  - [VSCode] Fixed many cases of permission cards, the message box, diff icons and dialogs such as MCP servers and Manage plugins ignoring a key or a click\n+  - [VSCode] Fixed parts of the panel missing in some sessions, mostly in the new look: tool rows, link tooltips, a stopped command's output and background agents' steps\n+  - [VSCode] Improved the new look: the sessions view follows VS Code's own lists with New session and New group in its title bar, and most tool text opens in an editor only from \"Open in editor\"\n+  - [VSCode] Changed plugin installs to ask only for required options that have no default, with no restart banner after saving them\n+\n+v2.1.336 2026-12-03\n+  - Added a `claude plugin validate` warning for a plugin with files in its `bin/` folder, which claude.ai refuses; `--strict` now fails on such a plugin\n+  - Added the time you last opened each artifact to the Artifact tool's list, so Claude can find what you opened recently\n+  - Fixed a delay of up to 25 seconds before tools appear from HTTP MCP servers whose change-notification stream is never acknowledged (anthropics/claude-code#91414)\n+  - Fixed `/plugin` showing no error when a plugin's MCP servers file can't be loaded (for example, one saved with a byte-order mark) or one of its server entries is invalid\n+  - Fixed `claude plugin update` failing for GitHub plugins where SSH isn't set up: it now falls back to HTTPS (anthropics/claude-code#103638)\n+  - Fixed old tool results staying in memory after `/clear`, and after compaction outside fullscreen\n+  - Fixed a resumed conversation sometimes missing its last messages after a crash or kill in Anthropic API sessions with no feature flags loaded, such as with telemetry off\n+  - Remote Control: Fixed `/btw` side questions from a connected app getting no answer until a turn had finished, such as after `--resume` or `/clear`\n+  - Fixed `claude plugin eval` scoring a plugin that managed settings require without loading it; the plugin now loads, or the case fails with an error\n+  - Fixed a forked subagent being unable to read web pages after it loaded the `claude-api` skill\n+  - Fixed Stop not ending a turn while Claude was still loading some built-in skills\n+  - Fixed most cases of cloud sessions being stopped mid-turn while a mod's tool made many short tool calls in a row\n+  - Fixed `claude plugin update` saying a plugin was at the latest version when its marketplace couldn't be refreshed\n+  - Fixed `claude -p` waiting up to 30 seconds at exit when a plugin's npm registry refuses connections or can't be resolved\n+  - Fixed `claude -p --resume` and `--continue` failing when the session's saved name in its file isn't text\n+  - Fixed a finished tool call running again when its permission answer was repeated in a session whose transcript is over 5 MB\n+  - Fixed messages and tool results missing on claude.ai and mobile in Remote Control and cloud sessions when an upload was rejected: it is now sent again in smaller parts, leaving out oversized content\n+  - Fixed `/plugin install`, `/plugin list` and `claude plugin list` saying that a plugin couldn't load when only part of it didn't load\n+  - Fixed the `/claude-api` skill to say that a request failing the history-editing check might or might not return a 400, instead of tying it to the account's creation date\n+  - Fixed `claude -p` from the sandboxed Bash tool being refused or delayed for an organization managed in Anthropic's Enterprise Admin Console whose settings run commands\n+  - Fixed skills with `disable-model-invocation: true` being refused in the terminal when you ask for them in a message sent while Claude is working\n+  - Fixed a plugin's hooks sometimes being dropped after `/reload-plugins`\n+  - Improved `/plugin` to stop offering Configure options for plugin options whose one choice is already the default, unless the plugin has command hooks\n+  - Updated the bundled dataviz skill to mark charts drawn from made-up values as simulated on the chart itself, and to keep a bar's end label to one number\n+  - Changed answering No at the startup `--add-dir` trust prompt to start the session without that directory in most cases instead of exiting; Esc still exits\n+  - [VSCode] Added a \"Request\" control to MCP tool rows in the new look that shows what Claude asked the server\n+  - [VSCode] Fixed Manage plugins showing a newly added MCP server as not loaded after a plugin update\n+  - [VSCode] Fixed the result of `/code-review` and other skills that run in a sub-agent disappearing after a reload, and in the new look the answers of other typed commands\n+  - [VSCode] Improved tool rows in the new look: Chrome and GitHub calls say what they act on, review findings show as a list, many long failed runs show their first failure, and edits show more counts\n+  - [VSCode] Improved agents: the agent map keeps workflow and MCP task names if a plugin draws tool rows, clocks count hours, and in the new look cards read plainer and permission prompts name the agent\n+  - [VSCode] Improved Manage plugins: a failed marketplace add shows the source, load errors say where to look, and in the new look installed plugins have a switch and one menu and say when a server fails\n+  - [VSCode] Improved the Slash commands dialog in the new look: each command says what it does, `/skills` lists skills first, and `/help` opens it\n+\n v2.1.335 2026-12-03\n   - Added `claude mcp add --web` to add a remote MCP server as a claude.ai connector from your terminal, on paid plans\n@@ -305,118 +366,2 @@\n   - Changed self-hosted runners at `--capacity 1` to refuse a session earlier when the path of a repository it pushes to is a symbolic link\n   - [VSCode] Fixed failed or blocked tool calls showing no reason or a reason cut short, and Glob and Grep counting an error as results\n-\n-v2.1.327 2026-11-17\n-  - Added a list in `/status` of broken agent, skill, command and output style files, keybinding errors, an unavailable sandbox, ignored permission settings and hook matchers that never match\n-  - Fixed self-hosted runners with `--use-anthropic-git-proxy` deleting a non-empty directory named by `GIT_CONFIG_GLOBAL` at startup: the runner now keeps it, ignores the variable and warns\n-  - Fixed `claude mcp add` and `claude mcp remove` with project scope deleting other top-level keys from `.mcp.json`, such as `$schema` or another tool's `servers`\n-  - Fixed a command you had allowed still running after you pressed Stop, when the approval arrived after a restart, in cloud and self-hosted runner sessions with no feature flags loaded\n-  - Fixed a click followed by Enter in `/plugin` installing or disabling a plugin\n-  - Fixed some `--disallowedTools` rules with parentheses in their content\n-  - Fixed tasks created after `/clear` being lost, and cleared tasks coming back, when a cloud or self-hosted runner session with no feature flags loaded resumed later\n-  - Fixed a compaction right after a reply cut at the output token limit losing that reply's tool call and its result\n-  - Fixed agents passed with `--agents` being lost once plugins loaded or reloaded\n-  - Fixed a plugin's agent being dropped when resuming a session from the `--resume` picker\n-  - Fixed a crash when a burst of keys reached the search box in `/plugin`\n-  - Fixed the Read tool reporting 512KB instead of the real size when a file of 10 MB or more is too large to read at once\n-  - Fixed the Bash tool's diff of changed files not naming files that are binary, too large or too many to show\n-  - Fixed Claude getting a long managed PostToolUse hook output twice when a mod added context to the tool call\n-  - Fixed slow turns in resumed sessions for organizations with tens of thousands of connector tool permissions\n-  - Fixed `/hooks` leaving out hooks given by `--settings`\n-  - Fixed the `/` menu listing a row for each skill of the same name, though every row ran the first\n-  - Fixed the selected session leaving the screen in `claude --resume` and `/resume` when branch names or folder paths are long\n-  - Fixed the MCP tool list in `/mcp` and `/plugin` losing your place when going back from a tool\n-  - Fixed an MCP server's long question being cut off after one row, text fields hiding long pastes with no sign, and a doubled divider line in `/plugin`'s options and `/login`'s Bedrock and Vertex steps\n-  - Improved `/plugin`: the question before removing a marketplace now says that its plugins' settings and saved data are deleted, and a marketplace's page no longer shows another marketplace's error\n-  - Windows: Improved PowerShell tool speed by up to about half a second per command\n-  - Improved how soon the Bash tool's diff of changed files is ready in auto and bypass permissions modes\n-  - Improved the Artifact tool to read an uploaded file by the address the artifact's page shows; other forms still fail, most with a message that says to read uploads one per call, by id\n-  - Improved the Artifact tool to ignore `prompt`, `limit` and `label` on some calls that do not use them instead of failing the call\n-  - Changed `claude mcp add --scope project` to stop, instead of overwriting the file, when `.mcp.json` lists its servers at the top level with no `mcpServers` key\n-  - Changed the PowerShell tool to ask before one more command, even under a rule naming it; if nothing answers, it's refused unless a whole-tool rule, auto mode or bypass permissions mode allows it\n-  - Changed `--worktree` with a relative `--add-dir` beside the launch folder to give the Bash sandbox that folder, not one beside the worktree\n-  - Changed some `--worktree` starts with a relative `--add-dir` above the launch folder, such as `..`, to give the Bash sandbox, and a `--bg` session, only the worktree\n-  - Changed artifact approval in organizations that require it for each new artifact: an artifact that only a plugin created or allowed can be refused\n-  - Changed the Artifact tool to refuse calls once settings turn Artifacts off, in sessions already running too\n-  - Changed `claude plugin eval` to keep its deny rules over a plugin's permission hook, and to flag calls the hook let through\n-  - Changed Code Mode to no longer refuse to start when an installed mod hooks tool calls; an administrator can still keep Code Mode off in managed settings\n-  - Changed restarted background subagents, and turns that start by themselves, to wait for plugins to load\n-  - Changed prompt history to leave out most launch prompts of sessions that another Claude Code session started, such as `claude --bg` run by Claude\n-  - Changed Anthropic-hosted cloud sessions to ignore more of a repository's flag and plugin delivery settings; its `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` now acts at most as `DISABLE_TELEMETRY`\n-  - [VSCode] Fixed long tool and file names being cut off in a permission prompt's title\n-  - [VSCode] Removed unused tools from the IDE connection (openFile, saveDocument, getOpenEditors and related)\n-\n-v2.1.326 2026-11-16\n-  - Added a startup warning when an `--allowedTools`, `--disallowedTools` or `--tools` value has an entry that doesn't look like a complete rule\n-  - Added a note in `/plugin` and `claude plugin list` when a malformed `plugin.json` field such as `author` or `homepage` is ignored\n-  - Fixed rules added in `/permissions` or at a main-conversation tool prompt, and `/add-dir` folders, looking saved when the settings file couldn't be written; the terminal now warns and names it\n-  - Fixed PreToolUse hooks in managed settings leaving no OpenTelemetry `tool_decision` event or `permission_denials` entry when they refused a direct tool call\n-  - Fixed a re-sent file overwriting Claude's changed copy in Remote Control and cloud sessions on Linux with no feature flags loaded: the copy moves to a `.kept-` folder, or the new file isn't saved\n-  - Fixed Ctrl+C or Ctrl+D twice in `/skills` quitting Claude Code and dropping changes; it now saves and closes the panel\n-  - Fixed a prompt typed after `--add-dir`, `--allowedTools` or another list option being dropped without a message\n-  - Fixed `grep` in the Bash tool silently skipping some text files\n-  - Fixed skills and slash commands failing to load in Code Mode under auto mode when an inline `!` command needs approval; Claude is now asked to run it\n-  - Fixed background subagents started in Code Mode failing when they preload a skill with an inline `!` command\n-  - Fixed mods being unable to use Bash, Read and other tools through `$.tool.call` and `$.tool.check` in Code Mode\n-  - Fixed parallel MCP tool calls reading another call's saved result when two long results arrived in the same millisecond (anthropics/claude-code#105138)\n-  - Fixed tool search sometimes loading another MCP server's tool when asked for a tool by its exact name; you may be asked again for that tool\n-  - Fixed a tool call to an MCP server that an SDK host had just removed reconnecting to it, or reporting that it needs authentication\n-  - Fixed Claude not being told that a remote MCP server's question was declined when the server then failed the tool call\n-  - Fixed MCP tools with a root `anyOf` or `oneOf` showing Claude only the first branch's form of an argument; text such as `42` can now arrive as a number where another branch takes one\n-  - Fixed Claude not being told when an approved MCP resource tool was unavailable after a cloud session's worker was replaced\n-  - Fixed Remote Control showing a session as running while it waited on a prompt that can only be answered in the terminal, and as idle when turned on while a tool was running\n-  - Fixed claude.ai chats and Cowork tasks asking about a plugin file only because it holds a Word, Excel or other zip-type file; such files are now read for secret keys first\n-  - Fixed subagents whose `disallowedTools` lists `Artifact` still being offered artifact tools in some cloud sessions\n-  - Fixed background agents being told you refused their tool call when a session ended by Ctrl+C twice at the exit dialog, or after an interface crash\n-  - Fixed subagent tool counts in auto mode including the call that delivers the agent's final report\n-  - Fixed `claude --worktree` showing nothing while a slow worktree is set up\n-  - Fixed a hang on malformed glob patterns in settings, plugin marketplace entries and Grep file filters\n-  - Fixed plugin and marketplace requests waiting forever when `ALL_PROXY` is the only proxy set and the proxy never answers; they now fail after 25 seconds\n-  - Fixed the `/` menu, `/skills` and `/plugin` repeating rows and losing the cursor when two skills or commands in one place share a name\n-  - Fixed search in `/resume`, `/plugin`, `/permissions` and `/config` ignoring IME input, dictation and fast typing\n-  - Fixed the cursor disappearing after clearing a search on the `/plugin` Installed tab\n-  - Fixed a first skill, command or agent created during a session not being found right away\n-  - Fixed `/clear --help` and other built-in commands running at an idle prompt instead of showing usage; added `/help <command>`\n-  - Fixed Claude saying that an administrator can turn on Claude in Chrome when your organization's policy disables it, in apps that provide its tools such as Claude Desktop's Code tab\n-  - Fixed collapsed tool lines reading \"Ran\" or \"Called\" while still asking permission, and \"Running…\" or \"Reading…\" again when a panel opened after a call was stopped or refused\n-  - Fixed failed, blocked or refused commands looking like passing ones in a collapsed tool line: it now shows \"· 1 failed\" or says they did not run\n-  - Fixed failed or refused skill and agent calls still showing \"Initializing…\"\n-  - Fixed `/btw` showing only a lead-in such as \"Let me check that file.\" with no notice when the model tried to use a tool (anthropics/claude-code#90314)\n-  - Fixed a rebound `chat:submit` key doing nothing while the slash command or @ file menu was open\n-  - Fixed the arrow keys and `q` not working in a pager that `claude --help` is piped to, as in `claude --help | less`\n-  - Fixed Program Status Protocol (OSC 7501) terminals showing a finished turn after idle compaction, or no status for background sessions opened with `claude agents`, `claude attach` or `--resume`\n-  - Fixed the fullscreen tool group headline naming a finished or queued call instead of the running one\n-  - Fixed finished tool groups in fullscreen counting a search or listing also as a shell command, and the tool timer there counting time at a permission prompt or queued behind another command\n-  - Fixed the \"Reading 1 file…\" line blinking out and the prompt jumping when a tool call finished streaming\n-  - Fixed the `claude --resume` session preview being garbled and not scrolling in fullscreen mode\n-  - Fixed the Ctrl+R search, the model picker, plan approval, question previews, background shell output and `/plugin` install choices being cut off in short fullscreen windows\n-  - Fixed the last item of JSON lists and right-aligned numbers losing their indent in command and tool output\n-  - Fixed notebook edits showing no tool row when Claude left out the cell type or deleted a cell, and showing `@undefined` when inserting a cell at the top\n-  - Improved time to first response in Claude Desktop's new sessions: the first turn no longer waits up to 500 ms for local MCP servers whose tools load on demand\n-  - Improved how a PreToolUse hook's `updatedInput` is kept when more than one hook answers a tool call; the rewrite now runs in more cases\n-  - Improved MCP tool errors in cloud sessions: when a call through the session's proxy is cut off after it was sent, Claude is told that the outcome is unknown\n-  - Improved `/plugin` Discover and marketplace lists: they fit short windows with the cursor and key hints on screen, and Home, End, PgUp, PgDn, the mouse wheel and clicks now work\n-  - Improved `/plugin` Marketplaces and Add marketplace: a compact list, a clearer remove confirmation, a clear text field and shorter errors when adding fails\n-  - Improved `/plugin` Installed tab: Home, End, PgUp, PgDn and clicks now work, and hidden rows are counted\n-  - Improved `/plugin` Errors and Stats tabs: long errors no longer fill the screen, uninstalling from an error asks first, and long skill names no longer break the table\n-  - Improved `claude plugin`, `mcp`, `update`, `doctor` and `auth logout` output on a terminal to mark success, failure and warnings the same way (piped output keeps its old form)\n-  - Improved wording across the terminal: `/plugin`, `/mcp`, sign-in, setup, settings, the agent view, `/teleport`, Remote Control, update messages, spinner tips, `/powerup` and `claude --help`\n-  - Improved list navigation: more lists wrap at both ends, checkbox lists in slash commands take Home and End, and `/permissions` says when a search finds nothing\n-  - Improved alignment and spacing in `/btw`, `/help`, `/scroll-speed`, the settings error dialog and dialogs that suggest a plugin or setting\n-  - Changed the Bash sandbox on Linux and WSL to create some missing `--add-dir` folders before each sandboxed command, so commands that create them can fail, skip, or land inside them\n-  - Changed Claude's file tools to refuse writes to Claude Code's sign-in files, such as `.credentials.json`\n-  - Changed some file tools to refuse some device and process files\n-  - Changed some tool calls in bypass permissions mode to ask for approval, or be denied where no one can be asked\n-  - Changed the PowerShell tool to ask before some more commands; unattended runs refuse them unless an allow rule, auto mode or bypass permissions mode allows them\n-  - Changed the PowerShell tool to ask about some more commands, even in bypass permissions mode, and to refuse some of them\n-  - Changed some PowerShell tool commands that define a function named like a built-in command to be refused, so Claude can rename it\n-  - Changed `--add-dir` and `/add-dir` in local terminal sessions to show the trust prompt for a folder you have not trusted yet; `claude --bg` refuses such a folder\n-  - Changed self-hosted runners under `--trust-workspace false` to ignore more repository settings; set such values in user or managed settings\n-  - Changed enabled plugins that were refused for a malformed `plugin.json` display field: they now load, with their hooks and MCP servers; administrators should check the plugins they deploy\n-  - Changed plugin uninstall to also delete the files extracted from the plugin's MCP bundles (`.mcpb`, `.dxt`), unless another plugin uses the same bundle\n-  - Changed some worktree sessions to skip some plugin settings; a notice names what was skipped\n-  - Changed `/plugin` uninstall, remove and switch questions to lists answered with the arrow keys and Enter, or Esc to cancel; `y`, `n` and `u` no longer answer them\n-  - Changed `--bare` sessions on an unapproved API key: moving one to the background is now refused in most setups, and `claude --bare --bg` exits with an error if the background service lacks the key\n-  - Remote Control: Changed the session debug logs written under `--verbose` to go to `~/.claude/child-logs/`\n-  - Self-hosted runner: Changed Linux and macOS sessions with no `gh` to get a built-in `gh api` by default, via Anthropic, which adds their GitHub sign-in, if any; `--use-anthropic-gh false` turns it off\n-  - Changed `--await-initialize` to be refused with `--bg` or `--worktree --tmux`, which never read the initialize request, instead of starting without the fields it carries\n-  - Changed the `/claude-api` skill to build agents on Managed Agents by default, unless you want to host the agent loop yourself",
-      "file": null,
-      "fix": null,
-      "kind": "upstream-change",
-      "line": null,
-      "skill": "claude-code-releases-github",
-      "subject": "claude-code-releases-github:19554846d964787d71431b3d77557f383057b1677c2c24ca216df01b568ba660"
-    },
-    "793b93e895b7844948c14903473ce9aa427bbe0732b16bbcbc411d6541aca454": {
-      "evidence": "--- claude-code-releases-npm (stored)\n+++ claude-code-releases-npm (fetched)\n@@ -1 +1 @@\n-latest: 2.1.335\n+latest: 2.1.337",
-      "file": null,
-      "fix": null,
-      "kind": "upstream-change",
-      "line": null,
-      "skill": "claude-code-releases-npm",
-      "subject": "claude-code-releases-npm:0a1fbacc399165bb09c0454c59ccb94a187866696b7138032eb77db07a04277f"
-    },
-    "88c63bc470810b679b82dd94fe3b91b7a3a3d36ac7c40b320c38dcdb3aedd657": {
-      "evidence": "--- codex-releases-github (stored)\n+++ codex-releases-github (fetched)\n@@ -1,10 +1,58 @@\n-rust-v0.173.0 2026-12-02\n-  - Supported synchronous command and MCP tool hooks can set `onFailure` to `block`. A failed `PreToolUse` check then prevents the tool from running. (#62831)\n-  - #62534 Add built-in namespace guidance and budget tool description prefixes @tz-openai\n-  - #62610 Refresh plugin recommendations after installed state changes @zamoshchin-openai\n-  - #62624 Share slash command argument range mapping in the TUI @imac-oai\n-  - #62641 Release persisted MCP tool results from active-turn memory @btraut-openai\n-  - #62709 Link agent tool calls to delivered messages in rollout traces @cassirer-openai\n-  - #62833 Record MCP tool call outcomes in traces @tigrantsat-openai\n-  - #62837 Load managed cloud config for plugin add and list @mpc-oai\n-  - #62849 Reduce allocations when preparing tool schemas and catalogs @dkovalenko-oai\n+rust-v0.174.0 2026-12-04\n+  - Start a Cloud chat with `codex --cloud`, or reopen one with `codex resume --cloud`. Use `--env <ENV_ID>` to choose an environment for a new chat. The terminal also remembers the environment you select for each project. (#65063, #65033)\n+  - Remote plugin installs and updates verify the digest and signature of signed archives before extracting files. (#63487, #63489)\n+  - #62863 Ask the Responses API to omit the echoed tool catalog @charliemarsh-oai\n+  - #62864 Keep agent concurrency guidance when native tools are disabled @rhan-oai\n+  - #62888 Use a shared `ToolCallId` for dispatched tool invocations @cassirer-openai\n+  - #62889 Avoid temporary JSON buffers when sizing executed tool call metadata @sebastian-oai\n+  - #63036 Complete named settings for TUI slash commands @bc-openai\n+  - #63241 Avoid eager copies of plugin startup HTTP response bodies @charliemarsh-oai\n+  - #63258 Show available slash commands in the disconnected TUI @apanasenko-oai\n+  - #63266 Batch filesystem metadata checks for instruction and skill discovery @dozaki-openai\n+  - #63343 Use UTF-8 for skill creator file I/O @charliemarsh-oai\n+  - #63401 Remove the empty plugin list rendering test @jif-oai\n+  - #63419 Preserve slash command selection across TUI connection changes @apanasenko-oai\n+  - #63440 Defer tool search indexing until the first search @dkovalenko-oai\n+  - #63468 Honor explicit plugin disablement without a global default @mzeng-openai\n+  - #63484 Scaffold the plugin archive verification crate @aionescu-oai\n+  - #63487 Add signature verification for Plugin Service archives @aionescu-oai\n+  - #63489 Verify signed remote plugin archives before extraction @aionescu-oai\n+  - #63490 Cache Plugin Service signing keys for archive verification @aionescu-oai\n+  - #63491 Coalesce concurrent plugin signing key fetches @aionescu-oai\n+  - #63527 Test remote plugin archive verification end to end @aionescu-oai\n+  - #63528 Verify eval plugin archives with scoped signing keys @aionescu-oai\n+  - #63589 Scope `resume --approve-for-me` to the initial conversation @etraut-openai\n+  - #63604 Remove the custom MCP tool approval precedence test @jif-oai\n+  - #63605 Remove the test-only plugin guidance renderer @jif-oai\n+  - #63614 Simplify plugin MCP approval policy tests @jif-oai\n+  - #63635 Test plugin MCP tool approval overrides in the plugin cache @jif-oai\n+  - #63654 Accept an explicit tool call in Guardian review requests @swastik-oai\n+  - #63766 Support structured dynamic tool results in Code Mode @bz-oai\n+  - #63806 Harden SSH host checks for plugin marketplaces @viyatb-oai\n+  - #63832 Skip shadow skill selection without a metrics client @charliemarsh-oai\n+  - #63834 Reduce n-gram allocations in dynamic skill selection @charliemarsh-oai\n+  - #63897 Move plugin skill namespace resolution into the skills loader @jif-oai\n+  - #63929 Remove the connector dependency from `codex-tools` @jif-oai\n+  - #63989 Keep TUI tool groups independent when results arrive late @fcoury-oai\n+  - #63993 Remove the shadow skill ranking experiment @jif-oai\n+  - #64052 Honor per-executor plugin settings in capability discovery @TAFOYA-OAI\n+  - #64157 Use Guardian V3 to assess recorded tool calls @swastik-oai\n+  - #64159 Simplify tool executor lifetimes @jif-oai\n+  - #64193 Keep TUI tool calls grouped across hidden reasoning @fcoury-oai\n+  - #64324 Compute the Responses WebSocket privacy flag before building the request @jif-oai\n+  - #64355 Share tool approval logic across initial attempts and retries @jif-oai\n+  - #64369 Respect sandbox read restrictions in remote plugin approvals @jif-oai\n+  - #64527 Filter MCP server status tools by connector ID @charliemarsh-oai\n+  - #64788 Remove special-case instructions from the web search tool @fahad-OAI\n+  - #64805 Honor the skill installation named in an explicit mention @sayan-oai\n+  - #64810 Require fresh Guardian review after tool input rewrites @Aismit\n+  - #64827 Skip host skill discovery in the remote command approval test @btraut-openai\n+  - #64828 Connect plugin MCP servers over launcher-provided Unix sockets @charliemarsh-oai\n+  - #64891 Preserve line breaks in plugin detail descriptions @joesavona\n+  - #64893 Reject colon-containing plugin archive paths on Windows @caseysilver-oai\n+  - #64899 Use the current MCP runtime context for skill dependency OAuth @won-openai\n+  - #65025 Let V3 workers stop after their tool calls finish @jif-oai\n+  - #65034 Rank TUI slash commands by recent usage @bc-openai\n+  - #65046 Repair app-server daemon packages with `update --from-cli` @etraut-openai\n+  - #65060 Trace each MCP tool-list page and its retries @wiltzius-openai\n+  - #65063 Add `--cloud` to launch interactive Codex sessions on Cloud @bc-openai",
-      "file": null,
-      "fix": null,
-      "kind": "upstream-change",
-      "line": null,
-      "skill": "codex-releases-github",
-      "subject": "codex-releases-github:e40bd96d228fbd6f0dac1861ec0ef820911ade79f75a045d39c22377df5b5109"
-    },
-    "8aab70bdd962a160055bb072151f2e4e916b3d316c9b8e6840e2117002f4070e": {
-      "evidence": "--- fastmcp-pypi (stored)\n+++ fastmcp-pypi (fetched)\n@@ -1,3 +1,4 @@\n-latest: 4.2.6\n+latest: 4.2.7\n+4.2.7\n 4.2.7a3 (pre-release)\n 4.2.7a2 (pre-release)\n@@ -43,4 +44,5 @@\n 4.0.0a2 (pre-release)\n 4.0.0a1 (pre-release)\n+3.4.13\n 3.4.12\n 3.4.11",
-      "file": null,
-      "fix": null,
-      "kind": "upstream-change",
-      "line": null,
-      "skill": "fastmcp-pypi",
-      "subject": "fastmcp-pypi:a6a7e41aed37c2fa13bbc867dccc56b76cb723317e7de2ef2a65327de0e9282c"
-    },
-    "a0b2ab83209c9ffbb9ff953c19bb9b277dc88a1b62b5e78d552389d7a4a61233": {
-      "evidence": "--- codex-releases-npm (stored)\n+++ codex-releases-npm (fetched)\n@@ -1 +1 @@\n-latest: 0.173.0\n+latest: 0.174.0",
-      "file": null,
-      "fix": null,
-      "kind": "upstream-change",
-      "line": null,
-      "skill": "codex-releases-npm",
-      "subject": "codex-releases-npm:6b46accab0081d11cda5f70279c0e1b186212107a60ad4d754af82d18a6c84b4"
-    }
-  }
+  "upstream_pending": {}
 }
