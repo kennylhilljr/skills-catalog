@@ -595,24 +595,38 @@ STATE_WRITE_ATTEMPTS = 3
 STATE_WRITE_NETWORK_BACKOFF = (30, 60, 120)
 
 
-def cas_write_state(gh, text, parent, message):
+def cas_write_state(gh, text, parent, message, sent=None):
     """One compare-and-swap write of the state file; False when the branch moved.
 
     `parent` is the `freshness-state` sha the text was merged against (None
     before the first write, which creates the branch). Unlike
     `GitHub.write_state`, it never retries with the same text, so the caller
     can merge first. Every request still goes through part 5's guarded
-    writer (INV-5): only `refs/heads/freshness-state` can move.
+    writer (INV-5): only `refs/heads/freshness-state` can move. The commit
+    sha is appended to `sent` before the ref moves, so a caller whose move
+    lost its answer can tell whether it landed (`state_contains`).
     """
     if parent is None:
         sha = gh._commit_files({ghmod.STATE_PATH: text}, message, None, None)
+        if sent is not None:
+            sent.append(sha)
         gh._check_ref(ghmod.STATE_REF)
         status, _ = gh._request('POST', '/git/refs', {'ref': ghmod.STATE_REF, 'sha': sha}, ok=(201, 422))
         return status == 201
     _, commit = gh._request('GET', '/git/commits/' + parent)
     sha = gh._commit_files({ghmod.STATE_PATH: text}, message, parent, commit['tree']['sha'])
+    if sent is not None:
+        sent.append(sha)
     status, _ = gh._request('PATCH', '/git/' + ghmod.STATE_REF, {'sha': sha, 'force': False}, ok=(200, 409, 422))
     return status == 200
+
+
+def state_contains(gh, commit, head):
+    """True when `head` of `freshness-state` is `commit` or has it in its history."""
+    if commit == head:
+        return True
+    status, data = gh._request('GET', '/compare/%s...%s' % (commit, head), ok=(200, 404))
+    return status == 200 and isinstance(data, dict) and data.get('status') in ('identical', 'ahead')
 
 
 # ---------------------------------------------------------------------------
@@ -1117,28 +1131,31 @@ class Run:
         Each attempt commits on the sha it merged against and moves the ref
         only as a fast-forward, so a commit the other half made in between
         is never overwritten: the move fails and the next attempt merges it.
-        A network error (no HTTP answer) is retried after a backoff: every
-        attempt re-reads and merges, so a ref move that landed although its
-        answer was lost is merged like any other write.
+        A network error (no HTTP answer) is retried after a backoff. A ref
+        move that landed although its answer was lost is found by ancestry,
+        also under a later write of the other half, and is not made twice.
         """
         message = 'freshness: %s heartbeat, run %s (FRS-16)' % (self.half, self.deps.run_id)
         conflicts = 0
         backoff = list(STATE_WRITE_NETWORK_BACKOFF)
-        sent = None  # the text of a write whose answer was lost
+        unsure = []  # commits whose ref move got no answer, so may have landed
         while True:
             try:
                 text, sha = self.gh.read_state()
-                if sent is not None and sha != self.state_sha and text == sent:
+                if unsure and sha != self.state_sha and any(state_contains(self.gh, c, sha) for c in unsure):
                     return  # that write landed: do not commit it twice
                 if sha != self.state_sha:
                     fresh = smod.load(text)
                     self.state = keep_concurrent_announcements(
                         self.base_state, merge_state(self.base_state, self.state, fresh), fresh)
                     self.base_state, self.state_sha = fresh, sha
-                sent = smod.dump(self.state)
-                if cas_write_state(self.gh, sent, sha, message):
-                    return
-                sent = None
+                sent = []
+                try:
+                    if cas_write_state(self.gh, smod.dump(self.state), sha, message, sent):
+                        return
+                except ghmod.NetworkError:
+                    unsure.extend(sent[-1:])
+                    raise
             except ghmod.NetworkError:
                 if not backoff:
                     raise
