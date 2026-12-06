@@ -58,11 +58,13 @@ import base64
 import copy
 import datetime
 import functools
+import http.client
 import importlib.util
 import json
 import os
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -416,12 +418,13 @@ def anonymous_transport(method, path, body):
     request = urllib.request.Request(API + path, headers={
         'Accept': 'application/vnd.github+json', 'User-Agent': USER_AGENT})
     try:
-        with urllib.request.urlopen(request, timeout=30) as response:
-            status, raw = response.status, response.read()
-    except urllib.error.HTTPError as err:
-        status, raw = err.code, err.read()
-    except (urllib.error.URLError, OSError) as err:
-        raise ghmod.GitHubError('network error: ' + err.__class__.__name__) from None
+        try:
+            with urllib.request.urlopen(request, timeout=30) as response:
+                status, raw = response.status, response.read()
+        except urllib.error.HTTPError as err:
+            status, raw = err.code, err.read()
+    except (urllib.error.URLError, OSError, http.client.HTTPException) as err:
+        raise ghmod.NetworkError('network error: ' + err.__class__.__name__) from None
     try:
         return status, (json.loads(raw.decode('utf-8')) if raw else None)
     except ValueError:
@@ -473,7 +476,7 @@ class Deps:
 
     def __init__(self, github, clock, fetch_link=None, fetch_text=None, fetch_npm=None, cli_run=None,
                  classifier=None, notify_run=None, attention_fn=None, local_config=None, excluded=(),
-                 private_names=None, out=None, run_id=None):
+                 private_names=None, out=None, run_id=None, sleep=None):
         self.github = github
         self.clock = clock
         self.fetch_link = fetch_link
@@ -491,6 +494,8 @@ class Deps:
         self.private_list_ok = bool(self.private_names)
         self.out = out if out is not None else sys.stdout
         self.run_id = run_id
+        # Waits between state-write retries; None (tests) does not wait.
+        self.sleep = sleep
 
 
 def _utcnow():
@@ -525,7 +530,7 @@ def default_deps(half, dry_run, environ=None, clock=_utcnow):
         classifier=None if (dry_run or half != 'mac') else make_classifier(path),
         notify_run=make_notify_run(path), attention_fn=None, local_config=local, excluded=read_excluded(),
         private_names=private_names_from_env(environ) if half == 'actions' else read_private_names(),
-        run_id=run_id)
+        run_id=run_id, sleep=time.sleep)
 
 
 # ---------------------------------------------------------------------------
@@ -584,26 +589,44 @@ def keep_concurrent_announcements(base, merged, fresh):
 
 
 STATE_WRITE_ATTEMPTS = 3
+# Seconds to wait before each retry of a state write that hit a network error
+# (no HTTP answer). The Mac half runs once a day, often just after a wake, so
+# one dropped request would otherwise cost a whole day's heartbeat (FRS-16).
+STATE_WRITE_NETWORK_BACKOFF = (30, 60, 120)
 
 
-def cas_write_state(gh, text, parent, message):
+def cas_write_state(gh, text, parent, message, sent=None):
     """One compare-and-swap write of the state file; False when the branch moved.
 
     `parent` is the `freshness-state` sha the text was merged against (None
     before the first write, which creates the branch). Unlike
     `GitHub.write_state`, it never retries with the same text, so the caller
     can merge first. Every request still goes through part 5's guarded
-    writer (INV-5): only `refs/heads/freshness-state` can move.
+    writer (INV-5): only `refs/heads/freshness-state` can move. The commit
+    sha is appended to `sent` before the ref moves, so a caller whose move
+    lost its answer can tell whether it landed (`state_contains`).
     """
     if parent is None:
         sha = gh._commit_files({ghmod.STATE_PATH: text}, message, None, None)
+        if sent is not None:
+            sent.append(sha)
         gh._check_ref(ghmod.STATE_REF)
         status, _ = gh._request('POST', '/git/refs', {'ref': ghmod.STATE_REF, 'sha': sha}, ok=(201, 422))
         return status == 201
     _, commit = gh._request('GET', '/git/commits/' + parent)
     sha = gh._commit_files({ghmod.STATE_PATH: text}, message, parent, commit['tree']['sha'])
+    if sent is not None:
+        sent.append(sha)
     status, _ = gh._request('PATCH', '/git/' + ghmod.STATE_REF, {'sha': sha, 'force': False}, ok=(200, 409, 422))
     return status == 200
+
+
+def state_contains(gh, commit, head):
+    """True when `head` of `freshness-state` is `commit` or has it in its history."""
+    if commit == head:
+        return True
+    status, data = gh._request('GET', '/compare/%s...%s' % (commit, head), ok=(200, 404))
+    return status == 200 and isinstance(data, dict) and data.get('status') in ('identical', 'ahead')
 
 
 # ---------------------------------------------------------------------------
@@ -1108,18 +1131,51 @@ class Run:
         Each attempt commits on the sha it merged against and moves the ref
         only as a fast-forward, so a commit the other half made in between
         is never overwritten: the move fails and the next attempt merges it.
+        A network error (no HTTP answer) is retried after a backoff. A ref
+        move that landed although its answer was lost is found by ancestry,
+        also under a later write of the other half, and is not made twice.
         """
         message = 'freshness: %s heartbeat, run %s (FRS-16)' % (self.half, self.deps.run_id)
-        for _attempt in range(STATE_WRITE_ATTEMPTS):
-            text, sha = self.gh.read_state()
-            if sha != self.state_sha:
-                fresh = smod.load(text)
-                self.state = keep_concurrent_announcements(
-                    self.base_state, merge_state(self.base_state, self.state, fresh), fresh)
-                self.base_state, self.state_sha = fresh, sha
-            if cas_write_state(self.gh, smod.dump(self.state), sha, message):
-                return
-        raise ghmod.GitHubError('state write conflicted %d times' % STATE_WRITE_ATTEMPTS)
+        conflicts = 0
+        backoff = list(STATE_WRITE_NETWORK_BACKOFF)
+        unsure = []  # commits whose ref move got no answer, so may have landed
+        while True:
+            try:
+                text, sha = self.gh.read_state()
+                if unsure and sha != self.state_sha and any(state_contains(self.gh, c, sha) for c in unsure):
+                    return  # that write landed: do not commit it twice
+                if sha != self.state_sha:
+                    fresh = smod.load(text)
+                    self.state = keep_concurrent_announcements(
+                        self.base_state, merge_state(self.base_state, self.state, fresh), fresh)
+                    self.base_state, self.state_sha = fresh, sha
+                sent = []
+                try:
+                    if cas_write_state(self.gh, smod.dump(self.state), sha, message, sent):
+                        return
+                except ghmod.NetworkError:
+                    unsure.extend(sent[-1:])
+                    raise
+            except ghmod.NetworkError:
+                if not backoff:
+                    if unsure and self._landed(unsure):
+                        return
+                    raise
+                wait = backoff.pop(0)
+                if self.deps.sleep is not None:
+                    self.deps.sleep(wait)
+                continue
+            conflicts += 1
+            if conflicts >= STATE_WRITE_ATTEMPTS:
+                raise ghmod.GitHubError('state write conflicted %d times' % STATE_WRITE_ATTEMPTS)
+
+    def _landed(self, unsure):
+        """One last look before giving up: did a move whose answer was lost land after all?"""
+        try:
+            _, sha = self.gh.read_state()
+            return sha != self.state_sha and any(state_contains(self.gh, c, sha) for c in unsure)
+        except ghmod.GitHubError:
+            return False
 
     # -- the whole run ------------------------------------------------------
 

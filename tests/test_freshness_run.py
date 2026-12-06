@@ -592,6 +592,98 @@ class RobustnessTests(unittest.TestCase):
         self.assertFalse(ok)
         self.assertTrue(any(e.startswith('state write') for e in job.errors))
 
+    def _flaky_ref_moves(self, fake, failures, lands=False, then=None):
+        """Wrap `fake` so the first `failures` state ref moves raise a network error.
+
+        With `lands` the move happens and only its answer is lost; `then` is a
+        state the other half commits on top of it before the retry.
+        """
+        left = [failures]
+        heads = {}  # landed commit sha -> the ref sha it became
+
+        def transport(method, path, body):
+            if method == 'PATCH' and path.endswith('/git/refs/heads/freshness-state') and left[0]:
+                left[0] -= 1
+                if lands:
+                    fake(method, path, body)
+                    fake.state_sha = format(int(fake.state_sha, 16) + 1, '040x')
+                    heads[body['sha']] = fake.state_sha
+                    if then is not None:
+                        fake.concurrent.append(then)
+                        fake._other_half_writes()
+                raise ghmod.NetworkError('network error: TimeoutError')
+            if method == 'GET' and '/compare/' in path:
+                fake.requests.append((method, path, body))
+                commit, head = path.rsplit('/', 1)[1].split('...')
+                landed = commit in heads and head == fake.state_sha
+                return 200, {'status': ('identical' if heads.get(commit) == head else 'ahead') if landed
+                             else 'diverged'}
+            return fake(method, path, body)
+        return transport
+
+    def _flaky_execute(self, fake, failures, lands=False, then=None):
+        slept = []
+        deps = _deps(fake, 'mac', cli_run=FakeCli(), sleep=slept.append)
+        transport = self._flaky_ref_moves(fake, failures, lands, then)
+        deps.github = ghmod.GitHub(REPO, 'tok' + 'en-value', transport=transport, bot_login=BOT)
+        job = runmod.Run('mac', deps)
+        return job.execute(), job, slept
+
+    def test_a_network_error_on_the_state_write_is_retried(self):
+        """One dropped request after a wake must not cost the day's heartbeat (FRS-16, #178)."""
+        fake = FakeGitHub(smod.empty_state())
+        ok, job, slept = self._flaky_execute(fake, 1)
+        self.assertTrue(ok, job.errors)
+        self.assertEqual(slept, [runmod.STATE_WRITE_NETWORK_BACKOFF[0]])
+        self.assertEqual(json.loads(fake.state_text)['heartbeats']['mac']['run_id'], 'mac-1')
+
+    def test_a_state_write_whose_answer_was_lost_is_merged_not_doubled(self):
+        fake = FakeGitHub(smod.empty_state())
+        ok, job, _ = self._flaky_execute(fake, 1, lands=True)
+        self.assertTrue(ok, job.errors)
+        beat = json.loads(fake.state_text)['heartbeats']['mac']
+        self.assertEqual((beat['run_id'], beat['result']), ('mac-1', 'ok'))
+        moves = [p for m, p, b in fake.requests if m == 'PATCH' and p.endswith('/git/refs/heads/freshness-state')]
+        self.assertEqual(len(moves), 1)  # the landed write is recognised, not committed again
+
+    def test_a_landed_state_write_under_a_later_write_of_the_other_half_is_not_redone(self):
+        other = smod.empty_state()
+        other['heartbeats'] = {'actions': _beat('2026-11-18T11:00:00+00:00')}
+        fake = FakeGitHub(smod.empty_state())
+        ok, job, _ = self._flaky_execute(fake, 1, lands=True, then=other)
+        self.assertTrue(ok, job.errors)
+        moves = [p for m, p, b in fake.requests if m == 'PATCH' and p.endswith('/git/refs/heads/freshness-state')]
+        self.assertEqual(len(moves), 1)
+        self.assertTrue(any('/compare/' in p for m, p, b in fake.requests))
+        self.assertEqual(json.loads(fake.state_text), other)  # the newer write is not overwritten
+
+    def test_a_last_state_write_that_landed_without_an_answer_counts(self):
+        fake = FakeGitHub(smod.empty_state())
+        failures = len(runmod.STATE_WRITE_NETWORK_BACKOFF) + 1
+        slept = []
+        deps = _deps(fake, 'mac', cli_run=FakeCli(), sleep=slept.append)
+        flaky = self._flaky_ref_moves(fake, failures - 1)
+        last = self._flaky_ref_moves(fake, 1, lands=True)
+        moves = [0]
+
+        def transport(method, path, body):
+            if method == 'PATCH' and path.endswith('/git/refs/heads/freshness-state'):
+                moves[0] += 1
+                return (last if moves[0] == failures else flaky)(method, path, body)
+            return last(method, path, body)
+        deps.github = ghmod.GitHub(REPO, 'tok' + 'en-value', transport=transport, bot_login=BOT)
+        job = runmod.Run('mac', deps)
+        self.assertTrue(job.execute(), job.errors)
+        self.assertEqual(slept, list(runmod.STATE_WRITE_NETWORK_BACKOFF))
+        self.assertEqual(json.loads(fake.state_text)['heartbeats']['mac']['run_id'], 'mac-1')
+
+    def test_state_write_gives_up_after_repeated_network_errors(self):
+        fake = FakeGitHub(smod.empty_state())
+        ok, job, slept = self._flaky_execute(fake, len(runmod.STATE_WRITE_NETWORK_BACKOFF) + 1)
+        self.assertFalse(ok)
+        self.assertEqual(slept, list(runmod.STATE_WRITE_NETWORK_BACKOFF))
+        self.assertTrue(any(e.startswith('state write: network error') for e in job.errors), job.errors)
+
     def test_merge_state_rules(self):
         base = {'a': 1, 'b': {'x': 1, 'y': 1}, 'gone': 1, 'kept': {'k': 1}, 'parked': {'e': 1}}
         ours = {'a': 2, 'b': {'x': 2, 'y': 1}, 'kept': {'k': 1}}
