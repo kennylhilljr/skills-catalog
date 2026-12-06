@@ -592,6 +592,50 @@ class RobustnessTests(unittest.TestCase):
         self.assertFalse(ok)
         self.assertTrue(any(e.startswith('state write') for e in job.errors))
 
+    def _flaky_ref_moves(self, fake, failures, lands=False):
+        """Wrap `fake` so the first `failures` state ref moves raise a network error."""
+        left = [failures]
+
+        def transport(method, path, body):
+            if method == 'PATCH' and path.endswith('/git/refs/heads/freshness-state') and left[0]:
+                left[0] -= 1
+                if lands:  # the move happened, only its answer was lost
+                    fake(method, path, body)
+                    fake.state_sha = format(int(fake.state_sha, 16) + 1, '040x')
+                raise ghmod.NetworkError('network error: TimeoutError')
+            return fake(method, path, body)
+        return transport
+
+    def _flaky_execute(self, fake, failures, lands=False):
+        slept = []
+        deps = _deps(fake, 'mac', cli_run=FakeCli(), sleep=slept.append)
+        deps.github = ghmod.GitHub(REPO, 'tok' + 'en-value', transport=self._flaky_ref_moves(fake, failures, lands),
+                                   bot_login=BOT)
+        job = runmod.Run('mac', deps)
+        return job.execute(), job, slept
+
+    def test_a_network_error_on_the_state_write_is_retried(self):
+        """One dropped request after a wake must not cost the day's heartbeat (FRS-16, #178)."""
+        fake = FakeGitHub(smod.empty_state())
+        ok, job, slept = self._flaky_execute(fake, 1)
+        self.assertTrue(ok, job.errors)
+        self.assertEqual(slept, [runmod.STATE_WRITE_NETWORK_BACKOFF[0]])
+        self.assertEqual(json.loads(fake.state_text)['heartbeats']['mac']['run_id'], 'mac-1')
+
+    def test_a_state_write_whose_answer_was_lost_is_merged_not_doubled(self):
+        fake = FakeGitHub(smod.empty_state())
+        ok, job, _ = self._flaky_execute(fake, 1, lands=True)
+        self.assertTrue(ok, job.errors)
+        beat = json.loads(fake.state_text)['heartbeats']['mac']
+        self.assertEqual((beat['run_id'], beat['result']), ('mac-1', 'ok'))
+
+    def test_state_write_gives_up_after_repeated_network_errors(self):
+        fake = FakeGitHub(smod.empty_state())
+        ok, job, slept = self._flaky_execute(fake, len(runmod.STATE_WRITE_NETWORK_BACKOFF) + 1)
+        self.assertFalse(ok)
+        self.assertEqual(slept, list(runmod.STATE_WRITE_NETWORK_BACKOFF))
+        self.assertTrue(any(e.startswith('state write: network error') for e in job.errors), job.errors)
+
     def test_merge_state_rules(self):
         base = {'a': 1, 'b': {'x': 1, 'y': 1}, 'gone': 1, 'kept': {'k': 1}, 'parked': {'e': 1}}
         ours = {'a': 2, 'b': {'x': 2, 'y': 1}, 'kept': {'k': 1}}

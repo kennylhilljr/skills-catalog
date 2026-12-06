@@ -79,6 +79,10 @@ class GitHubError(Exception):
         self.status = status
 
 
+class NetworkError(GitHubError):
+    """The request never got an HTTP answer (timeout, DNS, reset). Safe to retry."""
+
+
 class RefusedWrite(GitHubError):
     """A write that INV-5 forbids. Nothing was sent."""
 
@@ -99,7 +103,7 @@ def _urllib_transport(token):
         except urllib.error.HTTPError as err:
             status, raw = err.code, err.read()
         except (urllib.error.URLError, OSError) as err:
-            raise GitHubError('network error: ' + err.__class__.__name__) from None
+            raise NetworkError('network error: ' + err.__class__.__name__) from None
         try:
             parsed = json.loads(raw.decode('utf-8')) if raw else None
         except ValueError:
@@ -174,7 +178,8 @@ class GitHub:
         except RefusedWrite:
             raise
         except GitHubError as err:
-            raise GitHubError(self._clean(err), getattr(err, 'status', None)) from None
+            cls = NetworkError if isinstance(err, NetworkError) else GitHubError
+            raise cls(self._clean(err), getattr(err, 'status', None)) from None
         except Exception as err:  # a transport bug must not leak the token either
             raise GitHubError(self._clean('transport error: %s: %s' % (err.__class__.__name__, err))) from None
         if status not in ok:

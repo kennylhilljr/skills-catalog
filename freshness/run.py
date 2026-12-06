@@ -63,6 +63,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -421,7 +422,7 @@ def anonymous_transport(method, path, body):
     except urllib.error.HTTPError as err:
         status, raw = err.code, err.read()
     except (urllib.error.URLError, OSError) as err:
-        raise ghmod.GitHubError('network error: ' + err.__class__.__name__) from None
+        raise ghmod.NetworkError('network error: ' + err.__class__.__name__) from None
     try:
         return status, (json.loads(raw.decode('utf-8')) if raw else None)
     except ValueError:
@@ -473,7 +474,7 @@ class Deps:
 
     def __init__(self, github, clock, fetch_link=None, fetch_text=None, fetch_npm=None, cli_run=None,
                  classifier=None, notify_run=None, attention_fn=None, local_config=None, excluded=(),
-                 private_names=None, out=None, run_id=None):
+                 private_names=None, out=None, run_id=None, sleep=None):
         self.github = github
         self.clock = clock
         self.fetch_link = fetch_link
@@ -491,6 +492,8 @@ class Deps:
         self.private_list_ok = bool(self.private_names)
         self.out = out if out is not None else sys.stdout
         self.run_id = run_id
+        # Waits between state-write retries; None (tests) does not wait.
+        self.sleep = sleep
 
 
 def _utcnow():
@@ -525,7 +528,7 @@ def default_deps(half, dry_run, environ=None, clock=_utcnow):
         classifier=None if (dry_run or half != 'mac') else make_classifier(path),
         notify_run=make_notify_run(path), attention_fn=None, local_config=local, excluded=read_excluded(),
         private_names=private_names_from_env(environ) if half == 'actions' else read_private_names(),
-        run_id=run_id)
+        run_id=run_id, sleep=time.sleep)
 
 
 # ---------------------------------------------------------------------------
@@ -584,6 +587,10 @@ def keep_concurrent_announcements(base, merged, fresh):
 
 
 STATE_WRITE_ATTEMPTS = 3
+# Seconds to wait before each retry of a state write that hit a network error
+# (no HTTP answer). The Mac half runs once a day, often just after a wake, so
+# one dropped request would otherwise cost a whole day's heartbeat (FRS-16).
+STATE_WRITE_NETWORK_BACKOFF = (30, 60, 120)
 
 
 def cas_write_state(gh, text, parent, message):
@@ -1108,18 +1115,33 @@ class Run:
         Each attempt commits on the sha it merged against and moves the ref
         only as a fast-forward, so a commit the other half made in between
         is never overwritten: the move fails and the next attempt merges it.
+        A network error (no HTTP answer) is retried after a backoff: every
+        attempt re-reads and merges, so a ref move that landed although its
+        answer was lost is merged like any other write.
         """
         message = 'freshness: %s heartbeat, run %s (FRS-16)' % (self.half, self.deps.run_id)
-        for _attempt in range(STATE_WRITE_ATTEMPTS):
-            text, sha = self.gh.read_state()
-            if sha != self.state_sha:
-                fresh = smod.load(text)
-                self.state = keep_concurrent_announcements(
-                    self.base_state, merge_state(self.base_state, self.state, fresh), fresh)
-                self.base_state, self.state_sha = fresh, sha
-            if cas_write_state(self.gh, smod.dump(self.state), sha, message):
-                return
-        raise ghmod.GitHubError('state write conflicted %d times' % STATE_WRITE_ATTEMPTS)
+        conflicts = 0
+        backoff = list(STATE_WRITE_NETWORK_BACKOFF)
+        while True:
+            try:
+                text, sha = self.gh.read_state()
+                if sha != self.state_sha:
+                    fresh = smod.load(text)
+                    self.state = keep_concurrent_announcements(
+                        self.base_state, merge_state(self.base_state, self.state, fresh), fresh)
+                    self.base_state, self.state_sha = fresh, sha
+                if cas_write_state(self.gh, smod.dump(self.state), sha, message):
+                    return
+            except ghmod.NetworkError:
+                if not backoff:
+                    raise
+                wait = backoff.pop(0)
+                if self.deps.sleep is not None:
+                    self.deps.sleep(wait)
+                continue
+            conflicts += 1
+            if conflicts >= STATE_WRITE_ATTEMPTS:
+                raise ghmod.GitHubError('state write conflicted %d times' % STATE_WRITE_ATTEMPTS)
 
     # -- the whole run ------------------------------------------------------
 

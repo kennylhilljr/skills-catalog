@@ -326,6 +326,22 @@ class Inv5Test(unittest.TestCase):
             gh.default_branch()
         self.assertNotIn(TOKEN, str(ctx.exception))
 
+    def test_a_network_error_keeps_its_type_and_drops_the_token(self):
+        """The runner retries only `NetworkError` (no HTTP answer), so the request wrapper must keep it."""
+        def timeout(method, path, body):
+            raise gmod.NetworkError('network error: TimeoutError ' + TOKEN)
+        gh = gmod.GitHub('o/r', TOKEN, transport=timeout)
+        with self.assertRaises(gmod.NetworkError) as ctx:
+            gh.default_branch()
+        self.assertNotIn(TOKEN, str(ctx.exception))
+
+        def refused(method, path, body):
+            raise gmod.GitHubError('GET failed')
+        gh = gmod.GitHub('o/r', TOKEN, transport=refused)
+        with self.assertRaises(gmod.GitHubError) as ctx:
+            gh.default_branch()
+        self.assertNotIsInstance(ctx.exception, gmod.NetworkError)
+
     def test_apply_fills_issue_url_and_keeps_fingerprint(self):
         gh, fake = make_github()
         afp = fmod.fingerprint('canary', 'nightly')
