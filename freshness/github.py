@@ -35,6 +35,7 @@ Python 3.9+, standard library only. Importing has no side effects.
 
 import base64
 import datetime
+import http.client
 import json
 import re
 import urllib.error
@@ -98,11 +99,13 @@ def _urllib_transport(token):
         if data is not None:
             request.add_header('Content-Type', 'application/json')
         try:
-            with urllib.request.urlopen(request, timeout=30) as response:
-                status, raw = response.status, response.read()
-        except urllib.error.HTTPError as err:
-            status, raw = err.code, err.read()
-        except (urllib.error.URLError, OSError) as err:
+            try:
+                with urllib.request.urlopen(request, timeout=30) as response:
+                    status, raw = response.status, response.read()
+            except urllib.error.HTTPError as err:
+                status, raw = err.code, err.read()
+        except (urllib.error.URLError, OSError, http.client.HTTPException) as err:
+            # No complete HTTP answer, the error body's read included: retryable.
             raise NetworkError('network error: ' + err.__class__.__name__) from None
         try:
             parsed = json.loads(raw.decode('utf-8')) if raw else None

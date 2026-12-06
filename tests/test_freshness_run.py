@@ -628,6 +628,8 @@ class RobustnessTests(unittest.TestCase):
         self.assertTrue(ok, job.errors)
         beat = json.loads(fake.state_text)['heartbeats']['mac']
         self.assertEqual((beat['run_id'], beat['result']), ('mac-1', 'ok'))
+        moves = [p for m, p, b in fake.requests if m == 'PATCH' and p.endswith('/git/refs/heads/freshness-state')]
+        self.assertEqual(len(moves), 1)  # the landed write is recognised, not committed again
 
     def test_state_write_gives_up_after_repeated_network_errors(self):
         fake = FakeGitHub(smod.empty_state())

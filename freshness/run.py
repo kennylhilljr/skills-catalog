@@ -58,6 +58,7 @@ import base64
 import copy
 import datetime
 import functools
+import http.client
 import importlib.util
 import json
 import os
@@ -417,11 +418,12 @@ def anonymous_transport(method, path, body):
     request = urllib.request.Request(API + path, headers={
         'Accept': 'application/vnd.github+json', 'User-Agent': USER_AGENT})
     try:
-        with urllib.request.urlopen(request, timeout=30) as response:
-            status, raw = response.status, response.read()
-    except urllib.error.HTTPError as err:
-        status, raw = err.code, err.read()
-    except (urllib.error.URLError, OSError) as err:
+        try:
+            with urllib.request.urlopen(request, timeout=30) as response:
+                status, raw = response.status, response.read()
+        except urllib.error.HTTPError as err:
+            status, raw = err.code, err.read()
+    except (urllib.error.URLError, OSError, http.client.HTTPException) as err:
         raise ghmod.NetworkError('network error: ' + err.__class__.__name__) from None
     try:
         return status, (json.loads(raw.decode('utf-8')) if raw else None)
@@ -1122,16 +1124,21 @@ class Run:
         message = 'freshness: %s heartbeat, run %s (FRS-16)' % (self.half, self.deps.run_id)
         conflicts = 0
         backoff = list(STATE_WRITE_NETWORK_BACKOFF)
+        sent = None  # the text of a write whose answer was lost
         while True:
             try:
                 text, sha = self.gh.read_state()
+                if sent is not None and sha != self.state_sha and text == sent:
+                    return  # that write landed: do not commit it twice
                 if sha != self.state_sha:
                     fresh = smod.load(text)
                     self.state = keep_concurrent_announcements(
                         self.base_state, merge_state(self.base_state, self.state, fresh), fresh)
                     self.base_state, self.state_sha = fresh, sha
-                if cas_write_state(self.gh, smod.dump(self.state), sha, message):
+                sent = smod.dump(self.state)
+                if cas_write_state(self.gh, sent, sha, message):
                     return
+                sent = None
             except ghmod.NetworkError:
                 if not backoff:
                     raise
