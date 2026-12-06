@@ -657,6 +657,26 @@ class RobustnessTests(unittest.TestCase):
         self.assertTrue(any('/compare/' in p for m, p, b in fake.requests))
         self.assertEqual(json.loads(fake.state_text), other)  # the newer write is not overwritten
 
+    def test_a_last_state_write_that_landed_without_an_answer_counts(self):
+        fake = FakeGitHub(smod.empty_state())
+        failures = len(runmod.STATE_WRITE_NETWORK_BACKOFF) + 1
+        slept = []
+        deps = _deps(fake, 'mac', cli_run=FakeCli(), sleep=slept.append)
+        flaky = self._flaky_ref_moves(fake, failures - 1)
+        last = self._flaky_ref_moves(fake, 1, lands=True)
+        moves = [0]
+
+        def transport(method, path, body):
+            if method == 'PATCH' and path.endswith('/git/refs/heads/freshness-state'):
+                moves[0] += 1
+                return (last if moves[0] == failures else flaky)(method, path, body)
+            return last(method, path, body)
+        deps.github = ghmod.GitHub(REPO, 'tok' + 'en-value', transport=transport, bot_login=BOT)
+        job = runmod.Run('mac', deps)
+        self.assertTrue(job.execute(), job.errors)
+        self.assertEqual(slept, list(runmod.STATE_WRITE_NETWORK_BACKOFF))
+        self.assertEqual(json.loads(fake.state_text)['heartbeats']['mac']['run_id'], 'mac-1')
+
     def test_state_write_gives_up_after_repeated_network_errors(self):
         fake = FakeGitHub(smod.empty_state())
         ok, job, slept = self._flaky_execute(fake, len(runmod.STATE_WRITE_NETWORK_BACKOFF) + 1)

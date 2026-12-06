@@ -1158,6 +1158,8 @@ class Run:
                     raise
             except ghmod.NetworkError:
                 if not backoff:
+                    if unsure and self._landed(unsure):
+                        return
                     raise
                 wait = backoff.pop(0)
                 if self.deps.sleep is not None:
@@ -1166,6 +1168,14 @@ class Run:
             conflicts += 1
             if conflicts >= STATE_WRITE_ATTEMPTS:
                 raise ghmod.GitHubError('state write conflicted %d times' % STATE_WRITE_ATTEMPTS)
+
+    def _landed(self, unsure):
+        """One last look before giving up: did a move whose answer was lost land after all?"""
+        try:
+            _, sha = self.gh.read_state()
+            return sha != self.state_sha and any(state_contains(self.gh, c, sha) for c in unsure)
+        except ghmod.GitHubError:
+            return False
 
     # -- the whole run ------------------------------------------------------
 
