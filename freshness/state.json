@@ -27,15 +27,15 @@
       "subject": "fastmcp-docs"
     },
     "3994ae618c24604e71af6bf6e391d3070cc6f2bb7c5e3fb8bde45ac241860001": {
-      "announced": false,
+      "announced": true,
       "clean_runs": [],
       "closed_at": null,
       "dwell_state": "re-review",
       "evidence_sha": "0fd236f7262400ffb96881d5be2acf9b8cdb8c066c87bee74fe0573706a38646",
-      "issue": null,
+      "issue": 190,
       "kind": "dwell",
       "last_comment_at": null,
-      "last_reminder_at": null,
+      "last_reminder_at": "2026-12-11T11:37:11+00:00",
       "subject": "re-review:zz-canary"
     },
     "9ada5e9c0d59bc756fda894eec0537f5c8b0cb470e3bc2ddcc8f2b8eaaffdacf": {
@@ -77,28 +77,34 @@
     }
   },
   "classifier": {
-    "calls": 0,
+    "calls": 7,
     "day": "2026-12-11"
   },
   "cli": {
     "claude": {
-      "checked_at": "2026-12-10T11:30:06Z",
+      "checked_at": "2026-12-11T11:37:11Z",
       "installed": "2.1.330",
-      "latest": "2.1.337"
+      "latest": "2.1.341"
     },
     "codex": {
-      "checked_at": "2026-12-10T11:30:06Z",
+      "checked_at": "2026-12-11T11:37:11Z",
       "installed": "0.169.1",
-      "latest": "0.175.0"
+      "latest": "0.177.1"
     }
   },
   "dwell_pings": {},
   "findings": {
+    "04562eca819d3adc690f6bc757bff80b4daae8ee47c07f0d2477ddc87ac919a9": {
+      "evidence_sha": "069b523644d8c24dbe63fca9fb8581fb9d9d03b23044dc732103a018a0b0c33b"
+    },
     "0598050ce88713d960333e4caaa1b99b5ea584dcdfd80838d2b4c7363504d81d": {
-      "evidence_sha": "c6309f43226316d45f436f46f76bde6e3fe2786ce90b33acd657f28b7676aa34"
+      "evidence_sha": "cdac368eb40e6cc7517120d5e1485ddbfee5528e9852acb028bc929a0074f4d3"
     },
     "0671319bd1da380bcf38de488301ccf5f01208fe6ed9027a29ac6d899c76f820": {
       "evidence_sha": "48269b886c3abfa4d09c69f1379e0e37ba5ec76554188ac3ccf61a09157803d3"
+    },
+    "07baedb1e10b13dbe2a9e69a7b26774f44061cde6119d35765eb724b77081705": {
+      "evidence_sha": "05372cdabe71827d7b7a61cdd7c756539956ab15e958c948060c19e5e59c2522"
     },
     "19936dc259474f9788340087a8c5035fbe87d8f2686434ffb96ca53dd367cca4": {
       "evidence_sha": "61fe8c92d4b15dd84f8e2c934b8f2f91bdf89c5e1f65a3fa0fc78f09925d3988"
@@ -114,6 +120,9 @@
     },
     "2ddd5785e4729d9b602afc7d4d26a8493cf9bc47f6891bdd2927c9d5b13d258f": {
       "evidence_sha": "98590da8578c8147b568beb55897d9ef09284b5697739b05e3563a6d487c74b5"
+    },
+    "359d84d0b57ddf88cfd9e98be501784237657a029578ab9d0b5ce74584ab8889": {
+      "evidence_sha": "48477f2f8b4af8fd2d2713d904962a471707a9c4f470b8e57ada9bb9eb0e19b1"
     },
     "3747ed10de5ed83c8395572d867182a0225dfd082496e81d775a6db2495fadda": {
       "evidence_sha": "70c5d7956ca8d8c25d56256bec87fdb2e2ac636b995ac17c8a2c13670ebd24f4"
@@ -138,6 +147,9 @@
     },
     "4dca18e5683885bb5be0746305d9d9b59a4ba295bd501d1177bdeceb86c99053": {
       "evidence_sha": "a03757c91e68c7cd012d17d7e665a2b1eb8c28528c1b0df3349569ed493bf0b6"
+    },
+    "4f2a3b2e84b3abb35b7b735ff6953a9af97fb5e77494b1f4271d3e5798476cde": {
+      "evidence_sha": "1c5c84d8cc63ab7f96c109634a7eef406b5bddc3b0f5dffcdb9ee37f3ad6aeb6"
     },
     "53b98f9e9de63eae192e821d18bbc3e1b3aa14425a4a09617226924632c089dd": {
       "evidence_sha": "32bf02e6f049e1a1d18405fda31bed0f70456b80283b0b6d8158b2b356264a3f"
@@ -220,14 +232,23 @@
     "c89e305ef1e84fe659eaf5fe29ef0b552eccb8f03b7ef67e94b3ffa57596ba4b": {
       "evidence_sha": "166e4074849dd6e9ffacecdbf2cf69bde5cee89cda5d7f36f98202f4f4350944"
     },
+    "dbeaac36a642f06e5def80c243372bcc89ff781c0f751323f0c5bb4c4a3d62b3": {
+      "evidence_sha": "088e469be115adbdc25d93c08098d8f8ef74fda908cf45cd58179e61bccb2b4f"
+    },
     "dd5d4816861801c7c4a0f0e79be323d268331ad5a62fdd4f8bd5e5fc1f897a93": {
       "evidence_sha": "c118e6b2bec6b7a985909a5d697c32d3512e2802d6807ce28b666edbe22e6192"
+    },
+    "e54edb240f5031361b3b28838709683e884c1acf49e09e888a93cf33fc1ac387": {
+      "evidence_sha": "f35f7772d31f53d1b0ab48575d50ccfaae56406094c887ebe32a512f338c5304"
     },
     "e5a52bcf8882118aeddeb5c78f85d1fcb75c050bdee55cb36ce0dd6d7519b7fa": {
       "evidence_sha": "0c1d659199b5b329fbd8362deebebc19957fc78e20438f6ed5df709a7a7441d8"
     },
     "ebcf3b3034342b959873eae265c99aa3ab11b2850093efc5195d515363f3c4ae": {
       "evidence_sha": "33120e89414388c7b3db037639228ff4045fe6b4c636748a1b02f38fa156d145"
+    },
+    "eda49fe4dae2dbea4336ea3590b4ec6e1831f3e34b38af336bbb94fa1842861a": {
+      "evidence_sha": "3739b92dabf4aa0964a64c6180eb4f8bc6b289614b9088bd90ea6f434e7b6066"
     },
     "ee224e5528bb8add5696389ffa273cf9097f3c33e79be44f9dc16c5bbfc25b92": {
       "evidence_sha": "f1e01761ca470742b7b2a710c7c777cdec97b469ac52b3fd7abf3fac303ba0a8"
@@ -267,11 +288,11 @@
         "cli-lag": 1,
         "missing-command": 2
       },
-      "end": "2026-12-10T11:30:34+00:00",
-      "last_success": "2026-12-10T11:30:34+00:00",
+      "end": "2026-12-11T11:47:08+00:00",
+      "last_success": "2026-12-11T11:47:08+00:00",
       "result": "ok",
-      "run_id": "mac-20261210T113005Z",
-      "start": "2026-12-10T11:30:06+00:00"
+      "run_id": "mac-20261211T113709Z",
+      "start": "2026-12-11T11:37:11+00:00"
     }
   },
   "issues": {
@@ -290,10 +311,18 @@
   "ops": {
     "day": "2026-12-11",
     "digest_sent": false,
-    "dwell_groups": {},
+    "dwell_groups": {
+      "re-review": {
+        "attend": [],
+        "fp": "3994ae618c24604e71af6bf6e391d3070cc6f2bb7c5e3fb8bde45ac241860001",
+        "members": {
+          "3994ae618c24604e71af6bf6e391d3070cc6f2bb7c5e3fb8bde45ac241860001": "announce"
+        }
+      }
+    },
     "failed": [],
     "pending": [],
-    "sent": 0
+    "sent": 1
   },
   "pr_seen": {},
   "rereview": {
@@ -304,208 +333,208 @@
       "actions_hash": "f1e81bb0d0f6f2a640b6eae3bb9340fdb3405a0a27370f2ad4d8559d38543da9",
       "actions_ok": true,
       "actions_run": "actions-48711944316",
-      "mac_at": "2026-12-10T11:30:06+00:00",
+      "mac_at": "2026-12-11T11:37:11+00:00",
       "mac_hash": "e77e037eddc5633810870b6419e2441b082d3ed253680ee6c759c5b33d44bbc5",
       "mac_ok": true,
-      "mac_run": "mac-20261210T113005Z"
+      "mac_run": "mac-20261211T113709Z"
     },
     "cross-review": {
       "actions_hash": "60e5bcc5010cafd0ee88c46e786f5c95c2b272ef4ea53fa2441592acd1ed6d20",
       "actions_ok": true,
       "actions_run": "actions-48711944316",
-      "mac_at": "2026-12-10T11:30:06+00:00",
+      "mac_at": "2026-12-11T11:37:11+00:00",
       "mac_hash": "60e5bcc5010cafd0ee88c46e786f5c95c2b272ef4ea53fa2441592acd1ed6d20",
       "mac_ok": true,
-      "mac_run": "mac-20261210T113005Z"
+      "mac_run": "mac-20261211T113709Z"
     },
     "ctxd-brief": {
       "actions_hash": "909ff18009858843f073f5c9dec2c4f1b9d78f1d58d9625144250039ca821763",
       "actions_ok": true,
       "actions_run": "actions-48711944316",
-      "mac_at": "2026-12-10T11:30:06+00:00",
+      "mac_at": "2026-12-11T11:37:11+00:00",
       "mac_hash": "909ff18009858843f073f5c9dec2c4f1b9d78f1d58d9625144250039ca821763",
       "mac_ok": true,
-      "mac_run": "mac-20261210T113005Z"
+      "mac_run": "mac-20261211T113709Z"
     },
     "ears-notation": {
       "actions_hash": "2e761887bab04bda3a8a5a667d5ce87507dae50586bcf1e29322e04a47a888ea",
       "actions_ok": true,
       "actions_run": "actions-48711944316",
-      "mac_at": "2026-12-10T11:30:06+00:00",
+      "mac_at": "2026-12-11T11:37:11+00:00",
       "mac_hash": "2e761887bab04bda3a8a5a667d5ce87507dae50586bcf1e29322e04a47a888ea",
       "mac_ok": true,
-      "mac_run": "mac-20261210T113005Z"
+      "mac_run": "mac-20261211T113709Z"
     },
     "ecc-operator": {
       "actions_hash": "d9c2470655a4cdfbf87df76f3a2c143b182f4ef7bf81ad77c758d5addc63078d",
       "actions_ok": true,
       "actions_run": "actions-48711944316",
-      "mac_at": "2026-12-10T11:30:06+00:00",
+      "mac_at": "2026-12-11T11:37:11+00:00",
       "mac_hash": "864d818b937ce12d5b7b7ecaa0f4120606d11feb314c5b088225c735bf335ecd",
       "mac_ok": false,
-      "mac_run": "mac-20261210T113005Z"
+      "mac_run": "mac-20261211T113709Z"
     },
     "new-agent": {
       "actions_hash": "622b91ae0330765bfc2d8ff12ca7ad989e74c1fc197e9105c076aff9d578dbd3",
       "actions_ok": true,
       "actions_run": "actions-48711944316",
-      "mac_at": "2026-12-10T11:30:06+00:00",
+      "mac_at": "2026-12-11T11:37:11+00:00",
       "mac_hash": "622b91ae0330765bfc2d8ff12ca7ad989e74c1fc197e9105c076aff9d578dbd3",
       "mac_ok": true,
-      "mac_run": "mac-20261210T113005Z"
+      "mac_run": "mac-20261211T113709Z"
     },
     "new-mcp": {
       "actions_hash": "15106a19ebdb99517b72d42519ff2f78ad353eb88f26b2727d10bc31009f5239",
       "actions_ok": true,
       "actions_run": "actions-48711944316",
-      "mac_at": "2026-12-10T11:30:06+00:00",
+      "mac_at": "2026-12-11T11:37:11+00:00",
       "mac_hash": "15106a19ebdb99517b72d42519ff2f78ad353eb88f26b2727d10bc31009f5239",
       "mac_ok": true,
-      "mac_run": "mac-20261210T113005Z"
+      "mac_run": "mac-20261211T113709Z"
     },
     "repo-matrix": {
       "actions_hash": "6efd6f7ff9cd35f46fadf58ca07eacf5e56b25e35d3b2b7e42755a9ae488c8ed",
       "actions_ok": true,
       "actions_run": "actions-48711944316",
-      "mac_at": "2026-12-10T11:30:06+00:00",
+      "mac_at": "2026-12-11T11:37:11+00:00",
       "mac_hash": "6efd6f7ff9cd35f46fadf58ca07eacf5e56b25e35d3b2b7e42755a9ae488c8ed",
       "mac_ok": true,
-      "mac_run": "mac-20261210T113005Z"
+      "mac_run": "mac-20261211T113709Z"
     },
     "review-change": {
       "actions_hash": "22349a52b06c4285db851ae827956d4ae3569889b77a55c5972a7c294949252f",
       "actions_ok": true,
       "actions_run": "actions-48711944316",
-      "mac_at": "2026-12-10T11:30:06+00:00",
+      "mac_at": "2026-12-11T11:37:11+00:00",
       "mac_hash": "22349a52b06c4285db851ae827956d4ae3569889b77a55c5972a7c294949252f",
       "mac_ok": true,
-      "mac_run": "mac-20261210T113005Z"
+      "mac_run": "mac-20261211T113709Z"
     },
     "sdd-adopt": {
       "actions_hash": "5be8739fb9f40e303a1e667a93dfd4217446e2dd0038631273bec3a70350fee6",
       "actions_ok": false,
       "actions_run": "actions-48711944316",
-      "mac_at": "2026-12-10T11:30:06+00:00",
+      "mac_at": "2026-12-11T11:37:11+00:00",
       "mac_hash": "5be8739fb9f40e303a1e667a93dfd4217446e2dd0038631273bec3a70350fee6",
       "mac_ok": true,
-      "mac_run": "mac-20261210T113005Z"
+      "mac_run": "mac-20261211T113709Z"
     },
     "sdd-clarify": {
       "actions_hash": "2218dea7d26d4f5506d00d368b08d69841c0e605f3d90ee2df26f4f5e6cb915c",
       "actions_ok": true,
       "actions_run": "actions-48711944316",
-      "mac_at": "2026-12-10T11:30:06+00:00",
+      "mac_at": "2026-12-11T11:37:11+00:00",
       "mac_hash": "2218dea7d26d4f5506d00d368b08d69841c0e605f3d90ee2df26f4f5e6cb915c",
       "mac_ok": true,
-      "mac_run": "mac-20261210T113005Z"
+      "mac_run": "mac-20261211T113709Z"
     },
     "sdd-hld": {
       "actions_hash": "3ee9b934792b3e92877d5a64506c115817b47e1c8014b7b560fae3a05e6ad287",
       "actions_ok": true,
       "actions_run": "actions-48711944316",
-      "mac_at": "2026-12-10T11:30:06+00:00",
+      "mac_at": "2026-12-11T11:37:11+00:00",
       "mac_hash": "3ee9b934792b3e92877d5a64506c115817b47e1c8014b7b560fae3a05e6ad287",
       "mac_ok": true,
-      "mac_run": "mac-20261210T113005Z"
+      "mac_run": "mac-20261211T113709Z"
     },
     "sdd-implement": {
       "actions_hash": "8332d5b94c05b1518bf9cfee4d6dfb774d0b906a235d03f12c12c0b1e91e8738",
       "actions_ok": true,
       "actions_run": "actions-48711944316",
-      "mac_at": "2026-12-10T11:30:06+00:00",
+      "mac_at": "2026-12-11T11:37:11+00:00",
       "mac_hash": "8332d5b94c05b1518bf9cfee4d6dfb774d0b906a235d03f12c12c0b1e91e8738",
       "mac_ok": true,
-      "mac_run": "mac-20261210T113005Z"
+      "mac_run": "mac-20261211T113709Z"
     },
     "sdd-intake": {
       "actions_hash": "78fa60cd5719fa34426d0a622141c3d5ba70656ecf7577dcaf6ab0b7313b8306",
       "actions_ok": true,
       "actions_run": "actions-48711944316",
-      "mac_at": "2026-12-10T11:30:06+00:00",
+      "mac_at": "2026-12-11T11:37:11+00:00",
       "mac_hash": "78fa60cd5719fa34426d0a622141c3d5ba70656ecf7577dcaf6ab0b7313b8306",
       "mac_ok": true,
-      "mac_run": "mac-20261210T113005Z"
+      "mac_run": "mac-20261211T113709Z"
     },
     "sdd-lld": {
       "actions_hash": "3cd43e6eb34c98b7da200e7c6c9a5487db822e6ef6d3f1a5dbad80802f8a1497",
       "actions_ok": true,
       "actions_run": "actions-48711944316",
-      "mac_at": "2026-12-10T11:30:06+00:00",
+      "mac_at": "2026-12-11T11:37:11+00:00",
       "mac_hash": "3cd43e6eb34c98b7da200e7c6c9a5487db822e6ef6d3f1a5dbad80802f8a1497",
       "mac_ok": true,
-      "mac_run": "mac-20261210T113005Z"
+      "mac_run": "mac-20261211T113709Z"
     },
     "sdd-spec": {
       "actions_hash": "b276bf73cf36482bf90db62c2013918677f9cd54cae574f8f23b0868e960f899",
       "actions_ok": true,
       "actions_run": "actions-48711944316",
-      "mac_at": "2026-12-10T11:30:06+00:00",
+      "mac_at": "2026-12-11T11:37:11+00:00",
       "mac_hash": "b276bf73cf36482bf90db62c2013918677f9cd54cae574f8f23b0868e960f899",
       "mac_ok": true,
-      "mac_run": "mac-20261210T113005Z"
+      "mac_run": "mac-20261211T113709Z"
     },
     "sdd-tasks": {
       "actions_hash": "64f53cf5a25ffed3bccc6c0b5d222a89a9538a3fef4694360b68ec809bf6d1f0",
       "actions_ok": true,
       "actions_run": "actions-48711944316",
-      "mac_at": "2026-12-10T11:30:06+00:00",
+      "mac_at": "2026-12-11T11:37:11+00:00",
       "mac_hash": "64f53cf5a25ffed3bccc6c0b5d222a89a9538a3fef4694360b68ec809bf6d1f0",
       "mac_ok": true,
-      "mac_run": "mac-20261210T113005Z"
+      "mac_run": "mac-20261211T113709Z"
     },
     "sdd-triage": {
       "actions_hash": "e1c86cdde374e4eccf05fcb444626a5d644c8b06502d1d9a15996ab6b0299f85",
       "actions_ok": true,
       "actions_run": "actions-48711944316",
-      "mac_at": "2026-12-10T11:30:06+00:00",
+      "mac_at": "2026-12-11T11:37:11+00:00",
       "mac_hash": "e1c86cdde374e4eccf05fcb444626a5d644c8b06502d1d9a15996ab6b0299f85",
       "mac_ok": true,
-      "mac_run": "mac-20261210T113005Z"
+      "mac_run": "mac-20261211T113709Z"
     },
     "sdd-verify": {
       "actions_hash": "55613d881aac7de8aea113e5480478c82d3e28cd0516174f9d2ec3e147103686",
       "actions_ok": true,
       "actions_run": "actions-48711944316",
-      "mac_at": "2026-12-10T11:30:06+00:00",
+      "mac_at": "2026-12-11T11:37:11+00:00",
       "mac_hash": "55613d881aac7de8aea113e5480478c82d3e28cd0516174f9d2ec3e147103686",
       "mac_ok": true,
-      "mac_run": "mac-20261210T113005Z"
+      "mac_run": "mac-20261211T113709Z"
     },
     "security-review": {
       "actions_hash": "a120b3dd10b4200e33d8245bffc1eeb11201e2b2b2787739125280aa8fb5a417",
       "actions_ok": true,
       "actions_run": "actions-48711944316",
-      "mac_at": "2026-12-10T11:30:06+00:00",
+      "mac_at": "2026-12-11T11:37:11+00:00",
       "mac_hash": "a120b3dd10b4200e33d8245bffc1eeb11201e2b2b2787739125280aa8fb5a417",
       "mac_ok": true,
-      "mac_run": "mac-20261210T113005Z"
+      "mac_run": "mac-20261211T113709Z"
     },
     "simplify-change": {
       "actions_hash": "58a084333165893dbe2ce5d7f2636f74f1c6a2c7861b6c9702da74a6302ca199",
       "actions_ok": true,
       "actions_run": "actions-48711944316",
-      "mac_at": "2026-12-10T11:30:06+00:00",
+      "mac_at": "2026-12-11T11:37:11+00:00",
       "mac_hash": "58a084333165893dbe2ce5d7f2636f74f1c6a2c7861b6c9702da74a6302ca199",
       "mac_ok": true,
-      "mac_run": "mac-20261210T113005Z"
+      "mac_run": "mac-20261211T113709Z"
     },
     "verify-change": {
       "actions_hash": "34322773ff96dd0b93f38d9c68d63543620bb5a3b5594b9bc37f5f1e0a5e83af",
       "actions_ok": true,
       "actions_run": "actions-48711944316",
-      "mac_at": "2026-12-10T11:30:06+00:00",
+      "mac_at": "2026-12-11T11:37:11+00:00",
       "mac_hash": "34322773ff96dd0b93f38d9c68d63543620bb5a3b5594b9bc37f5f1e0a5e83af",
       "mac_ok": true,
-      "mac_run": "mac-20261210T113005Z"
+      "mac_run": "mac-20261211T113709Z"
     },
     "zz-canary": {
       "actions_hash": "cd409b6f7228c8669fb8083dd8d81a18188cf3db3ab0f93d2931fd24dd5ef469",
       "actions_ok": false,
       "actions_run": "actions-48711944316",
-      "mac_at": "2026-12-10T11:30:06+00:00",
+      "mac_at": "2026-12-11T11:37:11+00:00",
       "mac_hash": "cd409b6f7228c8669fb8083dd8d81a18188cf3db3ab0f93d2931fd24dd5ef469",
       "mac_ok": true,
-      "mac_run": "mac-20261210T113005Z"
+      "mac_run": "mac-20261211T113709Z"
     }
   },
   "sources": {
@@ -662,69 +691,5 @@
       "sha256": "1e64bb740c7a7ed540ca2737521a41ddc936cb3e35edd345a266a85a7e4ea349"
     }
   },
-  "upstream_pending": {
-    "04562eca819d3adc690f6bc757bff80b4daae8ee47c07f0d2477ddc87ac919a9": {
-      "evidence": "--- claude-code-skills-frontmatter (stored)\n+++ claude-code-skills-frontmatter (fetched)\n@@ -28,5 +28,5 @@\n | `user-invocable` | No | Set to `false` when only Claude should invoke the skill: Claude Code hides it from the `/` menu and doesn't run it when you type `/name`. Use for background knowledge users shouldn't invoke directly. Default: `true`. |\n | `allowed-tools` | No | Tools Claude can temporarily use without asking permission once this skill is invoked. Accepts a space- or comma-separated string, or a YAML list. See [Pre-approve tools for a skill](#pre-approve-tools-for-a-skill). |\n-| `disallowed-tools` | No | Tools removed from Claude's available pool while this skill is active, such as the `AskUserQuestion` tool for a background loop. Accepts a space- or comma-separated string, or a YAML list. In the main conversation, the restriction clears when you send a message after the turn that invokes the skill ends. Like deny rules, the field can't remove the [`EndConversation`](https://code.claude.com/docs/en/tools-reference#endconversation-tool-behavior) tool while any other tool remains. |\n+| `disallowed-tools` | No | Tools removed from Claude's available pool while this skill is active, such as the `AskUserQuestion` tool for a background loop. Accepts a space- or comma-separated string, or a YAML list. In the main conversation, the restriction applies during the [turn](https://code.claude.com/docs/en/glossary.md#turn) in which you or Claude invoke the skill. Like deny rules, the field can't remove the [`EndConversation`](https://code.claude.com/docs/en/tools-reference#endconversation-tool-behavior) tool while any other tool remains. |\n | `model` | No | Model for the turn when you [run this skill with `/name`](#where-you-write-the-skills-name). Accepts [`/model`](https://code.claude.com/docs/en/model-config) values, or `inherit` for the active model. When Claude runs the skill, the session keeps its model. The same can happen in plan mode, in [auto mode](https://code.claude.com/docs/en/permission-modes.md#eliminate-prompts-with-auto-mode), or under [model restrictions](https://code.claude.com/docs/en/model-config.md#restrict-model-selection). With `context: fork`, the value is the forked subagent's [per-invocation model](https://code.claude.com/docs/en/sub-agents.md#choose-a-model). |\n | `effort` | No | [Effort level](https://code.claude.com/docs/en/model-config.md#adjust-effort-level) for the rest of the current turn. Overrides the session effort level, but not the [`CLAUDE_CODE_EFFORT_LEVEL`](https://code.claude.com/docs/en/env-vars#variables) environment variable. With `context: fork`, the value sets the forked subagent's effort level instead. For a fork on another model, see [Effort level of subagents and teammates](https://code.claude.com/docs/en/model-config.md#effort-level-of-subagents-and-teammates). Options: `low`, `medium`, `high`, `xhigh`, `max`; available levels depend on the model. |",
-      "file": null,
-      "fix": null,
-      "kind": "upstream-change",
-      "line": null,
-      "skill": "claude-code-skills-frontmatter",
-      "subject": "claude-code-skills-frontmatter:778c115831bf1ef100af8ad7341ce2cda87bb7af6d73ade58c6be669e1ab682f"
-    },
-    "07baedb1e10b13dbe2a9e69a7b26774f44061cde6119d35765eb724b77081705": {
-      "evidence": "--- claude-code-releases-npm (stored)\n+++ claude-code-releases-npm (fetched)\n@@ -1 +1 @@\n-latest: 2.1.337\n+latest: 2.1.341",
-      "file": null,
-      "fix": null,
-      "kind": "upstream-change",
-      "line": null,
-      "skill": "claude-code-releases-npm",
-      "subject": "claude-code-releases-npm:7a70a8b3b47f9f25a246db55f2040375ac1226d25bdf8a2e7bdfc9c6b8a48826"
-    },
-    "359d84d0b57ddf88cfd9e98be501784237657a029578ab9d0b5ce74584ab8889": {
-      "evidence": "--- anthropic-models-overview (stored)\n+++ anthropic-models-overview (fetched)\n@@ -53,9 +53,9 @@\n | [Claude Sonnet 5.5](https://platform.claude.com/docs/en/models/sonnet-5-5/overview) | 1M tokens | 128K tokens | $2 / MTok | $10 / MTok |\n | [Claude Haiku 5.5](https://platform.claude.com/docs/en/models/haiku-5-5/overview) | 1M tokens | 128K tokens | From $0.10 / MTok | From $0.50 / MTok |\n-| [Claude Mythos 5.2](https://platform.claude.com/docs/en/models/mythos-5-2/overview) ([limited availability](https://support.claude.com/en/articles/14604842)) | 1M tokens | 128K tokens | $8 / MTok | $40 / MTok |\n+| [Claude Mythos 5.2](https://platform.claude.com/docs/en/models/mythos-5-2/overview) ([limited availability](https://support.claude.com/articles/14604842)) | 1M tokens | 128K tokens | $8 / MTok | $40 / MTok |\n | [Claude Fable 5.1](https://platform.claude.com/docs/en/models/fable-5-1/overview) | 1M tokens | 128K tokens | $10 / MTok | $50 / MTok |\n-| [Claude Mythos 5.1](https://platform.claude.com/docs/en/models/mythos-5-1/overview) ([limited availability](https://support.claude.com/en/articles/14604842)) | 1M tokens | 128K tokens | $10 / MTok | $50 / MTok |\n+| [Claude Mythos 5.1](https://platform.claude.com/docs/en/models/mythos-5-1/overview) ([limited availability](https://support.claude.com/articles/14604842)) | 1M tokens | 128K tokens | $10 / MTok | $50 / MTok |\n | [Claude Fable 5](https://platform.claude.com/docs/en/models/fable-5/overview) | 1M tokens | 128K tokens | $10 / MTok | $50 / MTok |\n-| [Claude Mythos 5](https://platform.claude.com/docs/en/models/mythos-5/overview) ([limited availability](https://support.claude.com/en/articles/14604842)) | 1M tokens | 128K tokens | $10 / MTok | $50 / MTok |\n+| [Claude Mythos 5](https://platform.claude.com/docs/en/models/mythos-5/overview) ([limited availability](https://support.claude.com/articles/14604842)) | 1M tokens | 128K tokens | $10 / MTok | $50 / MTok |\n | [Claude Opus 5](https://platform.claude.com/docs/en/models/opus-5/overview) | 1M tokens | 128K tokens | $5 / MTok | $25 / MTok |\n | [Claude Opus 4.8](https://platform.claude.com/docs/en/models/opus-4-8/overview) | 1M tokens | 128K tokens | $5 / MTok | $25 / MTok |\n@@ -72,4 +72,4 @@\n \n * **MTok:** Million tokens. $5 / MTok is $5 for every million tokens.\n-* **Limited access:** Available only to organizations verified through Anthropic’s verification programs, such as the [Cyber Verification Program](https://support.claude.com/en/articles/14604842). To request access, apply to the program that covers your use case.\n+* **Limited access:** Available only to organizations verified through Anthropic’s verification programs, such as the [Cyber Verification Program](https://support.claude.com/articles/14604842). To request access, apply to the program that covers your use case.\n * **Retired:** May still be available on other cloud platforms. See [Model deprecations](https://platform.claude.com/docs/en/about-claude/model-deprecations) for more.",
-      "file": null,
-      "fix": null,
-      "kind": "upstream-change",
-      "line": null,
-      "skill": "anthropic-models-overview",
-      "subject": "anthropic-models-overview:d77eb9f2315964d4b0dcabccee5e906124ab7ad6bb57801eba4e9424fd9ba6ff"
-    },
-    "4f2a3b2e84b3abb35b7b735ff6953a9af97fb5e77494b1f4271d3e5798476cde": {
-      "evidence": "--- codex-releases-npm (stored)\n+++ codex-releases-npm (fetched)\n@@ -1 +1 @@\n-latest: 0.175.0\n+latest: 0.177.0",
-      "file": null,
-      "fix": null,
-      "kind": "upstream-change",
-      "line": null,
-      "skill": "codex-releases-npm",
-      "subject": "codex-releases-npm:2569af6a89c27610c528846e4bd900c2fff685c2b00f2fa9310f849524a2d28a"
-    },
-    "dbeaac36a642f06e5def80c243372bcc89ff781c0f751323f0c5bb4c4a3d62b3": {
-      "evidence": "--- codex-releases-github (stored)\n+++ codex-releases-github (fetched)\n@@ -1,33 +1,12 @@\n-rust-v0.175.0 2026-12-09\n-  - Run Cloud tasks from scripts with `codex exec --cloud`, resume existing Cloud threads, and stream results as JSON. (#65586)\n-  - Agent Plugins can now declare hooks in `plugin.json` using the existing hook approval flow. (#65316)\n-  - Preserve directories supplied with `--add-dir` when starting local conversations and respect workspace changes made by other clients. (#65084, #65087)\n-  - Keep `--approve-for-me` from carrying over to later conversations opened with `/new` or `/resume`. (#65563)\n-  - Deprecated `-c` and `--config` and restricted them to legacy configuration keys. Use dedicated flags or `config.toml` for other settings. (#65357)\n-  - Removed the legacy `codex cloud` and `codex apply` commands. Use `codex exec --cloud` for non-interactive Cloud runs. (#65173, #65586)\n-  - #65067 Trace per-step preparation for each tool contributor @wiltzius-openai\n-  - #65087 Preserve `--add-dir` when starting local TUI threads @etraut-openai\n-  - #65092 Use model-specific speeds for `/model --speed` @etraut-openai\n-  - #65103 Support `--search` with the shared background server @etraut-openai\n-  - #65130 List account skills and Cloud-compatible plugin installations @bc-openai\n-  - #65134 Centralize CLI config flag expansion @bc-openai\n-  - #65146 Preserve deferred tool declarations in prediction forks @charliemarsh-oai\n-  - #65184 Inherit bundled tool capabilities on Amazon Bedrock @abhinav-oai\n-  - #65223 Describe exec-only tools in mixed Code Mode @jif-oai\n-  - #65262 Freeze the clock in permission and skill history tests @jif-oai\n-  - #65287 Enforce session ownership in V1 multi-agent tools @ioanbudea-OAI\n-  - #65316 Support explicitly declared hooks in Agent Plugins @tsarlandie-oai\n-  - #65319 Expose pagination cursors in history and notes tool schemas @euroelessar\n-  - #65330 Report remote plugin archive verification in install telemetry @aionescu-oai\n-  - #65348 Support conversation-scoped MCP tool approvals @dermanyang-oai\n-  - #65355 Use `mcp` as a `--strict-config` rejection example @yansenzhou-oai\n-  - #65357 Deprecate `--config` and limit it to legacy keys @bc-openai\n-  - #65370 Expose realtime input origin to MCP tool lifecycle hooks @dominicklim\n-  - #65371 Add feature flags for pets and custom pet creation @willwang-openai\n-  - #65406 Support `--oss` with the shared background server @etraut-openai\n-  - #65434 Require explicit tool targets in multi-environment turns @anp-oai\n-  - #65493 Expose the startup tool allowlist on `CodexThread` @jif-oai\n-  - #65551 Keep hosted multi-agent skill guidance with custom mode hints @rhan-oai\n-  - #65560 Emit a turn milestone when a matching direct Apps tool starts @akak-oai\n-  - #65563 Scope `--approve-for-me` to the initial conversation @etraut-openai\n-  - #65564 Allow per-model overrides of the Code Mode tool catalog format @adaley-openai\n+rust-v0.177.0 2026-12-11\n+  - Search installed ChatGPT plugins with `/plugins` in Cloud and mention them using autocomplete. (#66558, #66567, #66589)\n+  - Preserve plugin mentions when recalling, editing, and resubmitting prompts. (#66559)\n+  - #66519 Bound MCP tool call arguments and errors in paginated history @owenlin0\n+  - #66530 Allow hosts to restrict tools per model step @cazhang-oai\n+  - #66548 Set the MCP server working directory in tool scenario tests @dylan-hurd-oai\n+  - #66550 Skip MCP server lookup for skills without MCP dependencies @won-openai\n+  - #66558 Add an account plugin catalog for the Cloud picker @bc-openai\n+  - #66559 Preserve plugin mentions across Codex TUI submission and recall @bc-openai\n+  - #66567 Enable mentions for installed plugins in Codex Cloud @bc-openai\n+  - #66580 Defer current-time tool discovery in Code Mode @dylan-hurd-oai\n+  - #66589 Show installed ChatGPT plugins in Cloud `/plugins` @bc-openai",
-      "file": null,
-      "fix": null,
-      "kind": "upstream-change",
-      "line": null,
-      "skill": "codex-releases-github",
-      "subject": "codex-releases-github:cf4f5028ae0f619a30053e09ef935e147d0874fcff15a9b514f6a795040c8a21"
-    },
-    "e54edb240f5031361b3b28838709683e884c1acf49e09e888a93cf33fc1ac387": {
-      "evidence": "--- openai-models-deprecations (stored)\n+++ openai-models-deprecations (fetched)\n@@ -39,5 +39,5 @@\n Fine-tuned versions of the models listed above follow the same shutdown schedule as their underlying base models.\n \n-For speech migrations, see the [Realtime API guide](https://developers.openai.com/api/docs/guides/realtime), the [GPT-Live guide](https://developers.openai.com/api/docs/guides/live), and the [transcription guide](https://developers.openai.com/api/docs/guides/transcription).\n+For speech migrations, see the [Realtime API guide](https://developers.openai.com/api/docs/guides/realtime.md), the [GPT-Live guide](https://developers.openai.com/api/docs/guides/live.md), and the [transcription guide](https://developers.openai.com/api/docs/guides/transcription.md).\n \n ## Past deprecations\n@@ -48,7 +48,7 @@\n | **Dec 1, 2026** | `gpt-image-1.5`, `gpt-image-1.5-2025-12-16` | `gpt-image-2.6-sunburst` or `gpt-image-2.6-flare` | Jun 2, 2026 |\n | **Dec 1, 2026** | `chatgpt-image-latest` | `gpt-image-2.6-sunburst` or `gpt-image-2.6-flare` | Jun 2, 2026 |\n-| **Nov 30, 2026** | `/v1/prompts` and reusable prompt objects | [Move prompts into code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object) | Jun 3, 2026 |\n-| **Nov 30, 2026** | Evals API and dashboard, Datasets, prompt optimizer, and graders for eval workflows | [Promptfoo](https://developers.openai.com/api/docs/guides/evals). [Fine-tuning](#update-to-openais-self-serve-fine-tuning) | Jun 3, 2026 |\n-| **Nov 30, 2026** | Agent Builder | [Agents SDK or ChatGPT Workspace Agents](https://developers.openai.com/api/docs/guides/agent-builder/migrate-from-agent-builder) | Jun 3, 2026 |\n+| **Nov 30, 2026** | `/v1/prompts` and reusable prompt objects | [Move prompts into code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object.md) | Jun 3, 2026 |\n+| **Nov 30, 2026** | Evals API and dashboard, Datasets, prompt optimizer, and graders for eval workflows | [Promptfoo](https://developers.openai.com/api/docs/guides/evals.md). [Fine-tuning](#update-to-openais-self-serve-fine-tuning) | Jun 3, 2026 |\n+| **Nov 30, 2026** | Agent Builder | [Agents SDK or ChatGPT Workspace Agents](https://developers.openai.com/api/docs/guides/agent-builder/migrate-from-agent-builder.md) | Jun 3, 2026 |\n | **Oct 23, 2026** | `gpt-3.5-turbo-0125`, `gpt-3.5-turbo`, `gpt-3.5-turbo-completions` | `gpt-5.6-terra` | Apr 22, 2026 |\n | **Oct 23, 2026** | `gpt-4-0613`, `gpt-4`, `gpt-4-0613-completions`, `gpt-4-completions` | `gpt-5.6-sol` | Apr 22, 2026 |\n@@ -74,5 +74,5 @@\n | **Sep 24, 2026** | `sora-2-2025-12-08` | No one-to-one replacement | Mar 24, 2026 |\n | **Sep 24, 2026** | `sora-2-pro-2025-10-06` | No one-to-one replacement | Mar 24, 2026 |\n-| **Aug 26, 2026** | Assistants API | Responses API and Conversations API ([migration guide](https://developers.openai.com/api/docs/assistants/migration)) | Aug 26, 2025 |\n+| **Aug 26, 2026** | Assistants API | Responses API and Conversations API ([migration guide](https://developers.openai.com/api/docs/assistants/migration.md)) | Aug 26, 2025 |\n | **Aug 10, 2026** | `gpt-5.2-chat-latest` | `gpt-5.6-sol` | May 8, 2026 |\n | **Aug 10, 2026** | `gpt-5.3-chat-latest` | `gpt-5.6-sol` | May 8, 2026 |\n@@ -91,7 +91,7 @@\n | **Jul 23, 2026** | `o4-mini-deep-research-2025-06-26`, `o4-mini-deep-research` | `gpt-5.6-sol` | Apr 22, 2026 |\n | **Jul 23, 2026** | `gpt-5.2-codex` | `gpt-5.6-sol` | Apr 22, 2026 |\n-| **May 12, 2026** | `dall-e-2` | [Image generation guide](https://developers.openai.com/api/docs/guides/image-generation) | Nov 14, 2025 |\n-| **May 12, 2026** | `dall-e-3` | [Image generation guide](https://developers.openai.com/api/docs/guides/image-generation) | Nov 14, 2025 |\n-| **May 12, 2026** | OpenAI-Beta: realtime=v1 | [Realtime API migration guide](https://developers.openai.com/api/docs/guides/realtime#beta-to-ga-migration) | Sep 15, 2025 |\n+| **May 12, 2026** | `dall-e-2` | [Image generation guide](https://developers.openai.com/api/docs/guides/image-generation.md) | Nov 14, 2025 |\n+| **May 12, 2026** | `dall-e-3` | [Image generation guide](https://developers.openai.com/api/docs/guides/image-generation.md) | Nov 14, 2025 |\n+| **May 12, 2026** | OpenAI-Beta: realtime=v1 | [Realtime API migration guide](https://developers.openai.com/api/docs/guides/realtime.md#beta-to-ga-migration) | Sep 15, 2025 |\n | **May 7, 2026** | `gpt-4o-realtime-preview` | `gpt-realtime-1.5` | Sep 15, 2025 |\n | **May 7, 2026** | `gpt-4o-realtime-preview-2025-06-03` | `gpt-realtime-1.5` | Sep 15, 2025 |\n@@ -115,5 +115,5 @@\n | **Jun 6, 2025** | `gpt-4-32k-0613` Historical price $60.00 / 1M input tokens + $120 / 1M output tokens | `gpt-4o` | Jun 6, 2024 |\n | **Jun 6, 2025** | `gpt-4-32k-0314` Historical price $60.00 / 1M input tokens + $120 / 1M output tokens | `gpt-4o` | Jun 13, 2023 |\n-| **Dec 18, 2024** | OpenAI-Beta: assistants=v1 | OpenAI-Beta: assistants=v2 ([migration guide](https://developers.openai.com/api/docs/assistants/migration)) | Oct 2, 2024 |\n+| **Dec 18, 2024** | OpenAI-Beta: assistants=v1 | OpenAI-Beta: assistants=v2 ([migration guide](https://developers.openai.com/api/docs/assistants/migration.md)) | Oct 2, 2024 |\n | **Dec 6, 2024** | `gpt-4-vision-preview` Historical price $10.00 / 1M input tokens + $30 / 1M output tokens | `gpt-4o` | Jun 6, 2024 |\n | **Dec 6, 2024** | `gpt-4-1106-vision-preview` Historical price $10.00 / 1M input tokens + $30 / 1M output tokens | `gpt-4o` | Jun 6, 2024 |\n@@ -170,10 +170,10 @@\n ### Historical notes\n \n[line withheld by scrub: high-entropy]\n[line withheld by scrub: high-entropy]\n-- The [Assistants API notice](https://developers.openai.com/api/docs/deprecations#2025-08-20-assistants-api) followed the release of the Responses API in [March 2025](https://developers.openai.com/api/docs/changelog). We first announced plans to retire the Assistants API v1 beta when we [released v2 in April 2024](https://developers.openai.com/api/docs/assistants/migration).\n[line withheld by scrub: high-entropy]\n[line withheld by scrub: high-entropy]\n[line withheld by scrub: high-entropy]\n+- The [Assistants API notice](https://developers.openai.com/api/docs/deprecations.md#2025-08-20-assistants-api) followed the release of the Responses API in [March 2025](https://developers.openai.com/api/docs/changelog). We first announced plans to retire the Assistants API v1 beta when we [released v2 in April 2024](https://developers.openai.com/api/docs/assistants/migration.md).\n[line withheld by scrub: high-entropy]\n - The June 6, 2024 notice reconfirmed the retirement of `gpt-4-32k-0314`. Starting June 17, 2024, access to the GPT-4-32K and Vision Preview models and the GPT-3.5 Turbo snapshots announced in [November 2023](https://openai.com/blog/new-models-and-developer-products-announced-at-devday) was limited to existing users. Existing fine-tuned models from those GPT-3.5 Turbo snapshots were unaffected by that shutdown.\n-- The [legacy fine-tunes endpoint shutdown](https://developers.openai.com/api/docs/deprecations#2023-08-22-fine-tunes-endpoint) also removed access to models trained with that endpoint. Developers had to train new models through the [updated fine-tuning API](https://openai.com/blog/gpt-3-5-turbo-fine-tuning-and-api-updates).\n+- The [legacy fine-tunes endpoint shutdown](https://developers.openai.com/api/docs/deprecations.md#2023-08-22-fine-tunes-endpoint) also removed access to models trained with that endpoint. Developers had to train new models through the [updated fine-tuning API](https://openai.com/blog/gpt-3-5-turbo-fine-tuning-and-api-updates).\n - The [July 2023 announcement](https://openai.com/blog/gpt-4-api-general-availability) covered older GPT-3 and GPT-3.5 models served through the completions endpoint and first-generation text embedding models. See the [pricing page](https://openai.com/api/pricing) for current model pricing.\n[line withheld by scrub: high-entropy]\n[line withheld by scrub: high-entropy]",
-      "file": null,
-      "fix": null,
-      "kind": "upstream-change",
-      "line": null,
-      "skill": "openai-models-deprecations",
-      "subject": "openai-models-deprecations:1e64bb740c7a7ed540ca2737521a41ddc936cb3e35edd345a266a85a7e4ea349"
-    },
-    "eda49fe4dae2dbea4336ea3590b4ec6e1831f3e34b38af336bbb94fa1842861a": {
-      "evidence": "--- openai-models (stored)\n+++ openai-models (fetched)\n@@ -123,10 +123,10 @@\n - [GPT-5.3-Codex](/api/docs/models/gpt-5.3-codex.md): Deprecated. The most capable agentic coding model to date.\n - [GPT-5.1](/api/docs/models/gpt-5.1.md): Deprecated. The best model for coding and agentic tasks with configurable reasoning effort\n-- [GPT-5](/api/docs/models/gpt-5.md): Deprecated. Previous intelligent reasoning model for coding and agentic tasks with configurable reasoning effort\n-- [GPT-5 mini](/api/docs/models/gpt-5-mini.md): Deprecated. Strong intelligence for cost sensitive, low latency, high volume workloads\n-- [GPT-5 nano](/api/docs/models/gpt-5-nano.md): Deprecated. Fastest, most cost-efficient version of GPT-5\n-- [GPT-5 pro](/api/docs/models/gpt-5-pro.md): Deprecated. Version of GPT-5 that produces smarter and more precise responses\n-- [o3-pro](/api/docs/models/o3-pro.md): Deprecated. Version of o3 with more compute for better responses\n-- [o3](/api/docs/models/o3.md): Deprecated. Reasoning model for complex tasks, succeeded by GPT-5\n+- [GPT-5](/api/docs/models/gpt-5.md): Shut down. Previous intelligent reasoning model for coding and agentic tasks with configurable reasoning effort\n+- [GPT-5 mini](/api/docs/models/gpt-5-mini.md): Shut down. Strong intelligence for cost sensitive, low latency, high volume workloads\n+- [GPT-5 nano](/api/docs/models/gpt-5-nano.md): Shut down. Fastest, most cost-efficient version of GPT-5\n+- [GPT-5 pro](/api/docs/models/gpt-5-pro.md): Shut down. Version of GPT-5 that produces smarter and more precise responses\n+- [o3-pro](/api/docs/models/o3-pro.md): Shut down. Version of o3 with more compute for better responses\n+- [o3](/api/docs/models/o3.md): Shut down. Reasoning model for complex tasks, succeeded by GPT-5\n - [GPT-4.1](/api/docs/models/gpt-4.1.md): Deprecated. Smartest non-reasoning model\n - [GPT-4.1 mini](/api/docs/models/gpt-4.1-mini.md): Deprecated. Smaller, faster version of GPT-4.1",
-      "file": null,
-      "fix": null,
-      "kind": "upstream-change",
-      "line": null,
-      "skill": "openai-models",
-      "subject": "openai-models:03abd632016fc3a966dad0b2c83e2e85378e9e6dc5788f52b4edeabf4be3214b"
-    }
-  }
+  "upstream_pending": {}
 }
