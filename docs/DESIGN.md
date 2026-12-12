@@ -388,7 +388,7 @@ The Mac job writes its results to a `freshness/state.json` and opens PRs and iss
 | Skill past max age | 14 days in `re-review` | marked `stale` + Slack message (7.8) |
 | Bump PR open in a consumer | 7 days | Slack message (7.8) |
 
-The canary: `.held/zz-canary/` is a tiny held skill (3.2) with a known-dead link, a known-deprecated model ID and a stale `last-verified` date. Every nightly run must report exactly those three findings, deduplicated against its standing issue. If a run reports fewer, the checks are broken, and the bot raises a `freshness-alert` instead of a green result. Its evals have one positive prompt that must fire, which proves the eval harness and the CLIs work end to end. `zz-canary` is excluded from `catalog.json` and sits under `.held/`, so consumers never see it.
+The canary: `.held/zz-canary/` is a tiny held skill (3.2) with a known-dead link, a known-deprecated model ID and a stale `last-verified` date. Every nightly run must report exactly those three findings, deduplicated against its standing issue. Its standing `re-review` issue stays open by design, so the 14-day `re-review` dwell limit skips `zz-canary`. If a run reports fewer, the checks are broken, and the bot raises a `freshness-alert` instead of a green result. Its evals have one positive prompt that must fire, which proves the eval harness and the CLIs work end to end. `zz-canary` is excluded from `catalog.json` and sits under `.held/`, so consumers never see it.
 
 ### 7.7 Cost: no dedicated budget
 
