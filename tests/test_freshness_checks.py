@@ -186,6 +186,19 @@ class ModelTests(Base):
         out = checks.check_models(folder, 'b-skill', table)
         self.assertEqual([f['fix']['new'] for f in out], ['Use gpt-realtime-2.1 here.'])
 
+    def test_models_table_gpt5_and_o3_families_retired(self):
+        # OpenAI shut down GPT-5, GPT-5 mini, nano and pro, o3 and o3-pro (issue #197).
+        with open(os.path.join(ROOT, 'freshness', 'models.json')) as handle:
+            table = json.load(handle)
+        status = {m['id']: m['status'] for m in table}
+        for model_id in ('gpt-5', 'gpt-5-mini', 'gpt-5-nano', 'gpt-5-pro', 'o3', 'o3-pro'):
+            self.assertEqual(status.get(model_id), 'retired', model_id)
+        folder = self.make('a-skill', body='Use gpt-5-pro or o3-pro.\n')
+        out = checks.check_models(folder, 'a-skill', table)
+        self.assertEqual(sorted(f['subject'] for f in out),
+                         ['skills/a-skill/SKILL.md:gpt-5-pro', 'skills/a-skill/SKILL.md:o3-pro'])
+        self.assertTrue(all('retired model ID' in f['evidence'] for f in out))
+
 
 class PathTests(Base):
     def test_missing_reference(self):
