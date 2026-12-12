@@ -240,6 +240,22 @@ class ActionsHalfTests(unittest.TestCase):
         for name in runmod.ACTIONS_CHECKS:
             self.assertIn(name, job.calls)
 
+    def test_canary_rereview_never_raises_a_dwell_alert(self):
+        """FRS-17, FRS-18: zz-canary stays past its max age, so its standing re-review is no fault."""
+        job = runmod.Run('actions', _deps(FakeGitHub(smod.empty_state()), 'actions'))
+        job.now = NOW
+        job.load_state()
+        old = smod.iso(NOW - datetime.timedelta(days=30))
+        job.age_skills = [{'name': canary.CANARY}, {'name': 'some-skill'}]
+        job.items = [{'number': n, 'state': 'open', 'is_pr': False, 'created_at': old,
+                      'fingerprint': age.rereview_fingerprint(name)}
+                     for n, name in ((1, canary.CANARY), (2, 'some-skill'))]
+        job.config = dict(job.config, milestone='M2')
+        job.actions_dwell()
+        subjects = [a['subject'] for a in job.alerts if a['kind'] == 'dwell']
+        self.assertEqual(subjects, ['re-review:some-skill'])
+        self.assertEqual([r['skill'] for r in job.rereview], ['some-skill', canary.CANARY])
+
     def test_never_calls_a_cli_runner(self):
         with mock.patch.object(cli_checks, 'make_run', side_effect=AssertionError('no CLI')), \
                 mock.patch.object(runmod.subprocess, 'run', side_effect=AssertionError('no subprocess')):

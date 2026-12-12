@@ -835,8 +835,10 @@ class Run:
         self.alerts += dwell.check_dwell('freshness-pr-unreviewed', items, self.now, self.config['milestone'])
         self.rereview = age.rereview_since(self.state, self._open(prs=False), self.age_skills, self.now,
                                            self.excluded)
+        # FRS-18: zz-canary stays past its max age by design, so its standing
+        # re-review issue never closes; its dwell is not a fault.
         self.alerts += dwell.check_dwell('re-review', [{'id': r['skill'], 'since': r['opened_at']}
-                                                       for r in self.rereview],
+                                                       for r in self.rereview if r['skill'] != canary.CANARY],
                                          self.now, self.config['milestone'])
 
     # -- routing (FRS-12, FRS-21) ------------------------------------------
