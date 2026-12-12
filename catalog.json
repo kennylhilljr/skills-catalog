@@ -188,7 +188,7 @@
     {
       "name": "sdd-adopt",
       "path": ".held/sdd-adopt",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "owner": "sdd_framework",
       "targets": [
         "claude"
@@ -196,7 +196,7 @@
       "consumers": "none",
       "last_verified": "2026-11-11",
       "files": {
-        "SKILL.md": "861286330ee0460a7981c078b6a1ee65c8aace8bbce16fa744a71740caa62b2f"
+        "SKILL.md": "bb57ea5762314f558b1171cd6a044b0f841d3d027d977900d52d481ec3be3bcb"
       }
     },
     {

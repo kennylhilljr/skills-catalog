@@ -1,9 +1,9 @@
 ---
 name: sdd-adopt
-description: "Bring the SDD framework into an existing, running application without breaking it: analyze the repository, add the framework files, list the information people still need to supply, and draft specs for existing behavior. Use for brownfield repositories, adopt SDD, map this codebase, or add the framework to this repo."
+description: "Bring the SDD framework into an existing, running application without breaking it. Analyze the repository, add the framework files, list the information people still need to supply, and draft specs for existing behavior. Use for brownfield repositories, adopt SDD, map this codebase, or add the framework to this repo."
 argument-hint: "[path to the repository, default .]"
 metadata:
-  catalog-version: "1.1.0"
+  catalog-version: "1.1.1"
   catalog-owner: "sdd_framework"
   catalog-provenance: "own"
   catalog-targets: "claude"
@@ -69,6 +69,7 @@ Stop after the dry run for the owner's go-ahead, and again after the missing-inf
 
 | Version | Date | Change |
 | --- | --- | --- |
-| 1.1.0 | 2026-11-11 | Imported into skills-catalog as a held mirror of the `catalog-owner` repo's `.claude/skills/sdd-adopt` at `72ce060`; body unchanged, frontmatter moved to the catalog schema |
+| 1.1.1 | 2026-12-12 | Synced from the `catalog-owner` repo's `.claude/skills/sdd-adopt` at `bc4fb65`; body unchanged, frontmatter moved to the catalog schema |
+| 1.1.1 | 2026-12-12 | Description split so its first sentence stays under 200 characters |
 | 1.1.0 | 2026-10-22 | Interview covers the scope map; criteria from existing behavior are drafted as C; adopt never adds CODEOWNERS |
 | 1.0.0 | 2026-10-22 | First release |
