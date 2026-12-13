@@ -199,6 +199,22 @@ class ModelTests(Base):
                          ['skills/a-skill/SKILL.md:gpt-5-pro', 'skills/a-skill/SKILL.md:o3-pro'])
         self.assertTrue(all('retired model ID' in f['evidence'] for f in out))
 
+    def test_models_table_gpt4o_and_gpt41_aliases_deprecated(self):
+        # OpenAI's deprecations page lists the bare aliases with the snapshots (issue #212).
+        with open(os.path.join(ROOT, 'freshness', 'models.json')) as handle:
+            table = json.load(handle)
+        status = {m['id']: (m['status'], m['replacement']) for m in table}
+        for model_id in ('gpt-4o', 'gpt-4o-2024-08-06', 'gpt-4o-2024-11-20',
+                         'gpt-4o-mini', 'gpt-4o-mini-2024-07-18',
+                         'gpt-4.1', 'gpt-4.1-2025-04-14',
+                         'gpt-4.1-mini', 'gpt-4.1-mini-2025-04-14'):
+            self.assertEqual(status.get(model_id), ('deprecated', 'gpt-6-luna'), model_id)
+        folder = self.make('a-skill', body='Use gpt-4o, gpt-4o-mini, gpt-4.1 or gpt-4.1-mini.\n')
+        out = checks.check_models(folder, 'a-skill', table)
+        self.assertEqual(sorted(f['subject'] for f in out),
+                         ['skills/a-skill/SKILL.md:gpt-4.1', 'skills/a-skill/SKILL.md:gpt-4.1-mini',
+                          'skills/a-skill/SKILL.md:gpt-4o', 'skills/a-skill/SKILL.md:gpt-4o-mini'])
+
 
 class PathTests(Base):
     def test_missing_reference(self):
