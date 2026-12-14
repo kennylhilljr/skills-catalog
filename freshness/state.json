@@ -77,17 +77,17 @@
     }
   },
   "classifier": {
-    "calls": 0,
+    "calls": 1,
     "day": "2026-12-14"
   },
   "cli": {
     "claude": {
-      "checked_at": "2026-12-13T11:30:05Z",
+      "checked_at": "2026-12-14T11:30:06Z",
       "installed": "2.1.332",
       "latest": "2.1.346"
     },
     "codex": {
-      "checked_at": "2026-12-13T11:30:05Z",
+      "checked_at": "2026-12-14T11:30:06Z",
       "installed": "0.177.3",
       "latest": "0.177.4"
     }
@@ -162,6 +162,9 @@
     },
     "4f2a3b2e84b3abb35b7b735ff6953a9af97fb5e77494b1f4271d3e5798476cde": {
       "evidence_sha": "1c5c84d8cc63ab7f96c109634a7eef406b5bddc3b0f5dffcdb9ee37f3ad6aeb6"
+    },
+    "5056f27f28b533a8faabf6a4634a0008b5689cbdaa8322c43fa262472eca147a": {
+      "evidence_sha": "b41e8dd68d1277f0f1b4bfb459730d45957e71a7e820c1ca53b9f50b9b82b9c3"
     },
     "53b98f9e9de63eae192e821d18bbc3e1b3aa14425a4a09617226924632c089dd": {
       "evidence_sha": "32bf02e6f049e1a1d18405fda31bed0f70456b80283b0b6d8158b2b356264a3f"
@@ -316,11 +319,11 @@
     },
     "mac": {
       "counts": {},
-      "end": "2026-12-13T11:30:37+00:00",
-      "last_success": "2026-12-13T11:30:37+00:00",
+      "end": "2026-12-14T11:30:21+00:00",
+      "last_success": "2026-12-14T11:30:21+00:00",
       "result": "ok",
-      "run_id": "mac-20261213T113005Z",
-      "start": "2026-12-13T11:30:05+00:00"
+      "run_id": "mac-20261214T113005Z",
+      "start": "2026-12-14T11:30:06+00:00"
     }
   },
   "issues": {
@@ -353,208 +356,208 @@
       "actions_hash": "f1e81bb0d0f6f2a640b6eae3bb9340fdb3405a0a27370f2ad4d8559d38543da9",
       "actions_ok": true,
       "actions_run": "actions-49198082711",
-      "mac_at": "2026-12-13T11:30:05+00:00",
+      "mac_at": "2026-12-14T11:30:06+00:00",
       "mac_hash": "e77e037eddc5633810870b6419e2441b082d3ed253680ee6c759c5b33d44bbc5",
       "mac_ok": true,
-      "mac_run": "mac-20261213T113005Z"
+      "mac_run": "mac-20261214T113005Z"
     },
     "cross-review": {
       "actions_hash": "60e5bcc5010cafd0ee88c46e786f5c95c2b272ef4ea53fa2441592acd1ed6d20",
       "actions_ok": true,
       "actions_run": "actions-49198082711",
-      "mac_at": "2026-12-13T11:30:05+00:00",
+      "mac_at": "2026-12-14T11:30:06+00:00",
       "mac_hash": "60e5bcc5010cafd0ee88c46e786f5c95c2b272ef4ea53fa2441592acd1ed6d20",
       "mac_ok": true,
-      "mac_run": "mac-20261213T113005Z"
+      "mac_run": "mac-20261214T113005Z"
     },
     "ctxd-brief": {
       "actions_hash": "909ff18009858843f073f5c9dec2c4f1b9d78f1d58d9625144250039ca821763",
       "actions_ok": true,
       "actions_run": "actions-49198082711",
-      "mac_at": "2026-12-13T11:30:05+00:00",
+      "mac_at": "2026-12-14T11:30:06+00:00",
       "mac_hash": "909ff18009858843f073f5c9dec2c4f1b9d78f1d58d9625144250039ca821763",
       "mac_ok": true,
-      "mac_run": "mac-20261213T113005Z"
+      "mac_run": "mac-20261214T113005Z"
     },
     "ears-notation": {
       "actions_hash": "2e761887bab04bda3a8a5a667d5ce87507dae50586bcf1e29322e04a47a888ea",
       "actions_ok": true,
       "actions_run": "actions-49198082711",
-      "mac_at": "2026-12-13T11:30:05+00:00",
+      "mac_at": "2026-12-14T11:30:06+00:00",
       "mac_hash": "2e761887bab04bda3a8a5a667d5ce87507dae50586bcf1e29322e04a47a888ea",
       "mac_ok": true,
-      "mac_run": "mac-20261213T113005Z"
+      "mac_run": "mac-20261214T113005Z"
     },
     "ecc-operator": {
       "actions_hash": "d9c2470655a4cdfbf87df76f3a2c143b182f4ef7bf81ad77c758d5addc63078d",
       "actions_ok": true,
       "actions_run": "actions-49198082711",
-      "mac_at": "2026-12-13T11:30:05+00:00",
+      "mac_at": "2026-12-14T11:30:06+00:00",
       "mac_hash": "864d818b937ce12d5b7b7ecaa0f4120606d11feb314c5b088225c735bf335ecd",
       "mac_ok": true,
-      "mac_run": "mac-20261213T113005Z"
+      "mac_run": "mac-20261214T113005Z"
     },
     "new-agent": {
       "actions_hash": "622b91ae0330765bfc2d8ff12ca7ad989e74c1fc197e9105c076aff9d578dbd3",
       "actions_ok": true,
       "actions_run": "actions-49198082711",
-      "mac_at": "2026-12-13T11:30:05+00:00",
+      "mac_at": "2026-12-14T11:30:06+00:00",
       "mac_hash": "622b91ae0330765bfc2d8ff12ca7ad989e74c1fc197e9105c076aff9d578dbd3",
       "mac_ok": true,
-      "mac_run": "mac-20261213T113005Z"
+      "mac_run": "mac-20261214T113005Z"
     },
     "new-mcp": {
       "actions_hash": "15106a19ebdb99517b72d42519ff2f78ad353eb88f26b2727d10bc31009f5239",
       "actions_ok": true,
       "actions_run": "actions-49198082711",
-      "mac_at": "2026-12-13T11:30:05+00:00",
+      "mac_at": "2026-12-14T11:30:06+00:00",
       "mac_hash": "15106a19ebdb99517b72d42519ff2f78ad353eb88f26b2727d10bc31009f5239",
       "mac_ok": true,
-      "mac_run": "mac-20261213T113005Z"
+      "mac_run": "mac-20261214T113005Z"
     },
     "repo-matrix": {
       "actions_hash": "6efd6f7ff9cd35f46fadf58ca07eacf5e56b25e35d3b2b7e42755a9ae488c8ed",
       "actions_ok": true,
       "actions_run": "actions-49198082711",
-      "mac_at": "2026-12-13T11:30:05+00:00",
+      "mac_at": "2026-12-14T11:30:06+00:00",
       "mac_hash": "6efd6f7ff9cd35f46fadf58ca07eacf5e56b25e35d3b2b7e42755a9ae488c8ed",
       "mac_ok": true,
-      "mac_run": "mac-20261213T113005Z"
+      "mac_run": "mac-20261214T113005Z"
     },
     "review-change": {
       "actions_hash": "22349a52b06c4285db851ae827956d4ae3569889b77a55c5972a7c294949252f",
       "actions_ok": true,
       "actions_run": "actions-49198082711",
-      "mac_at": "2026-12-13T11:30:05+00:00",
+      "mac_at": "2026-12-14T11:30:06+00:00",
       "mac_hash": "22349a52b06c4285db851ae827956d4ae3569889b77a55c5972a7c294949252f",
       "mac_ok": true,
-      "mac_run": "mac-20261213T113005Z"
+      "mac_run": "mac-20261214T113005Z"
     },
     "sdd-adopt": {
       "actions_hash": "1284cef960a7b99e60b24fdb83560ca7dea1fb9265a406618e800306286fd3fe",
       "actions_ok": true,
       "actions_run": "actions-49198082711",
-      "mac_at": "2026-12-13T11:30:05+00:00",
+      "mac_at": "2026-12-14T11:30:06+00:00",
       "mac_hash": "5be8739fb9f40e303a1e667a93dfd4217446e2dd0038631273bec3a70350fee6",
       "mac_ok": true,
-      "mac_run": "mac-20261213T113005Z"
+      "mac_run": "mac-20261214T113005Z"
     },
     "sdd-clarify": {
       "actions_hash": "2218dea7d26d4f5506d00d368b08d69841c0e605f3d90ee2df26f4f5e6cb915c",
       "actions_ok": true,
       "actions_run": "actions-49198082711",
-      "mac_at": "2026-12-13T11:30:05+00:00",
+      "mac_at": "2026-12-14T11:30:06+00:00",
       "mac_hash": "2218dea7d26d4f5506d00d368b08d69841c0e605f3d90ee2df26f4f5e6cb915c",
       "mac_ok": true,
-      "mac_run": "mac-20261213T113005Z"
+      "mac_run": "mac-20261214T113005Z"
     },
     "sdd-hld": {
       "actions_hash": "3ee9b934792b3e92877d5a64506c115817b47e1c8014b7b560fae3a05e6ad287",
       "actions_ok": true,
       "actions_run": "actions-49198082711",
-      "mac_at": "2026-12-13T11:30:05+00:00",
+      "mac_at": "2026-12-14T11:30:06+00:00",
       "mac_hash": "3ee9b934792b3e92877d5a64506c115817b47e1c8014b7b560fae3a05e6ad287",
       "mac_ok": true,
-      "mac_run": "mac-20261213T113005Z"
+      "mac_run": "mac-20261214T113005Z"
     },
     "sdd-implement": {
       "actions_hash": "8332d5b94c05b1518bf9cfee4d6dfb774d0b906a235d03f12c12c0b1e91e8738",
       "actions_ok": true,
       "actions_run": "actions-49198082711",
-      "mac_at": "2026-12-13T11:30:05+00:00",
+      "mac_at": "2026-12-14T11:30:06+00:00",
       "mac_hash": "8332d5b94c05b1518bf9cfee4d6dfb774d0b906a235d03f12c12c0b1e91e8738",
       "mac_ok": true,
-      "mac_run": "mac-20261213T113005Z"
+      "mac_run": "mac-20261214T113005Z"
     },
     "sdd-intake": {
       "actions_hash": "78fa60cd5719fa34426d0a622141c3d5ba70656ecf7577dcaf6ab0b7313b8306",
       "actions_ok": true,
       "actions_run": "actions-49198082711",
-      "mac_at": "2026-12-13T11:30:05+00:00",
+      "mac_at": "2026-12-14T11:30:06+00:00",
       "mac_hash": "78fa60cd5719fa34426d0a622141c3d5ba70656ecf7577dcaf6ab0b7313b8306",
       "mac_ok": true,
-      "mac_run": "mac-20261213T113005Z"
+      "mac_run": "mac-20261214T113005Z"
     },
     "sdd-lld": {
       "actions_hash": "3cd43e6eb34c98b7da200e7c6c9a5487db822e6ef6d3f1a5dbad80802f8a1497",
       "actions_ok": true,
       "actions_run": "actions-49198082711",
-      "mac_at": "2026-12-13T11:30:05+00:00",
+      "mac_at": "2026-12-14T11:30:06+00:00",
       "mac_hash": "3cd43e6eb34c98b7da200e7c6c9a5487db822e6ef6d3f1a5dbad80802f8a1497",
       "mac_ok": true,
-      "mac_run": "mac-20261213T113005Z"
+      "mac_run": "mac-20261214T113005Z"
     },
     "sdd-spec": {
       "actions_hash": "b276bf73cf36482bf90db62c2013918677f9cd54cae574f8f23b0868e960f899",
       "actions_ok": true,
       "actions_run": "actions-49198082711",
-      "mac_at": "2026-12-13T11:30:05+00:00",
+      "mac_at": "2026-12-14T11:30:06+00:00",
       "mac_hash": "b276bf73cf36482bf90db62c2013918677f9cd54cae574f8f23b0868e960f899",
       "mac_ok": true,
-      "mac_run": "mac-20261213T113005Z"
+      "mac_run": "mac-20261214T113005Z"
     },
     "sdd-tasks": {
       "actions_hash": "64f53cf5a25ffed3bccc6c0b5d222a89a9538a3fef4694360b68ec809bf6d1f0",
       "actions_ok": true,
       "actions_run": "actions-49198082711",
-      "mac_at": "2026-12-13T11:30:05+00:00",
+      "mac_at": "2026-12-14T11:30:06+00:00",
       "mac_hash": "64f53cf5a25ffed3bccc6c0b5d222a89a9538a3fef4694360b68ec809bf6d1f0",
       "mac_ok": true,
-      "mac_run": "mac-20261213T113005Z"
+      "mac_run": "mac-20261214T113005Z"
     },
     "sdd-triage": {
       "actions_hash": "e1c86cdde374e4eccf05fcb444626a5d644c8b06502d1d9a15996ab6b0299f85",
       "actions_ok": true,
       "actions_run": "actions-49198082711",
-      "mac_at": "2026-12-13T11:30:05+00:00",
+      "mac_at": "2026-12-14T11:30:06+00:00",
       "mac_hash": "e1c86cdde374e4eccf05fcb444626a5d644c8b06502d1d9a15996ab6b0299f85",
       "mac_ok": true,
-      "mac_run": "mac-20261213T113005Z"
+      "mac_run": "mac-20261214T113005Z"
     },
     "sdd-verify": {
       "actions_hash": "55613d881aac7de8aea113e5480478c82d3e28cd0516174f9d2ec3e147103686",
       "actions_ok": true,
       "actions_run": "actions-49198082711",
-      "mac_at": "2026-12-13T11:30:05+00:00",
+      "mac_at": "2026-12-14T11:30:06+00:00",
       "mac_hash": "55613d881aac7de8aea113e5480478c82d3e28cd0516174f9d2ec3e147103686",
       "mac_ok": true,
-      "mac_run": "mac-20261213T113005Z"
+      "mac_run": "mac-20261214T113005Z"
     },
     "security-review": {
       "actions_hash": "a120b3dd10b4200e33d8245bffc1eeb11201e2b2b2787739125280aa8fb5a417",
       "actions_ok": true,
       "actions_run": "actions-49198082711",
-      "mac_at": "2026-12-13T11:30:05+00:00",
+      "mac_at": "2026-12-14T11:30:06+00:00",
       "mac_hash": "a120b3dd10b4200e33d8245bffc1eeb11201e2b2b2787739125280aa8fb5a417",
       "mac_ok": true,
-      "mac_run": "mac-20261213T113005Z"
+      "mac_run": "mac-20261214T113005Z"
     },
     "simplify-change": {
       "actions_hash": "58a084333165893dbe2ce5d7f2636f74f1c6a2c7861b6c9702da74a6302ca199",
       "actions_ok": true,
       "actions_run": "actions-49198082711",
-      "mac_at": "2026-12-13T11:30:05+00:00",
+      "mac_at": "2026-12-14T11:30:06+00:00",
       "mac_hash": "58a084333165893dbe2ce5d7f2636f74f1c6a2c7861b6c9702da74a6302ca199",
       "mac_ok": true,
-      "mac_run": "mac-20261213T113005Z"
+      "mac_run": "mac-20261214T113005Z"
     },
     "verify-change": {
       "actions_hash": "34322773ff96dd0b93f38d9c68d63543620bb5a3b5594b9bc37f5f1e0a5e83af",
       "actions_ok": true,
       "actions_run": "actions-49198082711",
-      "mac_at": "2026-12-13T11:30:05+00:00",
+      "mac_at": "2026-12-14T11:30:06+00:00",
       "mac_hash": "34322773ff96dd0b93f38d9c68d63543620bb5a3b5594b9bc37f5f1e0a5e83af",
       "mac_ok": true,
-      "mac_run": "mac-20261213T113005Z"
+      "mac_run": "mac-20261214T113005Z"
     },
     "zz-canary": {
       "actions_hash": "cd409b6f7228c8669fb8083dd8d81a18188cf3db3ab0f93d2931fd24dd5ef469",
       "actions_ok": false,
       "actions_run": "actions-49198082711",
-      "mac_at": "2026-12-13T11:30:05+00:00",
+      "mac_at": "2026-12-14T11:30:06+00:00",
       "mac_hash": "cd409b6f7228c8669fb8083dd8d81a18188cf3db3ab0f93d2931fd24dd5ef469",
       "mac_ok": true,
-      "mac_run": "mac-20261213T113005Z"
+      "mac_run": "mac-20261214T113005Z"
     }
   },
   "sources": {
@@ -711,15 +714,5 @@
       "sha256": "922e0529437864850ea311d537848bf30bbdde71485c1397f37dd3320390800d"
     }
   },
-  "upstream_pending": {
-    "5056f27f28b533a8faabf6a4634a0008b5689cbdaa8322c43fa262472eca147a": {
-      "evidence": "--- openai-models-deprecations (stored)\n+++ openai-models-deprecations (fetched)\n@@ -3,5 +3,5 @@\n | Shutdown date | Affected model | Status | Recommended replacement | Notice date |\n | ---------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------- | ------------ |\n-| **Dec 11, 2026** | `gpt-5`, `gpt-5-2025-08-07` | Deprecated | `gpt-6.2-sol` | Jun 11, 2026 |\n[line withheld by scrub: high-entropy]\n | **Dec 11, 2026** | `gpt-5-mini`, `gpt-5-mini-2025-08-07` | Deprecated | `gpt-6.1-terra` | Jun 11, 2026 |\n | **Dec 11, 2026** | `gpt-5-nano`, `gpt-5-nano-2025-08-07` | Deprecated | `gpt-6-luna` | Jun 11, 2026 |\n@@ -9,12 +9,12 @@\n | **Dec 11, 2026** | `o3`, `o3-2025-04-16` | Deprecated | `gpt-6.2-sol` | Jun 11, 2026 |\n | **Dec 11, 2026** | `o3-pro`, `o3-pro-2025-06-10` | Deprecated | `gpt-6.2-sol` (`reasoning.mode: pro`) in the Responses API | Jun 11, 2026 |\n-| **Jan 6, 2027** | `tts-1` | Deprecated | `gpt-realtime-2.1-mini` | Oct 1, 2026 |\n+| **Jan 6, 2027** | <a id=\"2026-10-01-text-to-speech-models\"></a>`tts-1` | Deprecated | `gpt-realtime-2.1-mini` | Oct 1, 2026 |\n | **Jan 6, 2027** | `tts-1-hd` | Deprecated | `gpt-realtime-2.1-mini` | Oct 1, 2026 |\n | **Jan 6, 2027** | `gpt-4o-mini-tts`, `gpt-4o-mini-tts-2025-03-20`, `gpt-4o-mini-tts-2025-12-15` | Deprecated | `gpt-realtime-2.1-mini` | Oct 1, 2026 |\n-| **Jan 14, 2027** | `gpt-4o`, `gpt-4o-2024-08-06`, `gpt-4o-2024-11-20` | Deprecated | `gpt-6-luna` | Oct 14, 2026 |\n[line withheld by scrub: high-entropy]\n | **Jan 14, 2027** | `gpt-4o-mini`, `gpt-4o-mini-2024-07-18` | Deprecated | `gpt-6-luna` | Oct 14, 2026 |\n | **Jan 14, 2027** | `gpt-4.1`, `gpt-4.1-2025-04-14` | Deprecated | `gpt-6-luna` | Oct 14, 2026 |\n | **Jan 14, 2027** | `gpt-4.1-mini`, `gpt-4.1-mini-2025-04-14` | Deprecated | `gpt-6-luna` | Oct 14, 2026 |\n-| **Jan 20, 2027** | `gpt-realtime`, `gpt-realtime-2025-08-28` | Deprecated | `gpt-realtime-2.1` | Jul 20, 2026 |\n[line withheld by scrub: high-entropy]\n | **Jan 20, 2027** | `gpt-audio`, `gpt-audio-2025-08-28` | Deprecated | `gpt-audio-1.5` | Jul 20, 2026 |\n | **Jan 20, 2027** | `gpt-4o-audio` | Deprecated | `gpt-audio-1.5` | Jul 20, 2026 |\n@@ -25,15 +25,15 @@\n | **Jan 20, 2027** | `gpt-4o-mini-audio` | Deprecated | `gpt-audio-1.5` | Jul 20, 2026 |\n | **Jan 20, 2027** | `gpt-4o-mini-transcribe-2025-03-20` | Deprecated | `gpt-4o-mini-transcribe-2025-12-15` | Jul 20, 2026 |\n-| **Feb 1, 2027** | `gpt-5.5-cyber-preview` | Deprecated | The most capable cyber model available to you. | Nov 5, 2026 |\n-| **Feb 10, 2027** | `gpt-image-2`, `gpt-image-2-2026-04-21` | Deprecated | `gpt-image-2.6-sunburst` or `gpt-image-2.6-flare` | Nov 10, 2026 |\n-| **Feb 26, 2027** | `whisper-1` | Deprecated | `gpt-live-transcribe` or `gpt-transcribe` | Aug 26, 2026 |\n+| **Feb 1, 2027** | <a id=\"2026-11-05-gpt-55-cyber\"></a>`gpt-5.5-cyber-preview` | Deprecated | The most capable cyber model available to you. | Nov 5, 2026 |\n+| **Feb 10, 2027** | <a id=\"2026-11-10-gpt-image-2\"></a>`gpt-image-2`, `gpt-image-2-2026-04-21` | Deprecated | `gpt-image-2.6-sunburst` or `gpt-image-2.6-flare` | Nov 10, 2026 |\n+| **Feb 26, 2027** | <a id=\"2026-08-26-transcription-models\"></a>`whisper-1` | Deprecated | `gpt-live-transcribe` or `gpt-transcribe` | Aug 26, 2026 |\n | **Feb 26, 2027** | `gpt-4o-transcribe` | Deprecated | `gpt-live-transcribe` or `gpt-transcribe` | Aug 26, 2026 |\n | **Feb 26, 2027** | `gpt-4o-mini-transcribe`, `gpt-4o-mini-transcribe-2025-12-15` | Deprecated | `gpt-live-transcribe` or `gpt-transcribe` | Aug 26, 2026 |\n | **Feb 26, 2027** | `gpt-4o-transcribe-diarize` | Deprecated | `gpt-live-transcribe` or `gpt-transcribe` | Aug 26, 2026 |\n-| **Apr 1, 2027** | `gpt-5.3-codex` | Deprecated | `gpt-6.2-sol` | Oct 1, 2026 |\n+| **Apr 1, 2027** | <a id=\"2026-10-01-gpt-53-codex-gpt-51-gpt-54-nano\"></a>`gpt-5.3-codex` | Deprecated | `gpt-6.2-sol` | Oct 1, 2026 |\n | **Apr 1, 2027** | `gpt-5.4-nano`, `gpt-5.4-nano-2026-03-17` | Deprecated | `gpt-6-luna` | Oct 1, 2026 |\n | **Apr 1, 2027** | `gpt-5.1`, `gpt-5.1-2025-11-13` | Deprecated | `gpt-6.2-sol` | Oct 1, 2026 |\n-| **Jun 1, 2027** | `gpt-realtime-2` | Deprecated | `gpt-realtime-2.1` | Dec 1, 2026 |\n-| **Jun 1, 2027** | `gpt-live-1` | Deprecated | `gpt-live-1.1` | Dec 1, 2026 |\n+| **Jun 1, 2027** | <a id=\"2026-12-01-gpt-realtime-2\"></a>`gpt-realtime-2` | Deprecated | `gpt-realtime-2.1` | Dec 1, 2026 |\n+| **Jun 1, 2027** | <a id=\"2026-12-01-gpt-live-1\"></a>`gpt-live-1` | Deprecated | `gpt-live-1.1` | Dec 1, 2026 |\n \n Fine-tuned versions of the models listed above follow the same shutdown schedule as their underlying base models.\n@@ -45,11 +45,11 @@\n | Shutdown date | Affected model or feature | Listed replacement | Notice date |\n | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ------------ |\n-| **Dec 1, 2026** | `gpt-image-1-mini` | `gpt-image-2.6-sunburst` or `gpt-image-2.6-flare` | Jun 2, 2026 |\n+| **Dec 1, 2026** | <a id=\"2026-06-02-gpt-image-model-deprecations\"></a>`gpt-image-1-mini` | `gpt-image-2.6-sunburst` or `gpt-image-2.6-flare` | Jun 2, 2026 |\n | **Dec 1, 2026** | `gpt-image-1.5`, `gpt-image-1.5-2025-12-16` | `gpt-image-2.6-sunburst` or `gpt-image-2.6-flare` | Jun 2, 2026 |\n | **Dec 1, 2026** | `chatgpt-image-latest` | `gpt-image-2.6-sunburst` or `gpt-image-2.6-flare` | Jun 2, 2026 |\n-| **Nov 30, 2026** | `/v1/prompts` and reusable prompt objects | [Move prompts into code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object.md) | Jun 3, 2026 |\n-| **Nov 30, 2026** | Evals API and dashboard, Datasets, prompt optimizer, and graders for eval workflows | [Promptfoo](https://developers.openai.com/api/docs/guides/evals.md). [Fine-tuning](#update-to-openais-self-serve-fine-tuning) | Jun 3, 2026 |\n-| **Nov 30, 2026** | Agent Builder | [Agents SDK or ChatGPT Workspace Agents](https://developers.openai.com/api/docs/guides/agent-builder/migrate-from-agent-builder.md) | Jun 3, 2026 |\n-| **Oct 23, 2026** | `gpt-3.5-turbo-0125`, `gpt-3.5-turbo`, `gpt-3.5-turbo-completions` | `gpt-5.6-terra` | Apr 22, 2026 |\n+| **Nov 30, 2026** | <a id=\"2026-06-03-reusable-prompts\"></a>`/v1/prompts` and reusable prompt objects | [Move prompts into code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object.md) | Jun 3, 2026 |\n+| **Nov 30, 2026** | <a id=\"2026-06-03-evals-platform\"></a>Evals API and dashboard, Datasets, prompt optimizer, and graders for eval workflows | [Promptfoo](https://developers.openai.com/api/docs/guides/evals.md). [Fine-tuning](#update-to-openais-self-serve-fine-tuning) | Jun 3, 2026 |\n+| **Nov 30, 2026** | <a id=\"2026-06-03-agent-builder\"></a>Agent Builder | [Agents SDK or ChatGPT Workspace Agents](https://developers.openai.com/api/docs/guides/agent-builder/migrate-from-agent-builder.md) | Jun 3, 2026 |\n[line withheld by scrub: high-entropy]\n | **Oct 23, 2026** | `gpt-4-0613`, `gpt-4`, `gpt-4-0613-completions`, `gpt-4-completions` | `gpt-5.6-sol` | Apr 22, 2026 |\n | **Oct 23, 2026** | `gpt-4-1106-preview` | `gpt-5.6-sol` | Apr 22, 2026 |\n@@ -63,10 +63,10 @@\n | **Oct 23, 2026** | `ft-o4-mini-2025-04-16` | `gpt-5.6-terra` | Apr 22, 2026 |\n | **Oct 23, 2026** | `o4-mini-2025-04-16`, `o4-mini` | `gpt-5.6-terra` | Apr 22, 2026 |\n-| **Oct 1, 2026** | `gpt-5.4-cyber` | The most capable cyber model available to you. | Sep 11, 2026 |\n-| **Sep 28, 2026** | `gpt-3.5-turbo-instruct` | `gpt-5.6-terra` | Sep 26, 2025 |\n+| **Oct 1, 2026** | <a id=\"2026-09-11-gpt-54-cyber\"></a>`gpt-5.4-cyber` | The most capable cyber model available to you. | Sep 11, 2026 |\n[line withheld by scrub: high-entropy]\n | **Sep 28, 2026** | `babbage-002` | `gpt-5.6-terra` | Sep 26, 2025 |\n | **Sep 28, 2026** | `davinci-002` | `gpt-5.6-terra` | Sep 26, 2025 |\n | **Sep 28, 2026** | `gpt-3.5-turbo-1106` | `gpt-5.6-terra` | Sep 26, 2025 |\n-| **Sep 24, 2026** | Videos API | No one-to-one replacement | Mar 24, 2026 |\n+| **Sep 24, 2026** | <a id=\"2026-03-24-sora-2-video-generation-models-and-videos-api\"></a>Videos API | No one-to-one replacement | Mar 24, 2026 |\n | **Sep 24, 2026** | `sora-2` | No one-to-one replacement | Mar 24, 2026 |\n | **Sep 24, 2026** | `sora-2-pro` | No one-to-one replacement | Mar 24, 2026 |\n@@ -74,8 +74,8 @@\n | **Sep 24, 2026** | `sora-2-2025-12-08` | No one-to-one replacement | Mar 24, 2026 |\n | **Sep 24, 2026** | `sora-2-pro-2025-10-06` | No one-to-one replacement | Mar 24, 2026 |\n-| **Aug 26, 2026** | Assistants API | Responses API and Conversations API ([migration guide](https://developers.openai.com/api/docs/assistants/migration.md)) | Aug 26, 2025 |\n-| **Aug 10, 2026** | `gpt-5.2-chat-latest` | `gpt-5.6-sol` | May 8, 2026 |\n+| **Aug 26, 2026** | <a id=\"2025-08-20-assistants-api\"></a>Assistants API | Responses API and Conversations API ([migration guide](https://developers.openai.com/api/docs/assistants/migration.md)) | Aug 26, 2025 |\n+| **Aug 10, 2026** | <a id=\"2026-05-08-gpt-52-chat-latest-and-gpt-53-chat-latest-model-snapshots\"></a>`gpt-5.2-chat-latest` | `gpt-5.6-sol` | May 8, 2026 |\n | **Aug 10, 2026** | `gpt-5.3-chat-latest` | `gpt-5.6-sol` | May 8, 2026 |\n-| **Jul 23, 2026** | `computer-use-preview-2025-03-11`, `computer-use-preview` | `gpt-5.6-terra` | Apr 22, 2026 |\n[line withheld by scrub: high-entropy]\n[line withheld by scrub: high-entropy]\n | **Jul 23, 2026** | `gpt-4o-search-preview-2025-03-11` | `gpt-5.6-terra` | Apr 22, 2026 |\n@@ -91,8 +91,8 @@\n | **Jul 23, 2026** | `o4-mini-deep-research-2025-06-26`, `o4-mini-deep-research` | `gpt-5.6-sol` | Apr 22, 2026 |\n | **Jul 23, 2026** | `gpt-5.2-codex` | `gpt-5.6-sol` | Apr 22, 2026 |\n-| **May 12, 2026** | `dall-e-2` | [Image generation guide](https://developers.openai.com/api/docs/guides/image-generation.md) | Nov 14, 2025 |\n+| **May 12, 2026** | <a id=\"2025-11-14-dalle-model-snapshots\"></a>`dall-e-2` | [Image generation guide](https://developers.openai.com/api/docs/guides/image-generation.md) | Nov 14, 2025 |\n | **May 12, 2026** | `dall-e-3` | [Image generation guide](https://developers.openai.com/api/docs/guides/image-generation.md) | Nov 14, 2025 |\n-| **May 12, 2026** | OpenAI-Beta: realtime=v1 | [Realtime API migration guide](https://developers.openai.com/api/docs/guides/realtime.md#beta-to-ga-migration) | Sep 15, 2025 |\n-| **May 7, 2026** | `gpt-4o-realtime-preview` | `gpt-realtime-1.5` | Sep 15, 2025 |\n+| **May 12, 2026** | <a id=\"2025-09-15-realtime-api-beta\"></a>OpenAI-Beta: realtime=v1 | [Realtime API migration guide](https://developers.openai.com/api/docs/guides/realtime.md#beta-to-ga-migration) | Sep 15, 2025 |\n[line withheld by scrub: high-entropy]\n | **May 7, 2026** | `gpt-4o-realtime-preview-2025-06-03` | `gpt-realtime-1.5` | Sep 15, 2025 |\n | **May 7, 2026** | `gpt-4o-realtime-preview-2024-12-17` | `gpt-realtime-1.5` | Sep 15, 2025 |\n@@ -100,30 +100,30 @@\n | **May 7, 2026** | `gpt-4o-audio-preview` | `gpt-audio-1.5` | Sep 15, 2025 |\n | **May 7, 2026** | `gpt-4o-mini-audio-preview` | `gpt-audio-mini` | Sep 15, 2025 |\n-| **Mar 26, 2026** | `gpt-4-0314` | `gpt-5`, or `gpt-4.1` for latency-sensitive tasks that don't require reasoning | Sep 26, 2025 |\n[line withheld by scrub: high-entropy]\n | **Mar 26, 2026** | `gpt-4-0125-preview` (including `gpt-4-turbo-preview` and `gpt-4-turbo-preview-completions`, which point to this snapshot) | `gpt-5`, or `gpt-4.1` for latency-sensitive tasks that don't require reasoning | Sep 26, 2025 |\n-| **Feb 17, 2026** | `chatgpt-4o-latest` | `gpt-5.1-chat-latest` | Nov 18, 2025 |\n-| **Feb 12, 2026** | `codex-mini-latest` | `gpt-5-codex-mini` | Nov 17, 2025 |\n-| **Oct 27, 2025** | `text-moderation-007` | `omni-moderation` | Apr 28, 2025 |\n+| **Feb 17, 2026** | <a id=\"2025-11-18-chatgpt-4o-latest-snapshot\"></a>`chatgpt-4o-latest` | `gpt-5.1-chat-latest` | Nov 18, 2025 |\n[line withheld by scrub: high-entropy]\n+| **Oct 27, 2025** | <a id=\"2025-04-28-text-moderation\"></a>`text-moderation-007` | `omni-moderation` | Apr 28, 2025 |\n | **Oct 27, 2025** | `text-moderation-stable` | `omni-moderation` | Apr 28, 2025 |\n | **Oct 27, 2025** | `text-moderation-latest` | `omni-moderation` | Apr 28, 2025 |\n | **Oct 27, 2025** | `o1-mini` | `o4-mini` | Apr 28, 2025 |\n-| **Oct 10, 2025** | `gpt-4o-realtime-preview-2024-10-01` | `gpt-realtime-1.5` | Jun 10, 2025 |\n-| **Oct 10, 2025** | `gpt-4o-audio-preview-2024-10-01` | `gpt-audio-1.5` | Jun 10, 2025 |\n-| **Jul 28, 2025** | `o1-preview` | `o3` | Apr 28, 2025 |\n-| **Jul 14, 2025** | `gpt-4.5-preview` | `gpt-4.1` | Apr 14, 2025 |\n-| **Jun 6, 2025** | `gpt-4-32k` Historical price $60.00 / 1M input tokens + $120 / 1M output tokens | `gpt-4o` | Jun 6, 2024 |\n+| **Oct 10, 2025** | <a id=\"2025-06-10-gpt-4o-realtime-preview-2024-10-01\"></a>`gpt-4o-realtime-preview-2024-10-01` | `gpt-realtime-1.5` | Jun 10, 2025 |\n+| **Oct 10, 2025** | <a id=\"2025-06-10-gpt-4o-audio-preview-2024-10-01\"></a>`gpt-4o-audio-preview-2024-10-01` | `gpt-audio-1.5` | Jun 10, 2025 |\n+| **Jul 28, 2025** | <a id=\"2025-04-28-o1-preview-and-o1-mini\"></a>`o1-preview` | `o3` | Apr 28, 2025 |\n+| **Jul 14, 2025** | <a id=\"2025-04-14-gpt-45-preview\"></a>`gpt-4.5-preview` | `gpt-4.1` | Apr 14, 2025 |\n[line withheld by scrub: high-entropy]\n | **Jun 6, 2025** | `gpt-4-32k-0613` Historical price $60.00 / 1M input tokens + $120 / 1M output tokens | `gpt-4o` | Jun 6, 2024 |\n | **Jun 6, 2025** | `gpt-4-32k-0314` Historical price $60.00 / 1M input tokens + $120 / 1M output tokens | `gpt-4o` | Jun 13, 2023 |\n-| **Dec 18, 2024** | OpenAI-Beta: assistants=v1 | OpenAI-Beta: assistants=v2 ([migration guide](https://developers.openai.com/api/docs/assistants/migration.md)) | Oct 2, 2024 |\n+| **Dec 18, 2024** | <a id=\"2024-10-02-assistants-api-beta-v1\"></a>OpenAI-Beta: assistants=v1 | OpenAI-Beta: assistants=v2 ([migration guide](https://developers.openai.com/api/docs/assistants/migration.md)) | Oct 2, 2024 |\n | **Dec 6, 2024** | `gpt-4-vision-preview` Historical price $10.00 / 1M input tokens + $30 / 1M output tokens | `gpt-4o` | Jun 6, 2024 |\n | **Dec 6, 2024** | `gpt-4-1106-vision-preview` Historical price $10.00 / 1M input tokens + $30 / 1M output tokens | `gpt-4o` | Jun 6, 2024 |\n-| **Oct 28, 2024** | New fine-tuning training on `babbage-002` | `gpt-4o-mini` | Aug 29, 2024 |\n[line withheld by scrub: high-entropy]\n | **Oct 28, 2024** | New fine-tuning training on `davinci-002` | `gpt-4o-mini` | Aug 29, 2024 |\n-| **Sep 13, 2024** | `gpt-3.5-turbo-0613` Historical price $1.50 / 1M input tokens + $2.00 / 1M output tokens | `gpt-3.5-turbo` | Nov 6, 2023 |\n+| **Sep 13, 2024** | <a id=\"2023-11-06-chat-model-updates\"></a>`gpt-3.5-turbo-0613` Historical price $1.50 / 1M input tokens + $2.00 / 1M output tokens | `gpt-3.5-turbo` | Nov 6, 2023 |\n | **Sep 13, 2024** | `gpt-3.5-turbo-16k-0613` Historical price $3.00 / 1M input tokens + $4.00 / 1M output tokens | `gpt-3.5-turbo` | Nov 6, 2023 |\n | **Sep 13, 2024** | `gpt-3.5-turbo-0301` Historical price $15.00 / 1M input tokens + $20.00 / 1M output tokens | `gpt-3.5-turbo` | Jun 13, 2023 |\n-| **Jun 13, 2024** Earliest estimate | `gpt-4-0314` Historical price $30.00 / 1M input tokens + $60.00 / 1M output tokens | `gpt-4o` | Jun 13, 2023 |\n-| **Jan 4, 2024** | `/v1/fine-tunes` | `/v1/fine_tuning/jobs` | Aug 22, 2023 |\n-| **Jan 4, 2024** | `text-ada-001` Historical price $0.40 / 1M tokens | `gpt-3.5-turbo-instruct` | Jul 6, 2023 |\n+| **Jun 13, 2024** Earliest estimate | <a id=\"2023-06-13-updated-chat-models\"></a>`gpt-4-0314` Historical price $30.00 / 1M input tokens + $60.00 / 1M output tokens | `gpt-4o` | Jun 13, 2023 |\n+| **Jan 4, 2024** | <a id=\"2023-08-22-fine-tunes-endpoint\"></a><a id=\"fine-tunes-endpoint\"></a>`/v1/fine-tunes` | `/v1/fine_tuning/jobs` | Aug 22, 2023 |\n+| **Jan 4, 2024** | <a id=\"2023-07-06-gpt-and-embeddings\"></a><a id=\"instructgpt-models\"></a>`text-ada-001` Historical price $0.40 / 1M tokens | `gpt-3.5-turbo-instruct` | Jul 6, 2023 |\n | **Jan 4, 2024** | `text-babbage-001` Historical price $0.50 / 1M tokens | `gpt-3.5-turbo-instruct` | Jul 6, 2023 |\n | **Jan 4, 2024** | `text-curie-001` Historical price $2.00 / 1M tokens | `gpt-3.5-turbo-instruct` | Jul 6, 2023 |\n@@ -131,17 +131,17 @@\n | **Jan 4, 2024** | `text-davinci-002` Historical price $20.00 / 1M tokens | `gpt-3.5-turbo-instruct` | Jul 6, 2023 |\n | **Jan 4, 2024** | `text-davinci-003` Historical price $20.00 / 1M tokens | `gpt-3.5-turbo-instruct` | Jul 6, 2023 |\n-| **Jan 4, 2024** | `ada` Historical price $0.40 / 1M tokens | `babbage-002` | Jul 6, 2023 |\n+| **Jan 4, 2024** | <a id=\"base-gpt-models\"></a>`ada` Historical price $0.40 / 1M tokens | `babbage-002` | Jul 6, 2023 |\n | **Jan 4, 2024** | `babbage` Historical price $0.50 / 1M tokens | `babbage-002` | Jul 6, 2023 |\n | **Jan 4, 2024** | `curie` Historical price $2.00 / 1M tokens | `davinci-002` | Jul 6, 2023 |\n | **Jan 4, 2024** | `davinci` Historical price $20.00 / 1M tokens | `davinci-002` | Jul 6, 2023 |\n | **Jan 4, 2024** | `code-davinci-002` (base GPT models) | `gpt-3.5-turbo-instruct` | Jul 6, 2023 |\n-| **Jan 4, 2024** | `text-davinci-edit-001` | `gpt-4o` | Jul 6, 2023 |\n+| **Jan 4, 2024** | <a id=\"edit-models--endpoint\"></a>`text-davinci-edit-001` | `gpt-4o` | Jul 6, 2023 |\n | **Jan 4, 2024** | `code-davinci-edit-001` | `gpt-4o` | Jul 6, 2023 |\n | **Jan 4, 2024** | `/v1/edits` | `/v1/chat/completions` | Jul 6, 2023 |\n-| **Jan 4, 2024** | Fine-tuning on `ada` Training price $0.40 / 1M tokens. Usage price $1.60 / 1M tokens | `babbage-002` | Jul 6, 2023 |\n+| **Jan 4, 2024** | <a id=\"fine-tuning-gpt-models\"></a>Fine-tuning on `ada` Training price $0.40 / 1M tokens. Usage price $1.60 / 1M tokens | `babbage-002` | Jul 6, 2023 |\n | **Jan 4, 2024** | Fine-tuning on `babbage` Training price $0.60 / 1M tokens. Usage price $2.40 / 1M tokens | `babbage-002` | Jul 6, 2023 |\n | **Jan 4, 2024** | Fine-tuning on `curie` Training price $3.00 / 1M tokens. Usage price $12.00 / 1M tokens | `davinci-002` | Jul 6, 2023 |\n | **Jan 4, 2024** | Fine-tuning on `davinci` Training price $30.00 / 1M tokens. Usage price $120.00 / 1K tokens | `davinci-002`, `gpt-3.5-turbo`, `gpt-4o` | Jul 6, 2023 |\n-| **Jan 4, 2024** | `text-similarity-ada-001` Historical price $4.00 / 1M tokens | `text-embedding-3-small` | Jul 6, 2023 |\n+| **Jan 4, 2024** | <a id=\"first-generation-text-embedding-models\"></a>`text-similarity-ada-001` Historical price $4.00 / 1M tokens | `text-embedding-3-small` | Jul 6, 2023 |\n | **Jan 4, 2024** | `text-search-ada-doc-001` Historical price $4.00 / 1M tokens | `text-embedding-3-small` | Jul 6, 2023 |\n | **Jan 4, 2024** | `text-search-ada-query-001` Historical price $4.00 / 1M tokens | `text-embedding-3-small` | Jul 6, 2023 |\n@@ -159,9 +159,9 @@\n | **Jan 4, 2024** | `text-search-davinci-doc-001` Historical price $200.00 / 1M tokens | `text-embedding-3-small` | Jul 6, 2023 |\n | **Jan 4, 2024** | `text-search-davinci-query-001` Historical price $200.00 / 1M tokens | `text-embedding-3-small` | Jul 6, 2023 |\n-| **Mar 23, 2023** | `code-davinci-002` (Codex models) | `gpt-4o` | Mar 20, 2023 |\n+| **Mar 23, 2023** | <a id=\"2023-03-20-codex-models\"></a>`code-davinci-002` (Codex models) | `gpt-4o` | Mar 20, 2023 |\n | **Mar 23, 2023** | `code-davinci-001` | `gpt-4o` | Mar 20, 2023 |\n | **Mar 23, 2023** | `code-cushman-002` | `gpt-4o` | Mar 20, 2023 |\n | **Mar 23, 2023** | `code-cushman-001` | `gpt-4o` | Mar 20, 2023 |\n-| **Dec 3, 2022** | `/v1/engines` | [/v1/models](https://platform.openai.com/docs/api-reference/models/list) | Jun 3, 2022 |\n+| **Dec 3, 2022** | <a id=\"2022-06-03-legacy-endpoints\"></a>`/v1/engines` | [/v1/models](https://platform.openai.com/docs/api-reference/models/list) | Jun 3, 2022 |\n | **Dec 3, 2022** | `/v1/search` | [View transition guide](https://help.openai.com/en/articles/6272952-search-transition-guide) | Jun 3, 2022 |\n[line withheld by scrub: high-entropy]",
-      "file": null,
-      "fix": null,
-      "kind": "upstream-change",
-      "line": null,
-      "skill": "openai-models-deprecations",
-      "subject": "openai-models-deprecations:922e0529437864850ea311d537848bf30bbdde71485c1397f37dd3320390800d"
-    }
-  }
+  "upstream_pending": {}
 }
