@@ -23,6 +23,7 @@ def _bare_job(half):
     job.findings = []
     job.failed = False
     job.half = half
+    job.config = runmod.load_config()
     job.deps = types.SimpleNamespace(run_id='1')
     job.now = NOW
     return job

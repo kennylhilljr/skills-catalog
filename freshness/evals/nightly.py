@@ -37,7 +37,7 @@ Score (per skill and CLI)::
      "negative_fires": {case_id: int}, # runs of each negative case that fired it
      "execution_passes": {case_id: int},  # graded runs that met every expectation
      "execution_fails": {case_id: int},   # graded runs that missed one
-     "runs": {case_id: int},           # sessions started for each case
+     "runs": {case_id: int},           # sessions of each case (a usage-limited one is not a run)
      "unscored": {case_id: int},       # incomplete traces, stored without a score (EVL-4)
      "cli_version": str, "model": str, "at": iso, "hash": content hash,
      "flags": [str], "passed": bool}
@@ -50,7 +50,9 @@ graded; an expectation the grader could not judge fails the run.
 Regression rule (EVL-5), against the last passing score of the same skill
 and CLI: the positive fire rate dropped by more than `REGRESSION_DROP`
 points, a negative case fired in more than `NEGATIVE_MAX_FIRES` run, or an
-execution case failed in `EXECUTION_FAIL_RUNS` or more runs. Each flagged
+execution case failed in `EXECUTION_FAIL_RUNS` or more runs. A skill with
+no passing score yet is also flagged when its fire rate is below
+`PASS_MIN_FIRE_RATE`, so a skill that can never be verified says why. Each flagged
 score gives one `eval-regression` finding with subject `<skill>:<cli>`, so
 `freshness.route` opens one `freshness` issue per skill and CLI and
 `alerts.plan_findings` comments on it when a later run flags it again.
@@ -187,6 +189,8 @@ def flags(current, baseline):
     if baseline and baseline.get('fire_rate') is not None and current.get('fire_rate') is not None \
             and baseline['fire_rate'] - current['fire_rate'] > REGRESSION_DROP:
         found.append('fire-rate')
+    if not baseline and current.get('fire_rate') is not None and current['fire_rate'] < PASS_MIN_FIRE_RATE:
+        found.append('below-pass-bar')  # never passed: say why it cannot be verified (FRS-9)
     for cid, fires in sorted((current.get('negative_fires') or {}).items()):
         if fires > NEGATIVE_MAX_FIRES:
             found.append('negative:' + cid)
@@ -389,7 +393,10 @@ class EvalStep:
             try:
                 _record, parsed, limited = self._session(cli, case)
             except execute.ExecuteError as err:
+                # The harness could not even start the canary: as broken as a canary that did not fire.
                 self._start_failed(cli, err)
+                self.canary[cli] = False
+                self.alerts.append(canary_alert(cli, self.run_id, 'the session could not start: %s' % err))
                 continue
             if limited:
                 self.out('evals: %s hit its usage limit on the canary; backing off (EVL-15)' % cli)
@@ -435,12 +442,13 @@ class EvalStep:
                 except execute.ExecuteError as err:
                     self._start_failed(cli, err)
                     return False
-                schedule.record_case_run(self.state, name, key, trigger)
-                runs.append(self._outcome(section, case, parsed, limited))
                 if limited:
+                    # Not a run of the case: it keeps its 3 runs for after the backoff.
                     self.out('evals: %s hit its usage limit; backing off (EVL-15)' % cli)
                     self.active.remove(cli)
                     return False
+                schedule.record_case_run(self.state, name, key, trigger)
+                runs.append(self._outcome(section, case, parsed, limited))
         return True
 
     def _finish_cli(self, name, cases, cli, content_hash, partial):

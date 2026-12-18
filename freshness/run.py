@@ -1170,8 +1170,9 @@ class Run:
                              mac_hash=hashes.get(name))
                 if self.evals_required():
                     # FRS-9 from M6: the latest evals passed for this content on the current CLIs.
-                    entry['evals_ok'] = bool(self.eval_versions) and nightly.evals_ok(
-                        self.state, name, hashes.get(name), self.eval_versions, self.eval_models)
+                    versions = getattr(self, 'eval_versions', None) or {}
+                    entry['evals_ok'] = bool(versions) and nightly.evals_ok(
+                        self.state, name, hashes.get(name), versions, getattr(self, 'eval_models', None) or {})
 
     def age_actions(self):
         stale = age.read_stale(self.root)

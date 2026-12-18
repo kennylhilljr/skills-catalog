@@ -277,6 +277,31 @@ class StepTests(unittest.TestCase):
         self.assertNotIn('codex', state['evals']['results']['demo'])
         self.assertIn('demo', state['evals']['queue'])
         self.assertEqual(step.alerts, [])
+        # The limited session was not a run of the case: all 3 runs are left after the backoff.
+        trigger = state['evals']['partial']['demo']['trigger']
+        self.assertEqual(schedule.case_runs_left(state, 'demo', 'codex:p1', trigger), 3)
+        self.assertEqual(state['evals']['partial']['demo']['outcomes']['codex']['p1'], [])
+
+    def test_a_canary_that_cannot_start_raises_the_alert(self):
+        script = Script()
+        real = script.run_case
+
+        def run_case(cli, case, root=None):
+            if cli == 'claude' and case['skill'] == nightly.CANARY:
+                raise nightly.execute.ExecuteError('claude is not on the configured PATH')
+            return real(cli, case, root)
+        script.run_case = run_case
+        state = smod.empty_state()
+        step = self._step(script, state)
+        self.assertEqual([a['subject'] for a in step.alerts], ['zz-canary:claude'])
+        self.assertTrue(step.errors)
+        self.assertNotIn('claude', state['evals']['results']['demo'])
+
+    def test_a_first_score_below_the_pass_bar_is_flagged(self):
+        fires = lambda cli, skill, cid, n: cid == 'p1'  # noqa: E731
+        step = self._step(Script(fires=fires), smod.empty_state())
+        self.assertEqual(sorted(f['subject'] for f in step.findings), ['demo:claude', 'demo:codex'])
+        self.assertIn('below-pass-bar', step.findings[0]['evidence'])
 
     def test_a_cap_on_one_cli_leaves_the_other_running(self):
         script = Script()

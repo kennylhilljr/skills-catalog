@@ -362,7 +362,8 @@ def _eval_issue(finding):
     body = '\n\n'.join([
         '## What happened\n\nThe evals of skill `%s` on `%s` regressed against its last passing run '
         '(EVL-5): the positive fire rate dropped by more than 25 points, a negative prompt fired it in more '
-        'than 1 of 3 runs, or an execution case failed 2 of 3 runs. Compare the CLI versions and models of '
+        'than 1 of 3 runs, or an execution case failed 2 of 3 runs; or it never passed and fires on fewer '
+        'than half of its positive prompts (flag `below-pass-bar`). Compare the CLI versions and models of '
         'the two runs: a router change shows up as exactly this.' % (skill, cli),
         '## Evidence\n\n' + (finding.get('evidence') or 'none'),
         '## What to change\n\nIf the description or body of `%s` no longer matches what the prompts ask, '
