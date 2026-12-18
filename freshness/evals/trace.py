@@ -48,6 +48,9 @@ _SKILL_MD = re.compile(r'(?:^|/)skills/(?:[^/\s\'"]+/)*?([A-Za-z0-9][A-Za-z0-9._
 _READERS = frozenset(('cat', 'tac', 'sed', 'head', 'tail', 'less', 'more', 'most', 'nl', 'bat', 'batcat', 'awk',
                       'gawk', 'cut', 'dd', 'od', 'xxd', 'hexdump', 'strings', 'fold', 'pr', 'iconv', 'base64',
                       'view', 'vim', 'vi', 'nvim', 'type', 'get-content', 'gc'))
+# Programs that run the next word as the command (`env cat FILE`).
+_PREFIXES = frozenset(('env', 'command', 'exec', 'sudo', 'doas', 'nice', 'nohup', 'time', 'busybox', 'toybox',
+                       'stdbuf', 'timeout', 'xargs'))
 _SHELLS = frozenset(('sh', 'bash', 'zsh', 'dash', 'fish', 'pwsh', 'powershell'))
 _SEPARATORS = frozenset(('&&', '||', ';', '|', '&'))
 _CODEX_TOOL_TYPES = ('command_execution', 'mcp_tool_call', 'web_search', 'file_change', 'file_read')
@@ -208,15 +211,39 @@ def _skill_from_path(path):
     return match.group(1) if match else ''
 
 
+def _strip_prefixes(segment):
+    """Drop `VAR=value` assignments and wrapper programs before the real one."""
+    words = list(segment)
+    while words:
+        head = words[0]
+        if '=' in head and not head.startswith(('-', '/', '.')) and re.match(r'^[A-Za-z_][A-Za-z0-9_]*=', head):
+            words.pop(0)
+        elif os.path.basename(head).lower() in _PREFIXES:
+            words.pop(0)
+            # Options of the wrapper (`env -i`, `nice -n 5`, `timeout 10`).
+            while words and (words[0].startswith('-') or words[0].isdigit()):
+                words.pop(0)
+        else:
+            break
+    return words
+
+
 def _skills_read_by_command(command):
     names = []
     for segment in _segments(_command_words(command)):
+        segment = _strip_prefixes(segment)
+        if not segment:
+            continue
         program = os.path.basename(segment[0]).lower()
         if program not in _READERS:
             continue
         for arg in segment[1:]:
-            # `dd if=PATH`, `--file=PATH` and `<PATH` name the file after a prefix.
-            arg = arg.lstrip('<').split('=', 1)[-1]
+            # `<PATH` redirects input; `dd if=PATH` names its input (`of=` is output).
+            arg = arg.lstrip('<')
+            if program == 'dd':
+                if not arg.startswith('if='):
+                    continue
+                arg = arg[3:]
             name = _skill_from_path(arg)
             if name and name not in names:
                 names.append(name)
@@ -268,8 +295,9 @@ def _codex_entry(item):
 
 def parse_codex(lines):
     """Parse `codex exec --json` lines."""
-    started = {}  # id -> type, for tool-like items
-    completed = {}
+    started = {}  # id -> number of item.started events, for tool-like items
+    completed = {}  # id -> number of item.completed events
+    types = {}
     order = []
     terminal = None
     error = False
@@ -297,12 +325,15 @@ def parse_codex(lines):
             if itype == 'error' and str(item.get('severity') or '').lower() not in ('', 'warning', 'info'):
                 error = True
             if itype == 'tool_call' or itype in _CODEX_TOOL_TYPES:
-                if item_id not in started and item_id not in completed:
+                if item_id not in types:
                     order.append(item_id)
+                    types[item_id] = itype
                 if kind == 'item.completed':
-                    completed[item_id] = item
+                    completed[item_id] = completed.get(item_id, 0) + 1
+                elif kind == 'item.started':
+                    started[item_id] = started.get(item_id, 0) + 1
                 else:
-                    started.setdefault(item_id, itype)
+                    started.setdefault(item_id, 1)
             if kind == 'item.completed' and str(item.get('status') or '').lower() in _CODEX_DENIED:
                 denied = True
             for name in _skills_read_by_item(item):
@@ -317,9 +348,10 @@ def parse_codex(lines):
                         result_text = item.get('text') or ''
                     commentary = item.get('text') or commentary
 
-    items = {i: (completed.get(i) or {'type': started.get(i)}) for i in order}
-    wrappers = [i for i in order if items[i].get('type') == 'tool_call']
-    tool_calls = len(wrappers) if wrappers else len(order)
+    # Each start needs its own completion; a completion with no start is one call.
+    calls = {i: max(started.get(i, 0), completed.get(i, 0)) for i in order}
+    wrappers = [i for i in order if types[i] == 'tool_call']
+    tool_calls = sum(calls[i] for i in (wrappers or order))
     if not result_text:
         result_text = commentary
 
@@ -329,7 +361,7 @@ def parse_codex(lines):
         reason = REASON_NO_RESULT
     elif denied:
         reason = REASON_PERMISSION_DENIED
-    elif any(i not in completed for i in order):
+    elif any(started.get(i, 0) > completed.get(i, 0) for i in order):
         reason = REASON_UNANSWERED
     else:
         return _result(fired, True, '', tool_calls, result_text, transcript)

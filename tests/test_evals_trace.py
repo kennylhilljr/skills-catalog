@@ -164,6 +164,12 @@ class CodexFiredTest(unittest.TestCase):
             "zsh -lc 'sed -n 1,80p .agents/skills/team/pirate-greeting/SKILL.md'": [SKILL],
             "zsh -lc 'cd work && cat skills/pirate-greeting/SKILL.md | head'": [SKILL],
             "zsh -lc 'dd if=.agents/skills/pirate-greeting/SKILL.md status=none'": [SKILL],
+            "zsh -lc 'dd of=.agents/skills/pirate-greeting/SKILL.md count=0'": [],
+            "zsh -lc 'env LC_ALL=C cat .agents/skills/pirate-greeting/SKILL.md'": [SKILL],
+            "zsh -lc 'command cat .agents/skills/pirate-greeting/SKILL.md'": [SKILL],
+            "zsh -lc 'busybox cat .agents/skills/pirate-greeting/SKILL.md'": [SKILL],
+            "zsh -lc 'LC_ALL=C sed -n 1,9p .agents/skills/pirate-greeting/SKILL.md'": [SKILL],
+            "zsh -lc 'env grep -n Ahoy .agents/skills/pirate-greeting/SKILL.md'": [],
             "zsh -lc 'grep -rn pirate .agents/skills/pirate-greeting'": [],
             "zsh -lc 'grep -n Ahoy .agents/skills/pirate-greeting/SKILL.md'": [],
             "zsh -lc 'ls .agents/skills/pirate-greeting/SKILL.md'": [],
@@ -220,6 +226,13 @@ class CodexCompleteTest(unittest.TestCase):
         events.insert(2, {'type': 'item.started', 'item': {'type': 'command_execution', 'command': 'ls'}})
         result = tmod.parse_codex(json.dumps(e) for e in events)
         self.assertEqual(result['reason'], 'unanswered-tool-call')
+
+    def test_two_starts_with_one_completion_are_unanswered(self):
+        events = [json.loads(l) for l in codex_command("zsh -lc 'true'")]
+        events.insert(2, dict(events[2]))
+        result = tmod.parse_codex(json.dumps(e) for e in events)
+        self.assertEqual(result['reason'], 'unanswered-tool-call')
+        self.assertEqual(result['tool_calls'], 2)
 
     def test_turn_failed_is_cli_error(self):
         trace = codex_command("zsh -lc 'true'")[:-1] + [json.dumps({'type': 'turn.failed',
