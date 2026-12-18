@@ -9,6 +9,7 @@
   "ops_messages_per_day": 6,
   "classifier_calls_per_day": 10,
   "eval_sessions_per_cli_per_day": 40,
+  "eval_models": {"claude": "claude-sonnet-5-5", "codex": "gpt-5.6-sol"},
   "dwell_limits": {
     "actions-run": {"max_hours": 26},
     "mac-job": {"max_hours": 26},

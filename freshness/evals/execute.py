@@ -1,0 +1,544 @@
+#!/usr/bin/env python3
+"""Sandboxed eval executor for `claude` and `codex` (EVL-2, EVL-11, EVL-14, EVL-16).
+
+`run_case` runs one eval case headless through one CLI and returns a run
+record:
+
+    {"cli", "cli_version", "model", "case_id", "trace_lines", "exit", "seconds"}
+
+`trace_lines` are the CLI's JSON event lines (stdout), for the trace parser.
+`exit` is the CLI's exit status (124 on timeout). `case_id` is
+`<skill>/<id>`, since ids such as `p1` repeat across skills.
+
+Sandbox (EVL-2, EVL-11, DESIGN 5 and 7.3)
+-----------------------------------------
+
+Each session gets a fresh folder from `workdir_factory` (it must be empty and
+outside the catalog checkout). Inside it:
+
+- `repo/`: a new git repository with one commit, holding the case fixture
+  (the contents of `skills/<skill>/evals/<fixture>/`, if any) and a copy of
+  every catalog skill under `skills/` at both `.claude/skills/<name>` and
+  `.agents/skills/<name>`. Held skills (`.held/`) are never copied, except
+  `zz-canary` for its own cases. Each copy leaves out `evals.json` and
+  `evals/`, so the agent cannot read the expectations it is graded on.
+  Nothing else is in the repository, and the session runs with it as cwd.
+- `home/` (codex only): the scratch home described below.
+
+The whole folder is deleted afterwards, whatever happened. The executor
+never runs in, or reads, a consumer checkout or this repository's working
+tree beyond the skill folders it copies.
+
+User-level skills (checked on Claude Code 2.1.345 and codex-cli 0.178.0)
+-------------------------------------------------------------------------
+
+- claude: the subscription login lives in the macOS Keychain under the real
+  home, and a scratch `HOME` or `CLAUDE_CONFIG_DIR` logs it out ("Not logged
+  in"). So `HOME` stays real and `--setting-sources project` turns off the
+  user (and local) setting sources, which also turns off `~/.claude/skills`,
+  user plugins and user hooks; `--strict-mcp-config` with no config loads no
+  MCP server. The init event then lists the repo's skills plus Claude Code's
+  bundled skills, the same bundled set the bots see.
+- codex: `HOME` and `CODEX_HOME` point into the scratch home, so
+  `~/.agents/skills` and `$CODEX_HOME/skills` are empty. The scratch
+  `CODEX_HOME` holds the executor's own `config.toml` and `auth.json` as a
+  symlink to the real one. Codex 0.178 resolves an `auth.json` symlink and
+  replaces its target atomically under the target's lock, so a token refresh
+  during an eval lands in the real login the bots use. Codex adds its
+  bundled `.system` skills, as it does for the bots.
+
+Commands and network (EVL-11)
+-----------------------------
+
+- claude: `claude -p --output-format stream-json --verbose --model <model>
+  --permission-mode acceptEdits --setting-sources project --strict-mcp-config
+  --no-session-persistence --settings <json>`, prompt on stdin. acceptEdits
+  accepts edits inside the repo only; any other permission request is
+  denied, since print mode has nobody to ask. The settings turn on Claude
+  Code's sandbox for Bash with `allowUnsandboxedCommands: false` and
+  `network.allowedDomains` set to the case's hosts (empty: no network),
+  disable hooks, deny `WebSearch`, and allow `WebFetch` only for the case's
+  hosts (`WebFetch` is denied when there are none).
+- codex: `codex exec --json --ephemeral -m <model> -s workspace-write -`,
+  prompt on stdin. The scratch `config.toml` sets `approval_policy = "never"`,
+  `web_search = "disabled"` and `sandbox_workspace_write.network_access =
+  false`. A case that lists hosts instead runs under a permission profile
+  that extends `:workspace` with Codex's network proxy allowing exactly
+  those hosts (`[permissions.catalog-eval.network.domains]`); `-s` is left
+  out there because it would replace the profile.
+
+Binaries and auth (EVL-14, EVL-16)
+----------------------------------
+
+The CLI is resolved on `path`, iwb's PATH from the Mac half's local config
+(`~/.config/skills-catalog/freshness.json`, key `path`), never on the
+caller's PATH, and the child's PATH is exactly `path`. The child
+environment is built from an allowlist (home, user, locale, temp folder,
+terminal) and then scrubbed of every API key variable, so only the
+subscription login can work. Every record holds the `--version` of the
+binary that ran and the pinned model from `freshness/config.json`
+(`eval_models`); without that key the runner refuses to start.
+
+Usage (from the repo root):
+
+    python3 -m freshness.evals.execute --cli claude --skill zz-canary --case p1 --dry
+    python3 -m freshness.evals.execute --cli codex --skill zz-canary --case p1
+
+`--dry` builds the sandbox, prints the argv and the sandbox tree, deletes it
+and runs no CLI. Python 3.9+, standard library only.
+"""
+
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+CONFIG_PATH = os.path.join(ROOT, 'freshness', 'config.json')
+LOCAL_CONFIG_PATH = '~/.config/skills-catalog/freshness.json'
+
+CLIS = ('claude', 'codex')
+CANARY = 'zz-canary'
+DEFAULT_TIMEOUT = 900
+VERSION_TIMEOUT = 60
+CODEX_PROFILE = 'catalog-eval'
+CLAUDE_PERMISSION_MODE = 'acceptEdits'
+SKILL_DIRS = (os.path.join('.claude', 'skills'), os.path.join('.agents', 'skills'))
+# Left out of every skill copy: the agent must not see what it is graded on.
+COPY_IGNORE = ('evals.json', 'evals')
+
+# The child environment starts from these names only.
+ENV_KEEP = ('HOME', 'USER', 'LOGNAME', 'SHELL', 'LANG', 'TMPDIR', 'TERM', '__CF_USER_TEXT_ENCODING')
+ENV_KEEP_PREFIXES = ('LC_',)
+# And never holds these, even if a later change widens the allowlist.
+API_KEY_VARS = (
+    'ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'OPENAI_API_KEY', 'CODEX_API_KEY',
+    'AZURE_OPENAI_API_KEY', 'GEMINI_API_KEY', 'GOOGLE_API_KEY', 'AWS_BEARER_TOKEN_BEDROCK',
+    'GH_TOKEN', 'GITHUB_TOKEN',
+)
+API_KEY_PREFIXES = ('ANTHROPIC_', 'OPENAI_', 'CLAUDE_CODE_USE_')
+API_KEY_SUFFIXES = ('_API_KEY', '_AUTH_TOKEN', '_ACCESS_TOKEN')
+
+_VERSION = re.compile(r'\d+(?:\.\d+)+[0-9A-Za-z.+-]*')
+_HOST = re.compile(r'^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$')
+_NAME = re.compile(r'^[A-Za-z0-9][A-Za-z0-9_-]*$')
+_FIXTURE = re.compile(r'^[A-Za-z0-9_][A-Za-z0-9_-]*$')
+
+
+class ExecuteError(Exception):
+    """The executor refused to start or could not build the sandbox. Holds no secret."""
+
+
+# ---------------------------------------------------------------------------
+# Config
+
+
+def eval_models(config):
+    """`{"claude": model, "codex": model}` from freshness/config.json; refuses without it."""
+    models = config.get('eval_models') if isinstance(config, dict) else None
+    if not isinstance(models, dict):
+        raise ExecuteError('freshness/config.json: eval_models is missing; evals will not start (EVL-2)')
+    for cli in CLIS:
+        value = models.get(cli)
+        if not isinstance(value, str) or not value.strip():
+            raise ExecuteError('freshness/config.json: eval_models.%s is missing; evals will not start' % cli)
+    return {cli: models[cli] for cli in CLIS}
+
+
+def load_eval_models(path=CONFIG_PATH):
+    try:
+        with open(path, encoding='utf-8') as handle:
+            config = json.load(handle)
+    except (OSError, ValueError) as exc:
+        raise ExecuteError('cannot read freshness/config.json: ' + type(exc).__name__)
+    return eval_models(config)
+
+
+def load_local_path(path=LOCAL_CONFIG_PATH):
+    """iwb's PATH (`path`) from the Mac half's untracked local config."""
+    try:
+        with open(os.path.expanduser(path), encoding='utf-8') as handle:
+            local = json.load(handle)
+    except FileNotFoundError:
+        raise ExecuteError('no local config at %s; it must set `path` (iwb\'s PATH)' % LOCAL_CONFIG_PATH)
+    except (OSError, ValueError) as exc:
+        raise ExecuteError('cannot read %s: %s' % (LOCAL_CONFIG_PATH, type(exc).__name__))
+    value = local.get('path') if isinstance(local, dict) else None
+    if not isinstance(value, str) or not value.strip():
+        raise ExecuteError('%s has no `path` (iwb\'s PATH)' % LOCAL_CONFIG_PATH)
+    return value
+
+
+# ---------------------------------------------------------------------------
+# Environment and binaries
+
+
+def resolve_binary(cli, path):
+    """The absolute path of `cli` on `path` (iwb's PATH), never the caller's PATH."""
+    if cli not in CLIS:
+        raise ExecuteError('unknown cli: %r' % (cli,))
+    if not isinstance(path, str) or not path.strip():
+        raise ExecuteError('no configured PATH for the CLIs (local config `path`)')
+    found = shutil.which(cli, path=path)
+    if not found:
+        raise ExecuteError('%s is not on the configured PATH' % cli)
+    return os.path.abspath(found)
+
+
+def is_api_key_var(name):
+    upper = name.upper()
+    return (upper in API_KEY_VARS or upper.startswith(API_KEY_PREFIXES)
+            or upper.endswith(API_KEY_SUFFIXES))
+
+
+def child_env(path, home=None, codex_home=None, environ=None):
+    """The child environment: an allowlist of the caller's, the configured PATH, no API keys."""
+    environ = os.environ if environ is None else environ
+    env = {}
+    for key, value in environ.items():
+        if key in ENV_KEEP or key.startswith(ENV_KEEP_PREFIXES):
+            env[key] = value
+    env['PATH'] = path
+    if home is not None:
+        env['HOME'] = home
+    if codex_home is not None:
+        env['CODEX_HOME'] = codex_home
+    for key in list(env):
+        if is_api_key_var(key):
+            del env[key]
+    return env
+
+
+def real_home(environ=None):
+    environ = os.environ if environ is None else environ
+    return environ.get('HOME') or os.path.expanduser('~')
+
+
+def real_codex_home(environ=None):
+    environ = os.environ if environ is None else environ
+    return environ.get('CODEX_HOME') or os.path.join(real_home(environ), '.codex')
+
+
+def cli_version(binary, env, cwd, timeout=VERSION_TIMEOUT):
+    try:
+        proc = subprocess.run([binary, '--version'], cwd=cwd, env=env, stdin=subprocess.DEVNULL,
+                              stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                              universal_newlines=True, timeout=timeout, check=False)
+    except (OSError, subprocess.SubprocessError):
+        return 'unknown'
+    match = _VERSION.search(proc.stdout or '')
+    return match.group(0) if match else 'unknown'
+
+
+# ---------------------------------------------------------------------------
+# Case and sandbox
+
+
+def _check_case(case):
+    if not isinstance(case, dict):
+        raise ExecuteError('case must be an object')
+    skill, case_id, prompt = case.get('skill'), case.get('id'), case.get('prompt')
+    if not isinstance(skill, str) or not _NAME.match(skill):
+        raise ExecuteError('case needs a skill name')
+    if not isinstance(case_id, str) or not _NAME.match(case_id):
+        raise ExecuteError('case needs an id')
+    if not isinstance(prompt, str) or not prompt.strip():
+        raise ExecuteError('case needs a prompt')
+    fixture = case.get('fixture', 'none')
+    if fixture is None:
+        fixture = 'none'
+    if not isinstance(fixture, str) or not _FIXTURE.match(fixture):
+        raise ExecuteError('case fixture must be a folder name or none')
+    hosts = case.get('network') or []
+    if not isinstance(hosts, list) or any(not isinstance(h, str) or not _HOST.match(h) for h in hosts):
+        raise ExecuteError('case network must be a list of host names')
+    return skill, case_id, prompt, fixture, sorted(set(hosts))
+
+
+def catalog_skills(skills_root):
+    """Names of the delivered skills: folders under `skills/` holding a SKILL.md."""
+    folder = os.path.join(skills_root, 'skills')
+    if not os.path.isdir(folder):
+        raise ExecuteError('no skills/ folder in the catalog root')
+    names = []
+    for entry in sorted(os.listdir(folder)):
+        path = os.path.join(folder, entry)
+        if not entry.startswith('.') and os.path.isdir(path) and os.path.isfile(os.path.join(path, 'SKILL.md')):
+            names.append(entry)
+    return names
+
+
+def skill_folder(skills_root, skill):
+    """The case's own skill folder: under skills/, or .held/zz-canary for the canary."""
+    if skill == CANARY:
+        return os.path.join(skills_root, '.held', CANARY)
+    return os.path.join(skills_root, 'skills', skill)
+
+
+def _inside(path, parent):
+    path, parent = os.path.realpath(path), os.path.realpath(parent)
+    return path == parent or path.startswith(parent.rstrip(os.sep) + os.sep)
+
+
+def _git(git, args, cwd):
+    env = {'PATH': os.environ.get('PATH', ''), 'HOME': cwd, 'GIT_CONFIG_NOSYSTEM': '1',
+           'GIT_CONFIG_GLOBAL': os.devnull, 'GIT_TERMINAL_PROMPT': '0'}
+    proc = subprocess.run([git] + args, cwd=cwd, env=env, stdin=subprocess.DEVNULL,
+                          stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+                          universal_newlines=True, check=False)
+    if proc.returncode != 0:
+        raise ExecuteError('git %s failed in the sandbox' % args[0])
+
+
+def build_repo(repo, skills_root, skill, fixture):
+    """Fill `repo` with the fixture and the catalog skills, then make it a one-commit git repo."""
+    names = catalog_skills(skills_root)
+    own = skill_folder(skills_root, skill)
+    if not os.path.isfile(os.path.join(own, 'SKILL.md')):
+        raise ExecuteError('case skill %s is not a catalog skill' % skill)
+    os.makedirs(repo)
+    if fixture != 'none':
+        source = os.path.join(own, 'evals', fixture)
+        if not os.path.isdir(source) or os.path.islink(source):
+            raise ExecuteError('fixture evals/%s of %s is missing' % (fixture, skill))
+        for entry in sorted(os.listdir(source)):
+            if entry == '.git':
+                raise ExecuteError('fixture evals/%s of %s holds a .git folder' % (fixture, skill))
+            src, dst = os.path.join(source, entry), os.path.join(repo, entry)
+            if os.path.isdir(src) and not os.path.islink(src):
+                shutil.copytree(src, dst, symlinks=True)
+            else:
+                shutil.copy2(src, dst, follow_symlinks=False)
+    copies = [(name, os.path.join(skills_root, 'skills', name)) for name in names]
+    if skill == CANARY:
+        copies.append((CANARY, own))
+    ignore = shutil.ignore_patterns(*COPY_IGNORE)
+    for rel in SKILL_DIRS:
+        for name, source in copies:
+            shutil.copytree(source, os.path.join(repo, rel, name), symlinks=True, ignore=ignore)
+    git = shutil.which('git')
+    if not git:
+        raise ExecuteError('git is not installed')
+    _git(git, ['init', '-q', '--template=', '-b', 'main', '.'], repo)
+    _git(git, ['add', '-A'], repo)
+    _git(git, ['-c', 'user.name=catalog-eval', '-c', 'user.email=catalog-eval@localhost',
+               '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=' + os.devnull,
+               'commit', '-q', '--no-verify', '-m', 'eval sandbox'], repo)
+
+
+def codex_config(hosts):
+    """The scratch CODEX_HOME's config.toml for one case."""
+    lines = ['approval_policy = "never"', 'web_search = "disabled"', '']
+    if not hosts:
+        lines += ['[sandbox_workspace_write]', 'network_access = false', '']
+        return '\n'.join(lines)
+    lines += ['default_permissions = "%s"' % CODEX_PROFILE, '',
+              '[features]', 'network_proxy = true', '',
+              '[permissions.%s]' % CODEX_PROFILE, 'extends = ":workspace"', '',
+              '[permissions.%s.network]' % CODEX_PROFILE, 'enabled = true', 'mode = "full"',
+              'allow_local_binding = false', '',
+              '[permissions.%s.network.domains]' % CODEX_PROFILE]
+    lines += ['"%s" = "allow"' % host for host in hosts]
+    return '\n'.join(lines) + '\n'
+
+
+def build_codex_home(home, environ=None):
+    """A scratch HOME with an empty skill list and the real Codex login."""
+    codex_home = os.path.join(home, '.codex')
+    os.makedirs(codex_home)
+    auth = os.path.join(real_codex_home(environ), 'auth.json')
+    if os.path.isfile(auth):
+        os.symlink(auth, os.path.join(codex_home, 'auth.json'))
+    return codex_home
+
+
+def claude_settings(hosts):
+    allow = ['Skill'] + ['WebFetch(domain:%s)' % host for host in hosts]
+    deny = ['WebSearch'] + ([] if hosts else ['WebFetch'])
+    return {
+        'disableAllHooks': True,
+        'permissions': {'allow': allow, 'deny': deny},
+        'sandbox': {'enabled': True, 'autoAllowBashIfSandboxed': True, 'allowUnsandboxedCommands': False,
+                    'network': {'allowedDomains': list(hosts)}},
+    }
+
+
+def command(cli, binary, model, hosts):
+    """argv for one session. Both CLIs read the prompt from stdin."""
+    if cli == 'claude':
+        return [binary, '-p', '--output-format', 'stream-json', '--verbose', '--model', model,
+                '--permission-mode', CLAUDE_PERMISSION_MODE, '--setting-sources', 'project',
+                '--strict-mcp-config', '--no-session-persistence',
+                '--settings', json.dumps(claude_settings(hosts), sort_keys=True, separators=(',', ':'))]
+    argv = [binary, 'exec', '--json', '--ephemeral', '-m', model]
+    if not hosts:
+        argv += ['-s', 'workspace-write']
+    return argv + ['-']
+
+
+class Sandbox:
+    """One session's folder: the repo, and for codex the scratch home and its config."""
+
+    def __init__(self, cli, case, skills_root, model, path, workdir_factory, environ=None):
+        self.cli = cli
+        self.skill, self.id, self.prompt, fixture, self.hosts = _check_case(case)
+        if not isinstance(model, str) or not model.strip():
+            raise ExecuteError('no pinned model for %s (freshness/config.json eval_models)' % cli)
+        self.model = model
+        self.binary = resolve_binary(cli, path)
+        skills_root = os.path.abspath(skills_root)
+        self.workdir = os.path.abspath(workdir_factory())
+        try:
+            if _inside(self.workdir, skills_root) or os.listdir(self.workdir):
+                raise ExecuteError('the eval workdir must be a new empty folder outside the catalog')
+            self.repo = os.path.join(self.workdir, 'repo')
+            build_repo(self.repo, skills_root, self.skill, fixture)
+            home = codex_home = None
+            if cli == 'codex':
+                home = os.path.join(self.workdir, 'home')
+                codex_home = build_codex_home(home, environ)
+                with open(os.path.join(codex_home, 'config.toml'), 'w', encoding='utf-8') as handle:
+                    handle.write(codex_config(self.hosts))
+            else:
+                home = real_home(environ)
+            self.env = child_env(path, home=home, codex_home=codex_home, environ=environ)
+            self.argv = command(cli, self.binary, model, self.hosts)
+        except BaseException:
+            self.cleanup()
+            raise
+
+    @property
+    def case_id(self):
+        return '%s/%s' % (self.skill, self.id)
+
+    def tree(self):
+        """Every path in the sandbox, relative and sorted, without git internals."""
+        out = []
+        for base, dirs, files in os.walk(self.workdir):
+            dirs[:] = sorted(d for d in dirs if not (d == '.git' and base == self.repo))
+            rel = os.path.relpath(base, self.workdir)
+            for name in sorted(dirs):
+                out.append(os.path.join(rel, name) + '/' if rel != '.' else name + '/')
+            for name in sorted(files):
+                full = os.path.join(base, name)
+                entry = os.path.join(rel, name) if rel != '.' else name
+                out.append(entry + (' -> (real auth.json)' if os.path.islink(full) else ''))
+        return sorted(out)
+
+    def cleanup(self):
+        shutil.rmtree(self.workdir, ignore_errors=True)
+
+
+def _run_session(argv, prompt, cwd, env, timeout):
+    """Run one session; return (exit, stdout). Partial output survives a timeout."""
+    proc = subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                            stderr=subprocess.DEVNULL, universal_newlines=True, start_new_session=True)
+    try:
+        out, _ = proc.communicate(prompt, timeout=timeout)
+        return proc.returncode, out or ''
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        out, _ = proc.communicate()
+        return 124, out or ''
+
+
+def run_case(cli, case, skills_root, model, path, workdir_factory=tempfile.mkdtemp,
+             timeout=DEFAULT_TIMEOUT, environ=None):
+    """Run one eval case through one CLI in a throwaway sandbox and return its record.
+
+    `case` is one evals.json case plus `skill` (its skill's folder name).
+    `skills_root` is the catalog checkout (the folder holding `skills/` and
+    `.held/`). `model` is the pinned model, `path` iwb's PATH.
+    `workdir_factory()` returns a new empty folder; it is deleted afterwards.
+    """
+    box = Sandbox(cli, case, skills_root, model, path, workdir_factory, environ)
+    try:
+        version = cli_version(box.binary, box.env, box.repo)
+        start = time.monotonic()
+        code, out = _run_session(box.argv, box.prompt, box.repo, box.env, timeout)
+        seconds = round(time.monotonic() - start, 3)
+    finally:
+        box.cleanup()
+    return {
+        'cli': cli, 'cli_version': version, 'model': model, 'case_id': box.case_id,
+        'trace_lines': [line for line in out.splitlines() if line.strip()],
+        'exit': code, 'seconds': seconds,
+    }
+
+
+def dry_run(cli, case, skills_root, model, path, workdir_factory=tempfile.mkdtemp, environ=None, out=None):
+    """Print the argv and the sandbox tree, then delete the sandbox. Runs no CLI."""
+    out = sys.stdout if out is None else out
+    box = Sandbox(cli, case, skills_root, model, path, workdir_factory, environ)
+    try:
+        print('eval dry run: %s %s model %s' % (cli, box.case_id, model), file=out)
+        print('argv: ' + json.dumps(box.argv), file=out)
+        print('stdin: the case prompt (%d characters)' % len(box.prompt), file=out)
+        print('cwd: repo/', file=out)
+        print('env: ' + ' '.join(sorted(box.env)), file=out)
+        print('sandbox:', file=out)
+        for entry in box.tree():
+            print('  ' + entry, file=out)
+        if cli == 'codex':
+            print('codex config.toml:', file=out)
+            for line in codex_config(box.hosts).splitlines():
+                print('  ' + line, file=out)
+        return box.argv, box.tree()
+    finally:
+        box.cleanup()
+
+
+# ---------------------------------------------------------------------------
+# Entry point
+
+
+def find_case(skills_root, skill, case_id):
+    """One case from a skill's evals.json, with `skill` added."""
+    if not _NAME.match(skill or ''):
+        raise ExecuteError('bad skill name')
+    folder = skill_folder(skills_root, skill)
+    try:
+        with open(os.path.join(folder, 'evals.json'), encoding='utf-8') as handle:
+            evals = json.load(handle)
+    except (OSError, ValueError):
+        raise ExecuteError('no readable evals.json for %s' % skill)
+    for section in ('positive', 'negative', 'execution'):
+        for case in evals.get(section) or []:
+            if isinstance(case, dict) and case.get('id') == case_id:
+                return dict(case, skill=skill)
+    raise ExecuteError('%s has no case %s' % (skill, case_id))
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog='freshness.evals.execute',
+                                     description='Run one eval case in a sandbox (EVL-2, EVL-11, EVL-14, EVL-16).')
+    parser.add_argument('--cli', required=True, choices=CLIS)
+    parser.add_argument('--skill', required=True)
+    parser.add_argument('--case', required=True, dest='case_id')
+    parser.add_argument('--dry', action='store_true', help='print argv and sandbox tree; run no CLI')
+    parser.add_argument('--timeout', type=int, default=DEFAULT_TIMEOUT)
+    parser.add_argument('--config', default=CONFIG_PATH, help=argparse.SUPPRESS)
+    parser.add_argument('--path', default=None, help='override iwb\'s PATH (default: local config `path`)')
+    args = parser.parse_args(argv)
+    try:
+        model = load_eval_models(args.config)[args.cli]
+        path = args.path or load_local_path()
+        case = find_case(ROOT, args.skill, args.case_id)
+        if args.dry:
+            dry_run(args.cli, case, ROOT, model, path)
+            return 0
+        record = run_case(args.cli, case, ROOT, model, path, timeout=args.timeout)
+    except ExecuteError as exc:
+        print('eval: ' + str(exc), file=sys.stderr)
+        return 2
+    print(json.dumps(record))
+    return 0 if record['exit'] == 0 else 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())
