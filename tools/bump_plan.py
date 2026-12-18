@@ -43,6 +43,7 @@ Python 3.9+, standard library only. Importing has no side effects.
 """
 
 import argparse
+import importlib.util
 import json
 import os
 import re
@@ -50,6 +51,12 @@ import sys
 
 CANARY = 'zz-canary'
 NONE = 'none'
+WITHHELD = '(withheld: fails the scrub)'
+_SCRUB = {}
+# An absolute path: it starts at `/` or a drive letter and is not part of a
+# URL or a repo-relative path. `~/` paths are allowed, as in AGENTS.md.
+_ABSOLUTE_PATH = re.compile(r'(?<![A-Za-z0-9_.:/~\\-])(?:[A-Za-z]:)?[/\\][A-Za-z0-9._-]+[/\\]')
+_HTTPS_URL = re.compile(r'^https://[A-Za-z0-9.-]+(?:/[^\s<>()|]*)?$')
 
 _SEMVER = re.compile(r'^v?(\d+)\.(\d+)\.(\d+)$')
 _HEADING = re.compile(r'^#{1,6}\s')
@@ -152,6 +159,45 @@ def _cell(text):
     return re.sub(r'(?<!\\)\|', r'\\|', flat)
 
 
+def _scrub_module():
+    """tools/scrub.py, loaded on first use so that importing this module has no side effects."""
+    if 'module' not in _SCRUB:
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'scrub.py')
+        spec = importlib.util.spec_from_file_location('catalog_scrub_for_bump_plan', path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        _SCRUB['module'] = module
+    return _SCRUB['module']
+
+
+def _safe(text, hidden):
+    """`text`, or WITHHELD when it holds an absolute path, an excluded name or a scrub finding.
+
+    Changelog rows and freshness findings are free text from the catalog and
+    the state branch; the body must never carry a path, an excluded skill
+    name or anything `tools/scrub.py` flags.
+    """
+    text = str(text)
+    if _ABSOLUTE_PATH.search(text):
+        return WITHHELD
+    for name in hidden:
+        if re.search(r'(?<![A-Za-z0-9_-])%s(?![A-Za-z0-9_-])' % re.escape(name), text):
+            return WITHHELD
+    if _scrub_module().scan_text(text, 'bump-body.md'):
+        return WITHHELD
+    return text
+
+
+def _finding_text(item):
+    kind = ' '.join(str(item.get('kind') or 'unknown').split())
+    url = str(item.get('url') or '').strip()
+    if not url:
+        return kind
+    if not _HTTPS_URL.match(url):
+        return '%s %s' % (kind, WITHHELD)
+    return '%s %s' % (kind, url)
+
+
 def _heartbeat_line(half, beat):
     if not isinstance(beat, dict):
         return '- %s: unknown' % half
@@ -165,7 +211,7 @@ def _heartbeat_line(half, beat):
     return line
 
 
-def _changed_item(name, old_entry, new_entry, old_changelogs, new_changelogs):
+def _changed_item(name, old_entry, new_entry, old_changelogs, new_changelogs, hidden):
     old_version = old_entry.get('version')
     new_version = new_entry.get('version')
     rows = new_changelog_rows((old_changelogs or {}).get(name, ''), (new_changelogs or {}).get(name, ''),
@@ -174,7 +220,7 @@ def _changed_item(name, old_entry, new_entry, old_changelogs, new_changelogs):
         'name': name,
         'old_version': old_version,
         'new_version': new_version,
-        'changelog': ['%s: %s' % (version, change) for version, _date, change in rows],
+        'changelog': [_safe('%s: %s' % (version, change), hidden) for version, _date, change in rows],
     }
 
 
@@ -183,12 +229,16 @@ def plan(old_catalog, new_catalog, old_changelogs, new_changelogs, freshness, ta
     hidden = {CANARY} | set(excluded or ())
     old_held = _entries(old_catalog, 'held')
     new_held = _entries(new_catalog, 'held')
-    held_names = set(old_held) | set(new_held) | hidden
-    old_skills = {n: e for n, e in _entries(old_catalog, 'skills').items() if n not in held_names}
-    new_skills = {n: e for n, e in _entries(new_catalog, 'skills').items() if n not in held_names}
+    # Delivered on a side: in its `skills` array and held on neither the
+    # tag's side nor (for the old side) its own. A skill promoted from held
+    # to delivered is therefore added; one demoted to held is a held change.
+    old_skills = {n: e for n, e in _entries(old_catalog, 'skills').items()
+                  if n not in hidden and n not in old_held and n not in new_held}
+    new_skills = {n: e for n, e in _entries(new_catalog, 'skills').items()
+                  if n not in hidden and n not in new_held}
 
     changed = [
-        _changed_item(name, old_skills[name], new_skills[name], old_changelogs, new_changelogs)
+        _changed_item(name, old_skills[name], new_skills[name], old_changelogs, new_changelogs, hidden)
         for name in sorted(set(old_skills) & set(new_skills))
         if _files_differ(old_skills[name], new_skills[name])
     ]
@@ -201,7 +251,7 @@ def plan(old_catalog, new_catalog, old_changelogs, new_changelogs, freshness, ta
     old_all = dict(_entries(old_catalog, 'skills'), **old_held)
     new_all = dict(_entries(new_catalog, 'skills'), **new_held)
     held_changed = []
-    for name in sorted((set(old_held) | set(new_held)) - hidden):
+    for name in sorted((set(old_held) | set(new_held)) - hidden - set(new_skills)):
         old_entry, new_entry = old_all.get(name), new_all.get(name)
         if old_entry is None and new_entry is None:
             continue
@@ -238,8 +288,7 @@ def plan(old_catalog, new_catalog, old_changelogs, new_changelogs, freshness, ta
               _heartbeat_line('mac', freshness.get('mac')),
               '', 'Open findings:', '']
     if open_findings:
-        lines += [('- %s: %s %s' % (item['skill'], item.get('kind') or 'unknown', item.get('url') or '')).rstrip()
-                  for item in open_findings]
+        lines += ['- %s: %s' % (item['skill'], _safe(_finding_text(item), hidden)) for item in open_findings]
     else:
         lines.append(NONE)
     lines += ['', '## Held, not delivered', '']

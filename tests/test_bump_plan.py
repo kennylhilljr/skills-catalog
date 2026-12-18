@@ -109,6 +109,39 @@ class BumpPlanTest(unittest.TestCase):
         self.assertNotIn('beta', result['removed'] + result['stale'] + [i['name'] for i in result['changed']])
         self.assertIn({'name': 'beta', 'old_version': '1.0.0', 'new_version': '1.0.0'}, result['held_changed'])
 
+    def test_skill_promoted_from_held_is_added(self):
+        old, new = _catalog('old'), _catalog('new')
+        promoted = new['held'].pop(0)  # sdd-held
+        new['skills'].append(dict(promoted, path='skills/sdd-held', consumers='all'))
+        result = _plan(old=old, new=new)
+        self.assertIn('sdd-held', result['added'])
+        self.assertEqual(result['held_changed'], [])
+        self.assertEqual(_section(result['body'], 'Held, not delivered'), ['none'])
+
+    def test_unsafe_free_text_is_withheld(self):
+        home = '/' + 'Users' + '/someone/'
+        old, new = _changelogs('old'), _changelogs('new')
+        new['alpha'] = new['alpha'].replace('Fixed a typo', 'Moved from ' + home + 'x').replace(
+            'Added a step', 'Merged secretskill into it, a step')
+        freshness = {'actions': None, 'mac': None, 'open': [
+            {'skill': 'beta', 'kind': 'age', 'url': 'file://' + home + 'state.json'},
+            {'skill': 'delta', 'kind': 'path ' + '/opt/x/y', 'url': 'https://github.com/x/y/issues/2'},
+        ]}
+        result = bump_plan.plan(_catalog('old'), _catalog('new'), old, new, freshness, TAG, excluded=('secretskill',))
+        self.assertEqual(result['changed'][0]['changelog'], [bump_plan.WITHHELD, bump_plan.WITHHELD])
+        self.assertNotIn('secretskill', result['body'])
+        self.assertNotIn(home, result['body'])
+        self.assertNotIn('/opt/', result['body'])
+        self.assertIn('- beta: age ' + bump_plan.WITHHELD, result['body'])
+        self.assertIn('- delta: ' + bump_plan.WITHHELD, result['body'])
+        self.assertEqual(scrub.scan_text(result['body'], 'bump-body.md'), [])
+
+    def test_home_relative_changelog_path_is_kept(self):
+        new = _changelogs('new')
+        new['alpha'] = new['alpha'].replace('Fixed a typo', 'Imported from `~/.claude/skills/alpha`')
+        result = bump_plan.plan(_catalog('old'), _catalog('new'), _changelogs('old'), new, None, TAG)
+        self.assertEqual(result['changed'][0]['changelog'][0], '1.0.1: Imported from `~/.claude/skills/alpha`')
+
     def test_canary_never_named(self):
         for result in (_plan(), _plan(new=dict(_catalog('new'), held=_catalog('new')['held'] + [
                 {'name': 'zz-canary', 'path': '.held/zz-canary', 'version': '9.9.9', 'files': {'SKILL.md': '1' * 64}}]))):
