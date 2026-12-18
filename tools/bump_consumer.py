@@ -45,8 +45,7 @@ PROG = 'bump_consumer'
 CATALOG_URL = 'https://github.com/kennylhilljr/skills-catalog.git'
 SHARED = '.agents/skills/shared'
 LINKS = '.claude/skills'
-SHARED_LINK_PREFIX = '../../.agents/skills/shared/'
-TARGET_PREFIX = SHARED_LINK_PREFIX + 'skills/'
+TARGET_PREFIX = '../../.agents/skills/shared/skills/'
 PROTOCOL_FLAGS = ('-c', 'protocol.file.allow=never',
                   '-c', 'protocol.ext.allow=never')
 # Every git call: no hooks from the consumer or the submodule, no recursion.
@@ -56,6 +55,9 @@ NAME_RE = re.compile(r'^[a-z0-9]+(-[a-z0-9]+)*$')
 CANARY = 'zz-canary'
 GITLINK_MODE = '160000'
 SYMLINK_MODE = '120000'
+
+
+ROLLBACK_FAILED = '; rollback failed, check the consumer by hand'
 
 
 class BumpError(Exception):
@@ -165,7 +167,7 @@ def staged_entries(root):
     return entries
 
 
-def verify(root, new_commit, names):
+def verify(root, new_commit, names, old_names):
     """INV-8 change-set guard; returns the sorted staged paths."""
     for path in changed_paths(root):
         if path != SHARED and not path.startswith(LINKS + '/'):
@@ -181,11 +183,13 @@ def verify(root, new_commit, names):
         if not name or '/' in name:
             raise BumpError('bump change set too wide: ' + path)
         if status == 'D':
-            # A removed link into the submodule, for a name the tag no
-            # longer delivers; a project's own link is never removed.
-            if name in names or old_mode != SYMLINK_MODE or not git(
-                    root, 'cat-file', 'blob', old_sha
-            ).stdout.startswith(SHARED_LINK_PREFIX):
+            # A removed shared link: the old catalog delivered the name, the
+            # tag does not, and the link was exactly the shared one. A
+            # project's own link is never removed.
+            if (name in names or name not in old_names
+                    or old_mode != SYMLINK_MODE
+                    or git(root, 'cat-file', 'blob', old_sha).stdout
+                    != TARGET_PREFIX + name):
                 raise BumpError('bump change set too wide: ' + path)
             continue
         if name not in names or mode != SYMLINK_MODE:
@@ -238,6 +242,8 @@ class Rollback:
         self.branch = head.stdout.strip() if head.returncode == 0 else None
 
     def __call__(self):
+        """Restore, then return True only if the consumer is clean at the
+        old gitlink commit with no leftover fetch ref."""
         root = self.root
         git(root, 'reset', '-q', '--hard', 'HEAD', check=False)
         git(root, 'clean', '-fdq', check=False)
@@ -250,6 +256,14 @@ class Rollback:
         git(self.sub, 'clean', '-fdq', check=False)
         git(self.sub, 'update-ref', '-d', 'refs/bump-consumer/tag',
             check=False)
+        try:
+            head = git(self.sub, 'rev-parse', 'HEAD').stdout.strip()
+            leftover = git(self.sub, 'for-each-ref',
+                           'refs/bump-consumer').stdout.strip()
+            return (head == self.old_commit and not leftover
+                    and not changed_paths(root))
+        except BumpError:
+            return False
 
 
 def update(consumer_dir, tag, catalog_url=CATALOG_URL, dry_run=False,
@@ -271,6 +285,7 @@ def update(consumer_dir, tag, catalog_url=CATALOG_URL, dry_run=False,
     dirty = changed_paths(root)
     if dirty:
         raise BumpError('bump change set too wide: ' + dirty[0])
+    old_names = delivered_names(read_catalog(root))
     sub = os.path.join(root, SHARED)
     rollback = Rollback(root, old_commit)
     try:
@@ -293,12 +308,16 @@ def update(consumer_dir, tag, catalog_url=CATALOG_URL, dry_run=False,
         run_link_consumer(root)
         run_link_consumer(root, '--check')
         git(root, 'add', '-A', '--', SHARED, LINKS)
-        paths = verify(root, new_commit, names)
+        paths = verify(root, new_commit, names, old_names)
+    except BumpError as error:
+        if not rollback():
+            raise BumpError(str(error) + ROLLBACK_FAILED)
+        raise
     except BaseException:
         rollback()
         raise
-    if dry_run:
-        rollback()
+    if dry_run and not rollback():
+        raise BumpError('dry run done' + ROLLBACK_FAILED)
     return {'old_commit': old_commit, 'new_commit': new_commit,
             'paths': paths}
 

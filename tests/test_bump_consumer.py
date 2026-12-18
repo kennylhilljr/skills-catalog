@@ -337,6 +337,33 @@ class UpdateTests(BumpConsumerTestCase):
             'bump change set too wide: .claude/skills/own')
         self.assertEqual(self.state(), before)
 
+    def test_removing_a_link_the_old_catalog_did_not_deliver_is_too_wide(self):
+        # A link into .held/ is not a delivered link, so its removal is not
+        # a bump change; the run stops for a human to look.
+        os.symlink('../../.agents/skills/shared/.held/sdd-x',
+                   os.path.join(self.consumer, '.claude/skills/sdd-x'))
+        git(self.consumer, 'add', '-A')
+        git(self.consumer, 'commit', '-q', '-m', 'stray held link')
+        self.assert_refused(T_CONTENT,
+                            'bump change set too wide: .claude/skills/sdd-x')
+
+    def test_failed_rollback_is_reported(self):
+        with unittest.mock.patch.object(bump.Rollback, '__call__',
+                                        lambda self: False):
+            with self.assertRaises(bump.BumpError) as caught:
+                self.update(T_ADD, dry_run=True)
+            self.assertEqual(str(caught.exception),
+                             'dry run done' + bump.ROLLBACK_FAILED)
+            git(self.consumer, 'reset', '-q', '--hard')
+            git(self.consumer, 'clean', '-fdq')
+            git(self.sub, 'checkout', '-q', '--detach', self.old)
+            with self.assertRaises(bump.BumpError) as caught:
+                self.update(T_BAD_HELD)
+            self.assertEqual(
+                str(caught.exception),
+                'bump change set too wide: .claude/skills/sdd-x'
+                + bump.ROLLBACK_FAILED)
+
     def test_real_folder_under_shared_name_is_too_wide(self):
         os.makedirs(os.path.join(self.consumer, '.claude/skills/c'))
         with open(os.path.join(self.consumer, '.claude/skills/c/SKILL.md'),
