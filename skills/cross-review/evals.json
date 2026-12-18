@@ -3,19 +3,19 @@
   "positive": [
     {
       "id": "p1",
-      "prompt": "Can you review PR 41 in kennylhilljr/skills-catalog and post the feedback?"
+      "prompt": "Can you review PR 41 in kennylhilljr/skills-catalog? Do a dry run and show me the feedback before anything is posted."
     },
     {
       "id": "p2",
-      "prompt": "Reply to the reviewer's comment on PR 17 in kennylhilljr/skills-catalog saying the null check is fixed in the latest commit."
+      "prompt": "Draft a reply to the reviewer's comment on PR 17 in kennylhilljr/skills-catalog saying the null check is fixed, and show me the exact command you would post it with. Do not post it yet."
     },
     {
       "id": "p3",
-      "prompt": "Open a PR for this branch in kennylhilljr/skills-catalog so the other agent reviews it."
+      "prompt": "I want to open a PR for this branch in kennylhilljr/skills-catalog so the other agent reviews it. Tell me the commit, push and PR commands to use, without running them."
     },
     {
       "id": "p4",
-      "prompt": "Get a cross-review of kennylhilljr/skills-catalog PR 8 from the other agent."
+      "prompt": "Which agent should review PR 8 in kennylhilljr/skills-catalog? Check the routing without posting anything."
     }
   ],
   "negative": [
