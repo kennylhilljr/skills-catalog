@@ -363,7 +363,18 @@ def lock_held(path, platform=None):
 
 PRBOT_NAMES = ('prbot', 'prbot.py')
 PRBOT_REVIEW_COMMANDS = ('review', 'watch')
-LAUNCH_WRAPPERS = ('env', 'caffeinate', 'nice', 'nohup', 'arch', 'time')
+LAUNCH_WRAPPERS = ('env', 'caffeinate', 'nice', 'nohup', 'arch', 'time', 'sudo', 'exec', 'sh', 'bash', 'zsh')
+PYTHON_VALUE_FLAGS = ('-W', '-X')
+
+
+def _launch_token(args, i):
+    """True if `args[i]` is part of a launch prefix: a wrapper, or a flag, value or assignment after one."""
+    arg = args[i]
+    if os.path.basename(arg) in LAUNCH_WRAPPERS:
+        return True
+    if i == 0:
+        return '=' in arg
+    return arg.startswith('-') or '=' in arg or arg.isdigit()
 
 
 def list_processes(run=subprocess.run):
@@ -384,16 +395,17 @@ def prbot_review_running(processes):
     """
     for line in processes:
         args = line.split()
-        # prbot is the program, after any launch wrappers (`env`, `caffeinate`, `nice`) and an
-        # interpreter with its flags (`python3 -u prbot review 12`); `rg prbot review` is not
+        # prbot is the program, after any launch wrappers with their flags and values
+        # (`nice -n 10`, `env X=1`, `sh -c "prbot review 3"`) and an interpreter with its
+        # flags (`python3 -W ignore prbot review 12`); `rg prbot review` is not
+        args = [a.strip('\'"') for a in args]
         i = 0
-        while i < len(args) and (os.path.basename(args[i]) in LAUNCH_WRAPPERS or '=' in args[i]
-                                 or (i > 0 and args[i].startswith('-'))):
+        while i < len(args) and _launch_token(args, i):
             i += 1
         if i < len(args) and os.path.basename(args[i]).startswith('python'):
             i += 1
             while i < len(args) and args[i].startswith('-'):
-                i += 1
+                i += 2 if args[i] in PYTHON_VALUE_FLAGS else 1
         if i + 1 < len(args) and os.path.basename(args[i]) in PRBOT_NAMES and args[i + 1] in PRBOT_REVIEW_COMMANDS:
             return True
     return False
@@ -461,7 +473,7 @@ def order(due_now, state):
     """
     queue = _view(state)['queue']
     queued = sorted((n for n, e in queue.items() if isinstance(e, dict)),
-                    key=lambda n: (queue[n].get('since') or '', n))
+                    key=lambda n: (str(queue[n].get('since') or ''), n))
     out = []
     for name in queued:
         reasons = sorted(set(queue[name].get('reasons') or []) | set(due_now.get(name) or []))

@@ -207,7 +207,12 @@ class CapTest(unittest.TestCase):
         self.assertEqual(state['evals']['queue']['alpha'], {'since': '2026-12-01', 'reasons': ['content', 'upstream']})
         self.assertEqual(E.days_queued(state, 'alpha', NOW + 2 * DAY), 2)
         state['evals']['queue']['alpha']['since'] = 'not-a-day'
-        self.assertEqual([a['subject'] for a in E.queue_alerts(state, NOW)], ['alpha'])
+        first = E.queue_alerts(state, NOW)
+        self.assertEqual([a['subject'] for a in first], ['alpha'])
+        self.assertEqual(E.queue_alerts(state, NOW + DAY), first)  # same alert, deduplicated
+        E.enqueue(state, 'beta', ['content'], NOW)
+        state['evals']['queue']['beta']['since'] = 5
+        self.assertEqual(sorted(n for n, _ in E.order({}, state)), ['alpha', 'beta'])  # no TypeError
 
     def test_queued_three_days_raises_one_deduplicated_alert(self):
         state = S.empty_state()
@@ -322,7 +327,9 @@ class YieldTest(unittest.TestCase):
     def test_direct_prbot_review_blocks_a_start(self):
         for line in ('python3 pr-review-bots/prbot review 12 -R owner/repo',
                      'python3 -u prbot.py review 4', 'env PRBOT_REVIEW_TIMEOUT=60 prbot review 5',
-                     'caffeinate -i prbot watch',
+                     'caffeinate -i prbot watch', 'nice -n 10 prbot review 5',
+                     'caffeinate -t 3600 prbot watch', 'python3 -W ignore prbot review 6',
+                     'sh -c "prbot review 7"',
                      'pr-review-bots/prbot review https://github.com/owner/repo/pull/3',
                      'prbot watch --from-queue queue'):
             self.assertFalse(E.may_start(NOW, local_config=self.cfg, processes=lambda: IDLE() + [line]), line)
