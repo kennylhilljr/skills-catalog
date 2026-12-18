@@ -60,7 +60,9 @@ check results that `age.advance_actions` reads; each entry also carries
 freshness PR was first seen open, for the unreviewed-PR dwell row) and
 `upstream_pending[fp]` (upstream findings waiting for the Mac classifier) and
 `stage_watch[number]` (the iwb stage a watched issue is stuck in and when
-the PIP-3 comment went out).
+the PIP-3 comment went out) and `bump_watch` (BMP-5: `prs["<repo>#<n>"]`,
+when each open bump PR in a consumer was first seen, and
+`unreachable[repo]`, when the anonymous read of a consumer last failed).
 
 The Mac half runs from a checkout nothing updates, so the Actions half
 compares the Mac heartbeat's "sha" with `main` (GitHub compare API) and
@@ -81,6 +83,7 @@ import http.client
 import importlib.util
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -151,6 +154,12 @@ STAGE_KEY = 'stage_watch'  # state["stage_watch"][str(issue number)] = {"since",
 # day in total; the rest are listed in the storm issue (FRS-25).
 UNPROVEN_ISSUES_PER_DAY = 3
 CAPPED_LABELS = ('freshness', 'upstream-change')
+
+# BMP-5: open PRs from the bump bot's fixed branch in each consumer of
+# `consumers.json` (tools/bump-consumers) feed the `consumer-bump-pr` dwell row.
+BUMP_BRANCH = 'skills/bump-shared'
+BUMP_KEY = 'bump_watch'
+CONSUMER_REPO_RE = re.compile(r'^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$')
 
 TEXT_TIMEOUT = 30
 TEXT_MAX_BYTES = 8 * 1024 * 1024
@@ -601,8 +610,12 @@ class Deps:
 
     def __init__(self, github, clock, fetch_link=None, fetch_text=None, fetch_npm=None, cli_run=None,
                  classifier=None, notify_run=None, attention_fn=None, local_config=None, excluded=(),
-                 private_names=None, out=None, run_id=None, sleep=None, evals=None, code_sha=None):
+                 private_names=None, out=None, run_id=None, sleep=None, evals=None, code_sha=None,
+                 consumer_transport=None):
         self.github = github
+        # Read-only, anonymous transport for the public consumer repos (BMP-5);
+        # None skips the bump PR watch (tests that do not exercise it).
+        self.consumer_transport = consumer_transport
         self.clock = clock
         self.fetch_link = fetch_link
         self.fetch_text = fetch_text
@@ -739,7 +752,8 @@ def default_deps(half, dry_run, environ=None, clock=_utcnow):
         classifier=None if (dry_run or half != 'mac') else make_classifier(path),
         notify_run=make_notify_run(path), attention_fn=None, local_config=local, excluded=read_excluded(),
         private_names=private_names_from_env(environ) if half == 'actions' else read_private_names(),
-        run_id=run_id, sleep=time.sleep, evals=evals, code_sha=code_sha(half, environ))
+        run_id=run_id, sleep=time.sleep, evals=evals, code_sha=code_sha(half, environ),
+        consumer_transport=read_only(anonymous_transport) if half == 'actions' else None)
 
 
 # ---------------------------------------------------------------------------
@@ -1328,6 +1342,85 @@ class Run:
         self.calls.append('check_dwell')
         self.alerts += dwell.check_dwell('freshness-issue-unpicked', items, self.now, self.config['milestone'])
 
+    # -- bump PRs in the consumers (BMP-5) ----------------------------------
+
+    def _consumer_repos(self):
+        """Repo names from `consumers.json` in the checkout; [] when the file does not exist."""
+        path = os.path.join(self.root, 'consumers.json')
+        if not os.path.exists(path):
+            return []
+        with open(path, encoding='utf-8') as handle:
+            data = json.load(handle)
+        repos = []
+        for entry in (data or {}).get('consumers') or []:
+            repo = entry.get('repo') if isinstance(entry, dict) else None
+            if not isinstance(repo, str) or not CONSUMER_REPO_RE.match(repo):
+                raise RunError('consumers.json: bad consumer repo')
+            if repo not in repos:
+                repos.append(repo)
+        return repos
+
+    def _open_bump_prs(self, repo):
+        """Numbers of the open PRs from `skills/bump-shared` in one consumer; None when unreadable."""
+        owner = repo.split('/', 1)[0]
+        query = urllib.parse.urlencode({'state': 'open', 'head': '%s:%s' % (owner, BUMP_BRANCH),
+                                        'per_page': 100})
+        try:
+            status, body = self.deps.consumer_transport('GET', '/repos/%s/pulls?%s' % (repo, query), None)
+        except Exception:
+            return None
+        if status != 200 or not isinstance(body, list):
+            return None
+        numbers = []
+        for pr in body:
+            if not isinstance(pr, dict) or pr.get('state', 'open') != 'open':
+                continue
+            head = pr.get('head') if isinstance(pr.get('head'), dict) else {}
+            if head.get('ref') == BUMP_BRANCH and isinstance(pr.get('number'), int):
+                numbers.append(pr['number'])
+        return numbers
+
+    def bump_watch(self):
+        """Feed open bump PRs in the consumers to the `consumer-bump-pr` dwell row (BMP-5).
+
+        Every consumer is public, so the PRs are listed anonymously through
+        the read-only `consumer_transport`. Each PR's first sighting goes to
+        `state.bump_watch.prs`; a PR no longer open is dropped. A consumer
+        that cannot be read is recorded in `state.bump_watch.unreachable` and
+        printed, not fatal; its last known PRs are kept and still checked, so
+        a failing read neither resets the clock nor closes an open alert.
+        The alert goes through `plan_alerts`, so the Mac half sends the ops
+        message (DESIGN 7.8).
+        """
+        if self.deps.consumer_transport is None:
+            return
+        watch = self.state.setdefault(BUMP_KEY, {})
+        seen = watch.setdefault('prs', {})
+        unreachable = watch.setdefault('unreachable', {})
+        repos = self._consumer_repos()
+        for key in list(seen):
+            if key.rsplit('#', 1)[0] not in repos:
+                del seen[key]  # the consumer left consumers.json
+        for repo in list(unreachable):
+            if repo not in repos:
+                del unreachable[repo]
+        for repo in repos:
+            numbers = self._open_bump_prs(repo)
+            if numbers is None:
+                unreachable[repo] = smod.iso(self.now)
+                self._print('bump watch: cannot read the open PRs of %s; its last known bump PRs are kept' % repo)
+                continue
+            unreachable.pop(repo, None)
+            open_keys = {'%s#%d' % (repo, n) for n in numbers}
+            for key in list(seen):
+                if key.rsplit('#', 1)[0] == repo and key not in open_keys:
+                    del seen[key]
+            for key in sorted(open_keys):
+                seen.setdefault(key, smod.iso(self.now))
+        items = [{'id': key, 'since': since} for key, since in sorted(seen.items())]
+        self.calls.append('check_dwell')
+        self.alerts += dwell.check_dwell('consumer-bump-pr', items, self.now, self.config['milestone'])
+
     # -- routing (FRS-12, FRS-21) ------------------------------------------
 
     def _skill_texts(self):
@@ -1758,6 +1851,7 @@ class Run:
                 self._step('dwell', self.actions_dwell)
                 self._step('stage watch', self.stage_watch)
                 self._step('mac code', self.watch_mac_code)
+                self._step('bump watch', self.bump_watch)
         else:
             self._step('cli checks', self.mac_checks)
         self._step('heartbeat watch', self.watch_other_half)

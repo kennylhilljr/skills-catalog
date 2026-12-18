@@ -140,6 +140,24 @@ Setup (owner steps, see the M2 tracker):
 3. Write the local config above, and the Mac's private repo list `~/.config/skills-catalog/private-repos.txt` (the same names as `FRESHNESS_PRIVATE_REPOS`, one per line). Without it the Mac half opens issues instead of PRs.
 4. Run `python3 tools/install-freshness-agent` to see the job, then `python3 tools/install-freshness-agent --write`, then the `launchctl bootstrap` command it prints.
 
+## Bump bot (M5)
+
+The bump bot moves every consumer to a new catalog tag (SPEC BMP-1, DESIGN 8). Pushing a release tag `v*` starts `.github/workflows/bump.yml`, which runs `python3 tools/bump-consumers --tag <tag>` from the tag's own checkout. For each consumer in `consumers.json` it opens, or updates to the newest tag, one PR from the branch `skills/bump-shared` titled `skills: bump shared to <tag>`, changing only the gitlink and the shared links. It never merges: bump PRs change protected paths, so Kenny merges them (DESIGN 4.5).
+
+The workflow refuses, before it mints any token, a tag that is not annotated or whose commit is not on `main` (the `--tag-trust reviewed` rule of DESIGN 4.4), so cut release tags on `main` with `git tag -a`. The token comes from a dedicated GitHub App, limited to the consumers listed in the tag's `consumers.json` with contents and pull requests write, and reaches only the runner step. Until the `bump` environment exists the run is skipped with a notice.
+
+The freshness bot's Actions half lists the open `skills/bump-shared` PRs of each consumer anonymously every night and raises a `freshness-alert` (and, through the Mac half, an ops message) for one still open after 7 days (BMP-5, the `consumer-bump-pr` dwell row). A consumer it cannot read is recorded in `freshness/state.json` under `bump_watch.unreachable` and does not fail the run.
+
+Setup (owner steps, see the M5 tracker):
+
+1. Create a GitHub App `skills-bump` with repository permissions contents and pull requests read and write, and no others. Install it only on the consumer repositories in `consumers.json`, and add each new consumer to the installation when it joins.
+2. In this repository, add a tag ruleset for `v*` that restricts creations, updates and deletions, with only the owner on the bypass list (no App). The tag check runs from the tag's own copy of `bump.yml`, so this ruleset, not the check, keeps a tag on an unreviewed commit from reaching the key.
+3. Create the `bump` environment with a deployment tag rule `v*` (no branches).
+4. In that environment, set the variable `BUMP_APP_CLIENT_ID` to the App's client ID and the secret `BUMP_APP_PRIVATE_KEY` to its private key.
+5. Push a release tag (`git tag -a vYYYY.MM.DD.N -m ... && git push origin vYYYY.MM.DD.N`) and check that the `bump` run opened or updated the bump PR in each consumer. To rerun a tag, use `gh workflow run bump.yml --ref <tag> -f tag=<tag>`.
+
+Dry run: `python3 tools/bump-consumers --tag <tag> --dry-run` prints the planned PR for each consumer and pushes nothing. Without `BUMP_TOKEN` the run is always a dry run, so no App key is needed. Add `--consumer OWNER/REPO` to plan one consumer.
+
 ## Documents
 
 | Document | What it is |
