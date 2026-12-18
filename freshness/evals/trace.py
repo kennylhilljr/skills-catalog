@@ -9,10 +9,13 @@ skipped. Both return:
      "tool_calls": int, "result_text": str, "transcript": [str, ...]}
 
 Fired (EVL-3). Claude Code: a `tool_use` of the `Skill` tool whose input
-names the skill and whose result is not an error. Codex: a command or
-file-read event that reads `<anything>/skills/<name>/SKILL.md` and did not
-fail. A mention in text, a listing or `grep` of the skill folder, or a read of
-another file does not count.
+names the skill. Codex: a command or file-read event that reads
+`<anything>/skills/<name>/SKILL.md`: a parsed `read` action, a `file_read`
+item, or a shell command whose program prints files (`cat`, `sed`, `head`,
+`dd if=...` and the others in `_READERS`). Firing is the router's choice, so
+the call or read counts even when its result is an error or missing; that
+makes the trace incomplete (EVL-4), not unfired. A mention in text, a listing
+or `grep` of the skill folder, or a read of another file does not count.
 
 Complete (EVL-4). A terminal result event, no permission denial, and every
 tool call answered by a result. Otherwise `complete` is False and `reason` is
@@ -42,8 +45,9 @@ ENTRY_MAX = 400
 _SKILL_MD = re.compile(r'(?:^|/)skills/(?:[^/\s\'"]+/)*?([A-Za-z0-9][A-Za-z0-9._-]*)/SKILL\.md$')
 # Programs whose job is to print a file. `grep`, `rg`, `ls` and `find` are
 # searches or listings, not reads.
-_READERS = frozenset(('cat', 'sed', 'head', 'tail', 'less', 'more', 'nl', 'bat', 'batcat', 'awk', 'view',
-                      'type', 'get-content', 'gc'))
+_READERS = frozenset(('cat', 'tac', 'sed', 'head', 'tail', 'less', 'more', 'most', 'nl', 'bat', 'batcat', 'awk',
+                      'gawk', 'cut', 'dd', 'od', 'xxd', 'hexdump', 'strings', 'fold', 'pr', 'iconv', 'base64',
+                      'view', 'vim', 'vi', 'nvim', 'type', 'get-content', 'gc'))
 _SHELLS = frozenset(('sh', 'bash', 'zsh', 'dash', 'fish', 'pwsh', 'powershell'))
 _SEPARATORS = frozenset(('&&', '||', ';', '|', '&'))
 _CODEX_TOOL_TYPES = ('command_execution', 'mcp_tool_call', 'web_search', 'file_change', 'file_read')
@@ -123,7 +127,7 @@ def parse_claude(lines):
                 transcript.append('assistant: ' + _short(block['text']))
             elif kind == 'assistant' and btype == 'tool_use':
                 use_id = block.get('id') or ''
-                uses.append(use_id)
+                uses.append(use_id)  # An empty id can never be answered.
                 name = block.get('name') or ''
                 transcript.append('tool call %s: %s' % (name, _short(block.get('input') or {})))
                 if name == 'Skill':
@@ -132,13 +136,14 @@ def parse_claude(lines):
                         skill_calls.append((use_id, skill))
             elif kind == 'user' and btype == 'tool_result':
                 use_id = block.get('tool_use_id') or ''
-                answered[use_id] = bool(block.get('is_error'))
+                if use_id:
+                    answered[use_id] = answered.get(use_id, 0) + 1
                 transcript.append('tool result%s: %s' % (
                     ' (error)' if block.get('is_error') else '', _short(_content_text(block.get('content')))))
 
     fired = []
-    for use_id, skill in skill_calls:
-        if answered.get(use_id) is False and skill not in fired:
+    for _use_id, skill in skill_calls:
+        if skill not in fired:
             fired.append(skill)
     tool_calls = len(uses)
     result_text = ''
@@ -151,7 +156,11 @@ def parse_claude(lines):
         return _result(fired, False, REASON_NO_RESULT, tool_calls, result_text, transcript)
     if result.get('permission_denials'):
         return _result(fired, False, REASON_PERMISSION_DENIED, tool_calls, result_text, transcript)
-    if any(use_id not in answered for use_id in uses):
+    calls = {}
+    for use_id in uses:
+        calls[use_id] = calls.get(use_id, 0) + 1
+    # Every call needs its own result: a repeated id needs as many results.
+    if any(not use_id or answered.get(use_id, 0) < count for use_id, count in calls.items()):
         return _result(fired, False, REASON_UNANSWERED, tool_calls, result_text, transcript)
     return _result(fired, True, '', tool_calls, result_text, transcript)
 
@@ -206,6 +215,8 @@ def _skills_read_by_command(command):
         if program not in _READERS:
             continue
         for arg in segment[1:]:
+            # `dd if=PATH`, `--file=PATH` and `<PATH` name the file after a prefix.
+            arg = arg.lstrip('<').split('=', 1)[-1]
             name = _skill_from_path(arg)
             if name and name not in names:
                 names.append(name)
@@ -267,6 +278,7 @@ def parse_codex(lines):
     transcript = []
     result_text = ''
     commentary = ''
+    anonymous = 0
     for event in _events(lines):
         kind = event.get('type')
         if kind == 'turn.completed':
@@ -276,6 +288,11 @@ def parse_codex(lines):
         elif kind in ('item.started', 'item.updated', 'item.completed'):
             item = event.get('item') or {}
             item_id = item.get('id') or ''
+            if not item_id:
+                # No id cannot be matched to another event: a start without one
+                # is never answered, a completion without one stands alone.
+                anonymous += 1
+                item_id = '\0anonymous-%d' % anonymous
             itype = item.get('type')
             if itype == 'error' and str(item.get('severity') or '').lower() not in ('', 'warning', 'info'):
                 error = True
@@ -288,10 +305,9 @@ def parse_codex(lines):
                     started.setdefault(item_id, itype)
             if kind == 'item.completed' and str(item.get('status') or '').lower() in _CODEX_DENIED:
                 denied = True
-            if kind == 'item.completed' and not _item_failed(item):
-                for name in _skills_read_by_item(item):
-                    if name not in fired:
-                        fired.append(name)
+            for name in _skills_read_by_item(item):
+                if name not in fired:
+                    fired.append(name)
             if kind == 'item.completed':
                 entry = _codex_entry(item)
                 if entry:

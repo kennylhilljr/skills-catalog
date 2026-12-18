@@ -3,8 +3,9 @@
 Fixtures under tests/fixtures/evals/ are real traces recorded with
 `claude -p --output-format stream-json --verbose` (Claude Code 2.1.345) and
 `codex exec --json` (codex-cli 0.178.0) in a throwaway repo holding one skill,
-`pirate-greeting`, then trimmed and scrubbed. `*_fired`, `*_mention`,
-`*_list` and `claude_denied` are unedited apart from trimming; the
+`pirate-greeting`, then trimmed and scrubbed (machine paths made relative).
+`*_fired`, `*_mention`, `*_list` and `claude_denied` are otherwise unedited;
+the
 `*_no_result`, `*_unanswered` and `claude_cli_error` files are those traces
 with one event removed or changed. The grader is always a fake; no test runs
 a CLI or touches the network.
@@ -73,14 +74,21 @@ class ClaudeFiredTest(unittest.TestCase):
                     block['input'] = {'skill': 'catalog:' + SKILL}
         self.assertEqual(tmod.parse_claude(json.dumps(e) for e in events)['fired'], [SKILL])
 
-    def test_skill_call_answered_with_error_does_not_fire(self):
+    def test_skill_call_answered_with_error_still_fires(self):
         events = [json.loads(l) for l in lines('claude_fired.jsonl')]
         for event in events:
             for block in (event.get('message') or {}).get('content') or ():
                 if block.get('type') == 'tool_result':
                     block['is_error'] = True
                     block['content'] = 'Unknown skill'
-        self.assertEqual(tmod.parse_claude(json.dumps(e) for e in events)['fired'], [])
+        result = tmod.parse_claude(json.dumps(e) for e in events)
+        self.assertEqual(result['fired'], [SKILL])
+        self.assertTrue(result['complete'])
+
+    def test_unanswered_skill_call_fires_but_is_incomplete(self):
+        result = claude('claude_unanswered.jsonl')
+        self.assertEqual(result['fired'], [SKILL])
+        self.assertEqual(result['reason'], 'unanswered-tool-call')
 
     def test_non_json_and_bytes_lines_are_skipped(self):
         raw = ['warning: something on stderr', ''] + [l.encode('utf-8') for l in lines('claude_fired.jsonl')]
@@ -104,6 +112,21 @@ class ClaudeCompleteTest(unittest.TestCase):
         result = claude('claude_unanswered.jsonl')
         self.assertFalse(result['complete'])
         self.assertEqual(result['reason'], 'unanswered-tool-call')
+
+    def test_missing_or_shared_tool_use_ids_are_unanswered(self):
+        def trace(use_ids, result_ids):
+            events = [{'type': 'assistant', 'message': {'content': [
+                dict({'type': 'tool_use', 'name': 'Bash', 'input': {}}, **({'id': i} if i else {})) for i in use_ids]}},
+                {'type': 'user', 'message': {'content': [
+                    dict({'type': 'tool_result', 'content': 'ok'}, **({'tool_use_id': i} if i else {}))
+                    for i in result_ids]}},
+                {'type': 'result', 'subtype': 'success', 'is_error': False, 'permission_denials': [],
+                 'result': 'done'}]
+            return tmod.parse_claude(json.dumps(e) for e in events)
+        self.assertTrue(trace(['a', 'b'], ['a', 'b'])['complete'])
+        self.assertEqual(trace([None, None], [None])['reason'], 'unanswered-tool-call')
+        self.assertEqual(trace(['a', 'a'], ['a'])['reason'], 'unanswered-tool-call')
+        self.assertTrue(trace(['a', 'a'], ['a', 'a'])['complete'])
 
     def test_error_result_is_cli_error(self):
         result = claude('claude_cli_error.jsonl')
@@ -136,29 +159,40 @@ class CodexFiredTest(unittest.TestCase):
 
     def test_only_reads_of_skill_md_fire(self):
         cases = {
-            "/bin/zsh -lc 'cat .agents/skills/pirate-greeting/SKILL.md'": [SKILL],
-            "/bin/zsh -lc \"head -n 40 /tmp/r/.claude/skills/pirate-greeting/SKILL.md\"": [SKILL],
-            "/bin/zsh -lc 'sed -n 1,80p .agents/skills/team/pirate-greeting/SKILL.md'": [SKILL],
-            "/bin/zsh -lc 'cd /tmp/r && cat skills/pirate-greeting/SKILL.md | head'": [SKILL],
-            "/bin/zsh -lc 'grep -rn pirate .agents/skills/pirate-greeting'": [],
-            "/bin/zsh -lc 'grep -n Ahoy .agents/skills/pirate-greeting/SKILL.md'": [],
-            "/bin/zsh -lc 'ls .agents/skills/pirate-greeting/SKILL.md'": [],
-            "/bin/zsh -lc 'cat .agents/skills/pirate-greeting/README.md'": [],
-            "/bin/zsh -lc 'cat docs/SKILL.md'": [],
-            "/bin/zsh -lc 'echo skills/pirate-greeting/SKILL.md'": [],
+            "zsh -lc 'cat .agents/skills/pirate-greeting/SKILL.md'": [SKILL],
+            "zsh -lc \"head -n 40 work/.claude/skills/pirate-greeting/SKILL.md\"": [SKILL],
+            "zsh -lc 'sed -n 1,80p .agents/skills/team/pirate-greeting/SKILL.md'": [SKILL],
+            "zsh -lc 'cd work && cat skills/pirate-greeting/SKILL.md | head'": [SKILL],
+            "zsh -lc 'dd if=.agents/skills/pirate-greeting/SKILL.md status=none'": [SKILL],
+            "zsh -lc 'grep -rn pirate .agents/skills/pirate-greeting'": [],
+            "zsh -lc 'grep -n Ahoy .agents/skills/pirate-greeting/SKILL.md'": [],
+            "zsh -lc 'ls .agents/skills/pirate-greeting/SKILL.md'": [],
+            "zsh -lc 'cat .agents/skills/pirate-greeting/README.md'": [],
+            "zsh -lc 'cat docs/SKILL.md'": [],
+            "zsh -lc 'echo skills/pirate-greeting/SKILL.md'": [],
         }
         for command, expected in cases.items():
             with self.subTest(command=command):
                 self.assertEqual(tmod.parse_codex(codex_command(command))['fired'], expected)
 
-    def test_failed_read_does_not_fire(self):
-        trace = codex_command("/bin/zsh -lc 'cat .agents/skills/pirate-greeting/SKILL.md'", 'failed', 1)
+    def test_failed_read_still_fires(self):
+        trace = codex_command("zsh -lc 'cat .agents/skills/pirate-greeting/SKILL.md'", 'failed', 1)
         result = tmod.parse_codex(trace)
-        self.assertEqual(result['fired'], [])
+        self.assertEqual(result['fired'], [SKILL])
         self.assertTrue(result['complete'])
 
+    def test_unanswered_read_fires_but_is_incomplete(self):
+        result = codex('codex_unanswered.jsonl')
+        self.assertEqual(result['fired'], [SKILL])
+        self.assertEqual(result['reason'], 'unanswered-tool-call')
+
+    def test_command_as_argument_list_fires(self):
+        events = [json.loads(l) for l in codex_command('x')]
+        events[3]['item']['command'] = ['bash', '-lc', 'tail -n 5 .agents/skills/pirate-greeting/SKILL.md']
+        self.assertEqual(tmod.parse_codex(json.dumps(e) for e in events)['fired'], [SKILL])
+
     def test_parsed_read_action_fires(self):
-        trace = [json.loads(l) for l in codex_command("/bin/zsh -lc 'true'")]
+        trace = [json.loads(l) for l in codex_command("zsh -lc 'true'")]
         trace[3]['item']['command_actions'] = [
             {'type': 'read', 'name': 'SKILL.md', 'path': '.agents/skills/pirate-greeting/SKILL.md'}]
         self.assertEqual(tmod.parse_codex(json.dumps(e) for e in trace)['fired'], [SKILL])
@@ -166,7 +200,7 @@ class CodexFiredTest(unittest.TestCase):
 
 class CodexCompleteTest(unittest.TestCase):
     def test_declined_command_is_permission_denied(self):
-        trace = codex_command("/bin/zsh -lc 'touch out.txt'", 'declined', None)
+        trace = codex_command("zsh -lc 'touch out.txt'", 'declined', None)
         result = tmod.parse_codex(trace)
         self.assertFalse(result['complete'])
         self.assertEqual(result['reason'], 'permission-denied')
@@ -181,8 +215,14 @@ class CodexCompleteTest(unittest.TestCase):
         self.assertFalse(result['complete'])
         self.assertEqual(result['reason'], 'unanswered-tool-call')
 
+    def test_started_item_without_id_is_unanswered(self):
+        events = [json.loads(l) for l in codex_command("zsh -lc 'true'")]
+        events.insert(2, {'type': 'item.started', 'item': {'type': 'command_execution', 'command': 'ls'}})
+        result = tmod.parse_codex(json.dumps(e) for e in events)
+        self.assertEqual(result['reason'], 'unanswered-tool-call')
+
     def test_turn_failed_is_cli_error(self):
-        trace = codex_command("/bin/zsh -lc 'true'")[:-1] + [json.dumps({'type': 'turn.failed',
+        trace = codex_command("zsh -lc 'true'")[:-1] + [json.dumps({'type': 'turn.failed',
                                                                            'error': {'message': 'x'}})]
         result = tmod.parse_codex(trace)
         self.assertEqual((result['complete'], result['reason']), (False, 'cli-error'))
@@ -261,6 +301,12 @@ class GradeTest(unittest.TestCase):
         self.assertNotIn('/' + 'Users' + '/', prompt)
         self.assertNotIn('/' + 'home' + '/', prompt)
         self.assertNotIn('someone', prompt)
+
+    def test_long_expectation_is_kept_whole(self):
+        expectation = 'The reply mentions ' + ' and '.join('item %d' % i for i in range(200)) + ' at the end'
+        call = FakeCall('{"results": [{"index": 1, "pass": true}]}')
+        gmod.grade(claude('claude_fired.jsonl'), [expectation], call)
+        self.assertIn(expectation, call.prompts[0])
 
     def test_prompt_is_trimmed_to_the_end_of_a_long_transcript(self):
         trace = claude('claude_fired.jsonl')

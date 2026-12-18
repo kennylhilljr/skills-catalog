@@ -23,7 +23,6 @@ import json
 import re
 
 TRANSCRIPT_MAX = 12000
-EXPECTATION_MAX = 500
 EVIDENCE_MAX = 300
 
 PASS = 'pass'
@@ -59,7 +58,7 @@ def build_prompt(trace, expectations):
         'Expectations:',
     ]
     for number, expectation in enumerate(expectations, 1):
-        lines.append('%d. %s' % (number, scrub_paths(str(expectation))[:EXPECTATION_MAX]))
+        lines.append('%d. %s' % (number, scrub_paths(str(expectation))))
     lines += [
         '',
         'Transcript:',
