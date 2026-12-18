@@ -4,7 +4,7 @@
 
 Every agent skill Kenny writes lives here, once. Each one is a `SKILL.md` folder that Claude Code and Codex both read. Bots pull the catalog at a pinned commit, and a freshness bot checks that each skill still works as the tools around it change.
 
-Status: M1 (the catalog and its validation CI) and M4 (the MCP server) are done. M2 (the freshness bot) is built and waits on owner setup and its nightly gate. M3 (the canary consumer) is in progress: the canary has the submodule, and its smoke check and canary run remain. Every pull request must pass the `gate` check: lint, scrub, the catalog manifest check and `skills-ref`, all run with main's tools and posted by a dedicated GitHub App.
+Status: M1 (the catalog and its validation CI), M2 (the freshness bot), M3 (the canary consumer) and M4 (the MCP server) are done. Every pull request must pass the `gate` check: lint, scrub, the catalog manifest check and `skills-ref`, all run with main's tools and posted by a dedicated GitHub App.
 
 ## What is in the catalog
 
@@ -53,8 +53,8 @@ Two more sit outside that line. `sdd-triage` classifies support work by severity
 | Milestone | Scope | State |
 | --- | --- | --- |
 | M1 | The catalog and its validation CI | Done |
-| M2 | Freshness bot, static checks, upstream watch and alerting | Built; owner setup and the nightly gate pending |
-| M3 | Submodule rollout to one canary consumer | In progress |
+| M2 | Freshness bot, static checks, upstream watch and alerting | Done |
+| M3 | Submodule rollout to one canary consumer | Done |
 | M4 | The MCP server | Done |
 | M5 | Bump-PR automation, and joining the iwb pipeline | Planned |
 | M6 | Behavioral evals for Claude and Codex | Planned |
