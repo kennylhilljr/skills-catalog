@@ -226,8 +226,10 @@ def _storm(folded, day, table, open_by_fp, closed_by_fp, issues, actions, raised
         number = closed[1]['number']
         actions.append({'op': 'reopen', 'fingerprint': fp, 'number': number})
         actions.append({'op': 'comment', 'fingerprint': fp, 'number': number,
-                        'body': 'Storm raised again in run ' + run_id + ':\n\n' + evidence})
-        table[fp] = _new_entry(kind, subject, number, sha, now_iso)
+                        'body': 'Storm raised again in run ' + run_id + ':\n\n' + evidence,
+                        'alert_evidence_sha': sha})
+        # No hash until the comment landed: a failed one is posted next run.
+        table[fp] = _new_entry(kind, subject, number, '', None)
         issues['storm_issue'] = number
         fresh[fp] = 'reopened'
         return
@@ -326,8 +328,10 @@ def plan_alerts(alerts, open_issues, closed_issues, state, run_id, now, scope=No
             actions.append({'op': 'comment', 'fingerprint': fp, 'number': number,
                             'body': 'Raised again in run ' + run_id + ' within 7 days of closing, '
                                     'so this issue is reopened instead of opening a new one.\n\n'
-                                    '## Evidence\n\n' + alert.get('evidence', '')})
-            table[fp] = _new_entry(alert['kind'], alert['subject'], number, sha, now_iso)
+                                    '## Evidence\n\n' + alert.get('evidence', ''),
+                            'alert_evidence_sha': sha})
+            # No hash until the comment landed: a failed one is posted next run.
+            table[fp] = _new_entry(alert['kind'], alert['subject'], number, '', None)
             fresh[fp] = 'reopened'
             continue
 
