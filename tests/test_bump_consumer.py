@@ -291,7 +291,50 @@ class UpdateTests(BumpConsumerTestCase):
                 self.update(T_ADD)
         self.assertEqual(str(caught.exception),
                          'bump change set too wide: stray.txt')
-        os.unlink(os.path.join(self.consumer, 'stray.txt'))
+        self.assertFalse(os.path.lexists(
+            os.path.join(self.consumer, 'stray.txt')))
+        self.assertEqual(self.state(), before)
+
+    def run_with_side_effect(self, tag, effect):
+        real = bump.run_link_consumer
+
+        def run(root, *args):
+            real(root, *args)
+            if not args:
+                effect(root)
+        with unittest.mock.patch.object(bump, 'run_link_consumer', run):
+            with self.assertRaises(bump.BumpError) as caught:
+                self.update(tag)
+        return str(caught.exception)
+
+    def test_edit_to_tracked_file_is_too_wide_and_restored(self):
+        def edit(root):
+            with open(os.path.join(root, 'README.md'), 'a') as handle:
+                handle.write('changed\n')
+        before = self.state()
+        self.assertEqual(self.run_with_side_effect(T_ADD, edit),
+                         'bump change set too wide: README.md')
+        self.assertEqual(self.state(), before)
+        with open(os.path.join(self.consumer, 'README.md')) as handle:
+            self.assertEqual(handle.read(), 'consumer\n')
+
+    def test_removing_a_project_link_is_too_wide(self):
+        # A project's own link under .claude/skills is not a shared link,
+        # so a bump may never remove it, even for a name the tag lacks.
+        os.makedirs(os.path.join(self.consumer, 'docs', 'own'))
+        with open(os.path.join(self.consumer, 'docs', 'own', 'SKILL.md'),
+                  'w') as handle:
+            handle.write('own\n')
+        os.symlink('../../docs/own',
+                   os.path.join(self.consumer, '.claude/skills/own'))
+        git(self.consumer, 'add', '-A')
+        git(self.consumer, 'commit', '-q', '-m', 'own link')
+        before = self.state()
+        self.assertEqual(
+            self.run_with_side_effect(
+                T_CONTENT,
+                lambda root: os.unlink(os.path.join(root, '.claude/skills/own'))),
+            'bump change set too wide: .claude/skills/own')
         self.assertEqual(self.state(), before)
 
     def test_real_folder_under_shared_name_is_too_wide(self):
@@ -329,12 +372,12 @@ class UpdateTests(BumpConsumerTestCase):
 class FetchArgvTests(unittest.TestCase):
 
     def test_production_fetch_argv_carries_protocol_flags_exactly(self):
-        argv = bump.fetch_argv('/c/.agents/skills/shared', T1, bump.CATALOG_URL)
+        argv = bump.fetch_argv('consumer/.agents/skills/shared', T1, bump.CATALOG_URL)
         self.assertEqual(argv, [
             'git', '-c', 'core.hooksPath=/dev/null',
             '-c', 'submodule.recurse=false',
             '-c', 'protocol.file.allow=never', '-c', 'protocol.ext.allow=never',
-            '-C', '/c/.agents/skills/shared', 'fetch', '--quiet',
+            '-C', 'consumer/.agents/skills/shared', 'fetch', '--quiet',
             '--depth', '1', '--no-tags', '--no-recurse-submodules',
             '--no-write-fetch-head',
             'https://github.com/kennylhilljr/skills-catalog.git',

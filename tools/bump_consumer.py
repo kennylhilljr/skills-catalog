@@ -20,9 +20,9 @@ that holds the catalog as a submodule at `.agents/skills/shared`, `update()`:
    into `.held/`, a `zz-canary` link or a real file under a shared name
    stops the run with `bump change set too wide: <path>` (INV-8).
 
-On any error the consumer is put back as it was: index, links and submodule
-checkout. A path the consumer already had changed before the run is never
-touched. `update()` makes no commit, no push and no network call other than
+The consumer must be clean before the run (no staged, unstaged or untracked
+change), so on any error it is put back exactly: index, working tree,
+submodule checkout. `update()` makes no commit, no push and no network call other than
 the tag fetch. With `dry_run=True` it reports the change set and then puts
 the consumer back.
 
@@ -45,7 +45,8 @@ PROG = 'bump_consumer'
 CATALOG_URL = 'https://github.com/kennylhilljr/skills-catalog.git'
 SHARED = '.agents/skills/shared'
 LINKS = '.claude/skills'
-TARGET_PREFIX = '../../.agents/skills/shared/skills/'
+SHARED_LINK_PREFIX = '../../.agents/skills/shared/'
+TARGET_PREFIX = SHARED_LINK_PREFIX + 'skills/'
 PROTOCOL_FLAGS = ('-c', 'protocol.file.allow=never',
                   '-c', 'protocol.ext.allow=never')
 # Every git call: no hooks from the consumer or the submodule, no recursion.
@@ -150,7 +151,7 @@ def changed_paths(root):
 
 
 def staged_entries(root):
-    """(status, path, old mode, new mode, new sha) per staged change."""
+    """(status, path, old mode, new mode, old sha, new sha) per change."""
     out = git(root, 'diff', '--cached', '--raw', '-z', '--no-renames',
               '--no-abbrev', 'HEAD').stdout
     items = out.split('\0')
@@ -160,7 +161,7 @@ def staged_entries(root):
         if len(meta) < 5:
             continue
         entries.append((meta[4][0], items[i + 1], meta[0], meta[1],
-                        meta[3]))
+                        meta[2], meta[3]))
     return entries
 
 
@@ -170,7 +171,7 @@ def verify(root, new_commit, names):
         if path != SHARED and not path.startswith(LINKS + '/'):
             raise BumpError('bump change set too wide: ' + path)
     paths = []
-    for status, path, old_mode, mode, sha in staged_entries(root):
+    for status, path, old_mode, mode, old_sha, sha in staged_entries(root):
         paths.append(path)
         if path == SHARED:
             if status != 'M' or mode != GITLINK_MODE or sha != new_commit:
@@ -180,8 +181,11 @@ def verify(root, new_commit, names):
         if not name or '/' in name:
             raise BumpError('bump change set too wide: ' + path)
         if status == 'D':
-            # A removed link for a name the tag no longer delivers.
-            if name in names or old_mode != SYMLINK_MODE:
+            # A removed link into the submodule, for a name the tag no
+            # longer delivers; a project's own link is never removed.
+            if name in names or old_mode != SYMLINK_MODE or not git(
+                    root, 'cat-file', 'blob', old_sha
+            ).stdout.startswith(SHARED_LINK_PREFIX):
                 raise BumpError('bump change set too wide: ' + path)
             continue
         if name not in names or mode != SYMLINK_MODE:
@@ -218,7 +222,13 @@ def run_link_consumer(root, *args):
 
 
 class Rollback:
-    """Puts the consumer back: index, links, submodule checkout, fetch ref."""
+    """Puts the consumer back as the clean HEAD it was before the run.
+
+    `update()` starts only from a tree with no staged, unstaged or untracked
+    change, so restoring the whole tree to HEAD and removing every untracked
+    file undoes anything the run (including the tag's tool) wrote, and
+    touches nothing the consumer had before. Ignored files are left alone.
+    """
 
     def __init__(self, root, old_commit):
         self.root = root
@@ -226,21 +236,18 @@ class Rollback:
         self.old_commit = old_commit
         head = git(self.sub, 'symbolic-ref', '-q', 'HEAD', check=False)
         self.branch = head.stdout.strip() if head.returncode == 0 else None
-        self.tracked_links = bool(
-            git(root, 'ls-files', '--', LINKS).stdout.strip())
 
     def __call__(self):
         root = self.root
-        git(root, 'reset', '-q', '--', SHARED, LINKS, check=False)
-        if self.tracked_links:
-            git(root, 'checkout', '-q', 'HEAD', '--', LINKS, check=False)
-        git(root, 'clean', '-fdq', '--', LINKS, check=False)
+        git(root, 'reset', '-q', '--hard', 'HEAD', check=False)
+        git(root, 'clean', '-fdq', check=False)
         if self.branch:
             git(self.sub, 'checkout', '-q', '--force',
                 self.branch[len('refs/heads/'):], check=False)
         else:
             git(self.sub, 'checkout', '-q', '--force', '--detach',
                 self.old_commit, check=False)
+        git(self.sub, 'clean', '-fdq', check=False)
         git(self.sub, 'update-ref', '-d', 'refs/bump-consumer/tag',
             check=False)
 
