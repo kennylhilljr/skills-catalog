@@ -363,6 +363,7 @@ def lock_held(path, platform=None):
 
 PRBOT_NAMES = ('prbot', 'prbot.py')
 PRBOT_REVIEW_COMMANDS = ('review', 'watch')
+LAUNCH_WRAPPERS = ('env', 'caffeinate', 'nice', 'nohup', 'arch', 'time')
 
 
 def list_processes(run=subprocess.run):
@@ -383,10 +384,17 @@ def prbot_review_running(processes):
     """
     for line in processes:
         args = line.split()
-        # prbot is the program, or the script of an interpreter (`python3 prbot review 12`)
-        start = 1 if args and os.path.basename(args[0]).startswith('python') else 0
-        if len(args) > start + 1 and os.path.basename(args[start]) in PRBOT_NAMES \
-                and args[start + 1] in PRBOT_REVIEW_COMMANDS:
+        # prbot is the program, after any launch wrappers (`env`, `caffeinate`, `nice`) and an
+        # interpreter with its flags (`python3 -u prbot review 12`); `rg prbot review` is not
+        i = 0
+        while i < len(args) and (os.path.basename(args[i]) in LAUNCH_WRAPPERS or '=' in args[i]
+                                 or (i > 0 and args[i].startswith('-'))):
+            i += 1
+        if i < len(args) and os.path.basename(args[i]).startswith('python'):
+            i += 1
+            while i < len(args) and args[i].startswith('-'):
+                i += 1
+        if i + 1 < len(args) and os.path.basename(args[i]) in PRBOT_NAMES and args[i + 1] in PRBOT_REVIEW_COMMANDS:
             return True
     return False
 
@@ -467,7 +475,10 @@ def days_queued(state, name, now):
     entry = _view(state)['queue'].get(name)
     if not isinstance(entry, dict) or not entry.get('since'):
         return None
-    since = datetime.date.fromisoformat(entry['since'])
+    try:
+        since = datetime.date.fromisoformat(entry['since'])
+    except (TypeError, ValueError):
+        return QUEUE_ALERT_DAYS  # a damaged day: alert rather than wait forever or stop the pass
     return (smod.require_utc(now).date() - since).days
 
 

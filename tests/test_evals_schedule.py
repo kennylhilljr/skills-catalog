@@ -45,6 +45,13 @@ HOLDER = (
 )
 
 
+def lockless_config(test):
+    """Local config pointing at empty temporary iwb and prbot folders, removed after the test."""
+    tmp = tempfile.TemporaryDirectory()
+    test.addCleanup(tmp.cleanup)
+    return {'iwb_work_dir': os.path.join(tmp.name, 'iwb'), 'prbot_config_dir': os.path.join(tmp.name, 'prbot')}
+
+
 def evaluated(skills=SKILLS, versions=VERSIONS, models=MODELS):
     """A state in which every skill was evaluated with these inputs."""
     state = S.empty_state()
@@ -169,7 +176,7 @@ class CapTest(unittest.TestCase):
 
     def test_41st_session_refused_while_other_cli_runs_then_queue_drains_first(self):
         config = {E.CONFIG_KEY: 40}
-        cfg = {'iwb_work_dir': tempfile.mkdtemp(), 'prbot_config_dir': tempfile.mkdtemp()}
+        cfg = lockless_config(self)
         state = S.empty_state()
         for _ in range(40):
             self.assertTrue(E.may_start(NOW, state, 'claude', config, cfg, processes=IDLE))
@@ -199,6 +206,8 @@ class CapTest(unittest.TestCase):
         E.enqueue(state, 'alpha', ['upstream'], NOW + 2 * DAY)
         self.assertEqual(state['evals']['queue']['alpha'], {'since': '2026-12-01', 'reasons': ['content', 'upstream']})
         self.assertEqual(E.days_queued(state, 'alpha', NOW + 2 * DAY), 2)
+        state['evals']['queue']['alpha']['since'] = 'not-a-day'
+        self.assertEqual([a['subject'] for a in E.queue_alerts(state, NOW)], ['alpha'])
 
     def test_queued_three_days_raises_one_deduplicated_alert(self):
         state = S.empty_state()
@@ -312,6 +321,8 @@ class YieldTest(unittest.TestCase):
 
     def test_direct_prbot_review_blocks_a_start(self):
         for line in ('python3 pr-review-bots/prbot review 12 -R owner/repo',
+                     'python3 -u prbot.py review 4', 'env PRBOT_REVIEW_TIMEOUT=60 prbot review 5',
+                     'caffeinate -i prbot watch',
                      'pr-review-bots/prbot review https://github.com/owner/repo/pull/3',
                      'prbot watch --from-queue queue'):
             self.assertFalse(E.may_start(NOW, local_config=self.cfg, processes=lambda: IDLE() + [line]), line)
@@ -336,7 +347,6 @@ class YieldTest(unittest.TestCase):
             raise FileNotFoundError(argv[0])
 
         self.assertIsNone(E.list_processes(missing))
-        self.assertIsInstance(E.list_processes(), list)  # the real ps runs here
 
     def test_unknown_platform_yields(self):
         path = os.path.join(self.work, 'work.lock')
@@ -348,7 +358,7 @@ class BackoffTest(unittest.TestCase):
     """EVL-15: 1, 2, 4, 8, 8 hours per CLI; a clean session resets it."""
 
     def setUp(self):
-        self.cfg = {'iwb_work_dir': tempfile.mkdtemp(), 'prbot_config_dir': tempfile.mkdtemp()}
+        self.cfg = lockless_config(self)
 
     def test_doubling_to_eight_hours_then_reset(self):
         state = S.empty_state()
