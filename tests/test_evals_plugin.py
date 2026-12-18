@@ -292,8 +292,8 @@ class PluginEvalTest(unittest.TestCase):
         self.assertEqual(plugin_eval.evidence(state, 'beta'), [])
         self.assertEqual(plugin_eval.evidence({}, 'agent-debug'), [])
         for line in lines:
-            self.assertNotIn('—', line)
-            self.assertNotIn('–', line)
+            self.assertNotIn('\u2014', line)
+            self.assertNotIn('\u2013', line)
 
     def test_unavailable_run_stores_nothing(self):
         self.configure(version='2.1.268')
