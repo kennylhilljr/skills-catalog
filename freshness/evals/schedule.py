@@ -10,7 +10,7 @@ State section, `state["evals"]`::
 
     skills[name] = {"hash": str, "cli": {cli: version}, "models": {cli: model},
                     "at": iso}                 # the inputs of the last eval
-    runs[name] = {"trigger": key, "cases": {case_id: int}}
+    runs[name][trigger] = {"seq": int, "cases": {case_id: int}}   # last TRIGGERS_KEPT
     queue[name] = {"since": "YYYY-MM-DD", "reasons": [reason]}
     sessions = {"day": "YYYY-MM-DD", "started": {cli: int}}
     backoff[cli] = {"hours": int, "until": iso}
@@ -73,6 +73,7 @@ CLIS = ('claude', 'codex')
 CONFIG_KEY = 'eval_sessions_per_cli_per_day'
 DEFAULT_SESSIONS_PER_CLI_PER_DAY = 40
 CASE_RUNS_PER_TRIGGER = 3
+TRIGGERS_KEPT = 32
 QUEUE_ALERT_DAYS = 3
 ALERT_KIND = 'eval-queue'
 BACKOFF_FIRST_HOURS = 1
@@ -190,23 +191,39 @@ def trigger_key(content_hash, cli_versions, models, upstream=None):
     return hashlib.sha256(json.dumps(doc, sort_keys=True).encode('utf-8')).hexdigest()
 
 
+def _trigger_entry(state, name, trigger):
+    runs = _view(state)['runs'].get(name)
+    entry = runs.get(trigger) if isinstance(runs, dict) else None
+    return entry if isinstance(entry, dict) else None
+
+
 def case_runs_left(state, name, case_id, trigger):
     """How many more times `case_id` of `name` may run for `trigger` (0 to CASE_RUNS_PER_TRIGGER). Pure."""
-    entry = _view(state)['runs'].get(name)
-    if not isinstance(entry, dict) or entry.get('trigger') != trigger:
-        return CASE_RUNS_PER_TRIGGER
-    used = int((entry.get('cases') or {}).get(case_id) or 0)
+    entry = _trigger_entry(state, name, trigger)
+    used = int(((entry or {}).get('cases') or {}).get(case_id) or 0)
     return max(0, CASE_RUNS_PER_TRIGGER - used)
 
 
 def record_case_run(state, name, case_id, trigger):
-    """Count one run of `case_id` for `trigger`; a new trigger starts the counts again. Returns runs left."""
+    """Count one run of `case_id` for `trigger`; returns runs left.
+
+    Counts are kept per trigger, so a trigger seen again after another one
+    (a CLI version rolled back, an upstream finding named twice) gets no
+    fresh runs. The `TRIGGERS_KEPT` most recent triggers of a skill are kept.
+    """
     if case_runs_left(state, name, case_id, trigger) <= 0:
         raise ValueError('case already ran %d times for this trigger' % CASE_RUNS_PER_TRIGGER)
     runs = section(state)['runs']
-    entry = runs.get(name)
-    if not isinstance(entry, dict) or entry.get('trigger') != trigger:
-        entry = runs[name] = {'trigger': trigger, 'cases': {}}
+    triggers = runs.get(name)
+    if not isinstance(triggers, dict):
+        triggers = runs[name] = {}
+    entry = triggers.get(trigger)
+    if not isinstance(entry, dict):
+        seqs = [int(e.get('seq') or 0) for e in triggers.values() if isinstance(e, dict)]
+        entry = triggers[trigger] = {'seq': max(seqs, default=0) + 1, 'cases': {}}
+        for old in sorted(triggers, key=lambda k: int((triggers[k] or {}).get('seq') or 0)
+                          if isinstance(triggers[k], dict) else 0)[:-TRIGGERS_KEPT]:
+            del triggers[old]
     cases = entry.setdefault('cases', {})
     cases[case_id] = int(cases.get(case_id) or 0) + 1
     return CASE_RUNS_PER_TRIGGER - cases[case_id]
@@ -360,12 +377,17 @@ def list_processes(run=subprocess.run):
 
 
 def prbot_review_running(processes):
-    """True if a command line runs `prbot review` or `prbot watch` (a direct review takes no lock)."""
+    """True if a command line runs `prbot review` or `prbot watch` (a direct review takes no lock).
+
+    Only the program itself counts, so `rg prbot review` does not block.
+    """
     for line in processes:
         args = line.split()
-        for i, arg in enumerate(args[:-1]):
-            if os.path.basename(arg) in PRBOT_NAMES and args[i + 1] in PRBOT_REVIEW_COMMANDS:
-                return True
+        # prbot is the program, or the script of an interpreter (`python3 prbot review 12`)
+        start = 1 if args and os.path.basename(args[0]).startswith('python') else 0
+        if len(args) > start + 1 and os.path.basename(args[start]) in PRBOT_NAMES \
+                and args[start + 1] in PRBOT_REVIEW_COMMANDS:
+            return True
     return False
 
 

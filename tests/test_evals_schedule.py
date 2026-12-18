@@ -34,7 +34,7 @@ SKILLS = {'alpha': 'a' * 64, 'beta': 'b' * 64}
 
 
 def IDLE():
-    return ['/sbin/launchd', 'python3 -m freshness.run --half mac']
+    return ['launchd', 'python3 -m freshness.run --half mac']
 
 HOLDER = (
     'import fcntl, sys, time\n'
@@ -142,6 +142,20 @@ class CapTest(unittest.TestCase):
         self.assertEqual(E.case_runs_left(state, 'alpha', 'positive-1', hit), 0)
         other = E.trigger_key('a' * 64, VERSIONS, MODELS, upstream='finding-2')
         self.assertEqual(E.case_runs_left(state, 'alpha', 'positive-1', other), 3)
+
+    def test_trigger_seen_again_after_another_gets_no_fresh_runs(self):
+        state = S.empty_state()
+        a = E.trigger_key('a' * 64, VERSIONS, MODELS)
+        b = E.trigger_key('a' * 64, dict(VERSIONS, codex='0.61.0'), MODELS)
+        for _ in range(3):
+            E.record_case_run(state, 'alpha', 'positive-1', a)
+        E.record_case_run(state, 'alpha', 'positive-1', b)
+        self.assertEqual(E.case_runs_left(state, 'alpha', 'positive-1', a), 0)  # A, B, A
+        self.assertEqual(E.case_runs_left(state, 'alpha', 'positive-1', b), 2)
+        for n in range(E.TRIGGERS_KEPT):
+            E.record_case_run(state, 'alpha', 'positive-1', 'k%d' % n)
+        self.assertEqual(len(state['evals']['runs']['alpha']), E.TRIGGERS_KEPT)
+        self.assertNotIn(a, state['evals']['runs']['alpha'])
 
     def test_config_default_and_file(self):
         self.assertEqual(E.session_cap({}), 40)
@@ -297,12 +311,13 @@ class YieldTest(unittest.TestCase):
         self.assertTrue(E._held_linux(st, os.path.join(self.tmp.name, 'no-such-file')))
 
     def test_direct_prbot_review_blocks_a_start(self):
-        for line in ('python3 /opt/pr-review-bots/prbot review 12 -R owner/repo',
-                     '/opt/pr-review-bots/prbot review https://github.com/owner/repo/pull/3',
-                     'prbot watch --from-queue /tmp/q'):
+        for line in ('python3 pr-review-bots/prbot review 12 -R owner/repo',
+                     'pr-review-bots/prbot review https://github.com/owner/repo/pull/3',
+                     'prbot watch --from-queue queue'):
             self.assertFalse(E.may_start(NOW, local_config=self.cfg, processes=lambda: IDLE() + [line]), line)
             self.assertEqual(E.blocker(NOW, local_config=self.cfg, processes=lambda: [line]), 'running: prbot review')
-        for line in ('vim prbot', 'prbot register claude', 'grep review prbot', 'less /opt/prbot-review.log'):
+        for line in ('vim prbot', 'prbot register claude', 'grep review prbot', 'rg prbot review',
+                     'less prbot-review.log'):
             self.assertTrue(E.may_start(NOW, local_config=self.cfg, processes=lambda: [line]), line)
         self.assertFalse(E.may_start(NOW, local_config=self.cfg, processes=lambda: None))
 
