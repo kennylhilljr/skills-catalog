@@ -215,18 +215,21 @@ def _storm(folded, day, table, open_by_fp, closed_by_fp, issues, actions, raised
         # so a held-back list would never be posted. Each comment lists
         # distinct alerts, at most one per run.
         if entry['evidence_sha'] != sha:
+            # The hash moves only once the comment landed
+            # (`acknowledge_alert_evidence`), so a failed one is planned again.
             actions.append({'op': 'comment', 'fingerprint': fp, 'number': number,
-                            'body': 'More alerts folded into this storm in run ' + run_id + ':\n\n' + evidence})
-            entry['evidence_sha'] = sha
-            entry['last_comment_at'] = now_iso
+                            'body': 'More alerts folded into this storm in run ' + run_id + ':\n\n' + evidence,
+                            'alert_evidence_sha': sha})
         return
     closed = closed_by_fp.get(fp)
     if closed and now - closed[0] < REOPEN_WINDOW:
         number = closed[1]['number']
         actions.append({'op': 'reopen', 'fingerprint': fp, 'number': number})
         actions.append({'op': 'comment', 'fingerprint': fp, 'number': number,
-                        'body': 'Storm raised again in run ' + run_id + ':\n\n' + evidence})
-        table[fp] = _new_entry(kind, subject, number, sha, now_iso)
+                        'body': 'Storm raised again in run ' + run_id + ':\n\n' + evidence,
+                        'alert_evidence_sha': sha})
+        # No hash until the comment landed: a failed one is posted next run.
+        table[fp] = _new_entry(kind, subject, number, '', None)
         issues['storm_issue'] = number
         fresh[fp] = 'reopened'
         return
@@ -312,9 +315,8 @@ def plan_alerts(alerts, open_issues, closed_issues, state, run_id, now, scope=No
             entry['clean_runs'] = []
             if entry['evidence_sha'] != sha and _elapsed(entry.get('last_comment_at'), now, COOLDOWN):
                 actions.append({'op': 'comment', 'fingerprint': fp, 'number': number,
-                                'body': 'Evidence changed in run ' + run_id + ':\n\n' + alert.get('evidence', '')})
-                entry['evidence_sha'] = sha
-                entry['last_comment_at'] = now_iso
+                                'body': 'Evidence changed in run ' + run_id + ':\n\n' + alert.get('evidence', ''),
+                                'alert_evidence_sha': sha})
             if entry.get('announced') and _elapsed(entry.get('last_reminder_at'), now, COOLDOWN):
                 reminders.append(fp)
             continue
@@ -326,8 +328,10 @@ def plan_alerts(alerts, open_issues, closed_issues, state, run_id, now, scope=No
             actions.append({'op': 'comment', 'fingerprint': fp, 'number': number,
                             'body': 'Raised again in run ' + run_id + ' within 7 days of closing, '
                                     'so this issue is reopened instead of opening a new one.\n\n'
-                                    '## Evidence\n\n' + alert.get('evidence', '')})
-            table[fp] = _new_entry(alert['kind'], alert['subject'], number, sha, now_iso)
+                                    '## Evidence\n\n' + alert.get('evidence', ''),
+                            'alert_evidence_sha': sha})
+            # No hash until the comment landed: a failed one is posted next run.
+            table[fp] = _new_entry(alert['kind'], alert['subject'], number, '', None)
             fresh[fp] = 'reopened'
             continue
 
@@ -387,6 +391,30 @@ def plan_alerts(alerts, open_issues, closed_issues, state, run_id, now, scope=No
     if announce:
         actions.extend(_plan_ops(new, table, open_by_fp, fresh, reminders, now_iso))
     return _scrub_actions(actions), new
+
+
+def acknowledge_alert_evidence(state, actions, results, now):
+    """Record an alert's new evidence hash once its comment landed (FRS-24, FRS-25).
+
+    `plan_alerts` puts the new hash on an "Evidence changed" or storm
+    comment as `alert_evidence_sha` and leaves the entry alone. `results`
+    come from `GitHub.apply`, one per action, in order. Only a successful
+    comment for the same fingerprint moves the hash and starts the comment
+    cooldown, so a failed or missing comment is planned again on the next run.
+    """
+    table = state.setdefault('alerts', {})
+    now_iso = smod.iso(smod.require_utc(now))
+    for action, result in zip(actions, results):
+        sha = action.get('alert_evidence_sha') if isinstance(action, dict) else None
+        if not sha or action.get('op') != 'comment' or not isinstance(result, dict):
+            continue
+        fp = action.get('fingerprint')
+        if result.get('op') != 'comment' or result.get('fingerprint') != fp or result.get('ok') is not True:
+            continue
+        entry = table.get(fp)
+        if isinstance(entry, dict):
+            entry['evidence_sha'] = sha
+            entry['last_comment_at'] = now_iso
 
 
 def dwell_state_of(subject):

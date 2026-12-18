@@ -1368,6 +1368,7 @@ class Run:
                 record['evidence_sha'] = sha
             else:
                 table[fp] = {'evidence_sha': sha}
+        amod.acknowledge_alert_evidence(self.state, actions, results, self.now)
 
     def keep_upstream_edges(self):
         """Undo this run's upstream bookkeeping when its findings were not delivered.
