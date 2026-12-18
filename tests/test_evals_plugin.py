@@ -340,5 +340,17 @@ class PluginEvalTest(unittest.TestCase):
         self.assertEqual(state['evals'][plugin_eval.STATE_KEY], {})
 
 
+    def test_planned_sessions_match_what_build_plugin_writes(self):
+        built = plugin_eval.build_plugin(os.path.join(self.tmp, 'plugin'), self.catalog, 'agent-debug', runs=2)
+        self.assertEqual(plugin_eval.planned_sessions(self.catalog, 'agent-debug', runs=2),
+                         len(built['cases']) * 2 * 2)
+        self.assertEqual(plugin_eval.planned_sessions(self.catalog, 'agent-debug'), 3 * plugin_eval.DEFAULT_RUNS * 2)
+
+    def test_planned_sessions_writes_nothing(self):
+        before = sorted(os.listdir(self.tmp))
+        plugin_eval.planned_sessions(self.catalog, 'agent-debug')
+        self.assertEqual(sorted(os.listdir(self.tmp)), before)
+
+
 if __name__ == '__main__':
     unittest.main()

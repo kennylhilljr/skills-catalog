@@ -194,6 +194,21 @@ def load_cases(skills_root, skill):
     return cases
 
 
+def planned_sessions(skills_root, skill, runs=DEFAULT_RUNS):
+    """Agent sessions `run_skill` would start for `skill` (cases it would write x runs x 2 arms). Writes nothing."""
+    count = 0
+    for case in load_cases(os.path.abspath(skills_root), skill):
+        fixture = case.get('fixture') or 'none'
+        prompt = case.get('prompt')
+        if fixture != 'none' or not isinstance(prompt, str) or not prompt.strip():
+            continue
+        if case['section'] == 'execution' and not any(
+                isinstance(e, str) and e.strip() for e in case.get('expectations') or ()):
+            continue
+        count += 1
+    return count * runs * 2
+
+
 def case_name(skill, case_id):
     return '%s--%s' % (skill, case_id)
 

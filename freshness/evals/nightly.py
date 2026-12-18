@@ -77,6 +77,7 @@ import re
 from freshness import state as smod
 from freshness.evals import execute
 from freshness.evals import grade as gmod
+from freshness.evals import plugin_eval
 from freshness.evals import schedule
 from freshness.evals import trace as tmod
 
@@ -255,6 +256,24 @@ def regression_finding(name, cli, current, baseline):
             'file': 'skills/%s/evals.json' % name, 'line': None, 'evidence': evidence, 'fix': None}
 
 
+def add_plugin_evidence(findings, state):
+    """Append each claude regression's latest `claude plugin eval` delta (EVL-9) to its evidence.
+
+    A second signal only: it never adds, removes or changes a flag. Codex
+    findings and skills with no plugin eval result are left as they are.
+    """
+    for found in findings:
+        if found.get('kind') != KIND_REGRESSION or not str(found.get('subject') or '').endswith(':claude'):
+            continue
+        try:
+            extra = plugin_eval.evidence(state, found['skill'])
+        except (AttributeError, KeyError, TypeError, ValueError):  # a malformed entry never fails the run
+            extra = []
+        if extra:
+            found['evidence'] = '\n'.join([found['evidence'], ''] + extra)
+    return findings
+
+
 def canary_alert(cli, run_id, reason):
     return {
         'kind': KIND_CANARY, 'subject': '%s:%s' % (CANARY, cli),
@@ -306,6 +325,7 @@ class EvalStep:
         self.canary = {}      # cli -> True (fired) | False (did not fire)
         self.sessions = 0
         self.active = []
+        self.scored = []      # (name, cli) scored this run
 
     # -- planning ----------------------------------------------------------
 
@@ -469,6 +489,7 @@ class EvalStep:
         current['flags'] = flags(current, baseline)
         current['passed'] = passed(current)
         evals.setdefault(RESULTS_KEY, {}).setdefault(name, {})[cli] = current
+        self.scored.append((name, cli))
         if current['passed']:
             evals.setdefault(PASSES_KEY, {}).setdefault(name, {})[cli] = current
         if current['flags']:

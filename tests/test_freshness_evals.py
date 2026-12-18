@@ -196,6 +196,35 @@ class StepTests(unittest.TestCase):
         self.assertEqual(state['evals']['passes']['demo']['claude']['fire_rate'], 100)
         self.assertFalse(nightly.evals_ok(state, 'demo', 'h1', VERSIONS, MODELS))
 
+    def test_plugin_evidence_goes_on_claude_regressions_only(self):
+        # EVL-9 results ride along on claude regression issues as a second signal (#258).
+        fires = lambda cli, skill, cid, n: cid.startswith('p') or cid == 'n1'  # noqa: E731
+        state = smod.empty_state()
+        state.setdefault('evals', {})['plugin_eval'] = {'demo': {
+            'cli_version': '2.1.400', 'at': '2026-12-01T00:00:00Z',
+            'cases': {'demo/p1': {'with': 1.0, 'without': 0.25, 'delta': 0.75}}}}
+        step = self._step(Script(fires=fires), state)
+        flags = {f['subject']: list(state['evals']['results']['demo'][f['subject'].split(':')[1]]['flags'])
+                 for f in step.findings}
+        nightly.add_plugin_evidence(step.findings, state)
+        by_cli = {f['subject']: f for f in step.findings}
+        self.assertEqual(sorted(by_cli), ['demo:claude', 'demo:codex'])
+        self.assertIn('claude plugin eval', by_cli['demo:claude']['evidence'])
+        self.assertIn('- demo/p1: with', by_cli['demo:claude']['evidence'])
+        self.assertNotIn('claude plugin eval', by_cli['demo:codex']['evidence'])
+        for subject, before in flags.items():
+            self.assertEqual(state['evals']['results']['demo'][subject.split(':')[1]]['flags'], before)
+
+    def test_no_or_malformed_plugin_result_adds_no_evidence(self):
+        found = nightly.regression_finding('demo', 'claude', {'flags': ['fire-rate']}, None)
+        before = found['evidence']
+        nightly.add_plugin_evidence([found], smod.empty_state())
+        self.assertEqual(found['evidence'], before)
+        bad = smod.empty_state()
+        bad.setdefault('evals', {})['plugin_eval'] = {'demo': {'cases': ['not', 'a', 'dict']}}
+        nightly.add_plugin_evidence([found], bad)
+        self.assertEqual(found['evidence'], before)
+
     def test_a_negative_firing_2_of_3_runs_is_flagged(self):
         fires = lambda cli, skill, cid, n: cid.startswith('p') or (cid == 'n1' and n < 2)  # noqa: E731
         step = self._step(Script(fires=fires), smod.empty_state())
@@ -378,6 +407,25 @@ class FakeEvals:
         return self.blocked
 
 
+class PluginFakeEvals(FakeEvals):
+    """FakeEvals with `claude plugin eval` access (EVL-9)."""
+
+    def __init__(self, script, blocked=None, need=4, config=None):
+        super().__init__(script, blocked)
+        self.need = need
+        self.config = config or runmod.load_config()
+        self.plugin_calls = []
+
+    def plugin_sessions(self, skill, root):
+        return self.need
+
+    def plugin_eval(self, skill, root):
+        self.plugin_calls.append(skill)
+        return {'available': True, 'cli_version': VERSIONS['claude'], 'notes': [], 'errors': {}, 'sessions': self.need,
+                'skills': {skill: {'cases': {'%s/p1' % skill: {'with': 1.0, 'without': 0.5, 'delta': 0.5}},
+                                   'skipped': {}, 'sessions': self.need}}}
+
+
 def _baseline_state(only=None, rate=100):
     """A state where every delivered skill was evaluated on the current inputs, except `only`."""
     state = smod.empty_state()
@@ -438,6 +486,42 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(len(comments), 1)
         self.assertIn('Evidence changed', comments[0]['body'])
         self.assertIn(fp, fake2.written_state()['findings'])
+
+    def _plugin_run(self, fake, script, dry_run=False, need=4, config=None):
+        evals = PluginFakeEvals(script, need=need, config=config)
+        out = io.StringIO()
+        deps = trun._deps(fake, 'mac', cli_run=trun.FakeCli(), evals=evals, out=out)
+        job = runmod.Run('mac', deps, root=ROOT, dry_run=dry_run)
+        ok = job.execute()
+        return ok, job, evals, out.getvalue()
+
+    def test_plugin_eval_runs_after_the_trigger_evals_and_its_delta_reaches_the_issue(self):
+        fake = trun.FakeGitHub(_baseline_state(only=self.SKILL))
+        script = Script(fires=self._low_fire())
+        ok, job, evals, _out = self._plugin_run(fake, script)
+        self.assertTrue(ok, job.errors)
+        self.assertEqual(evals.plugin_calls, [self.SKILL])
+        written = fake.written_state()
+        self.assertIn('%s/p1' % self.SKILL, written['evals']['plugin_eval'][self.SKILL]['cases'])
+        trigger_sessions = sum(1 for call in script.calls if call[0] == 'claude')
+        self.assertEqual(schedule.sessions_started(written, 'claude', NOW), trigger_sessions + 4)
+        bodies = [b['body'] for m, p, b in fake.requests if m == 'POST' and p.endswith('/issues')
+                  and b['title'] == 'freshness: eval-regression: %s:claude' % self.SKILL]
+        self.assertEqual(len(bodies), 1)
+        self.assertIn('- %s/p1: with' % self.SKILL, bodies[0])
+
+    def test_plugin_eval_never_exceeds_the_claude_cap(self):
+        fake = trun.FakeGitHub(_baseline_state(only=self.SKILL))
+        ok, job, evals, out = self._plugin_run(fake, Script(), need=10 ** 6)
+        self.assertTrue(ok, job.errors)
+        self.assertEqual(evals.plugin_calls, [])
+        self.assertIn('plugin-eval: %s skipped' % self.SKILL, out)
+        self.assertNotIn('plugin_eval', fake.written_state()['evals'])
+
+    def test_dry_run_starts_no_plugin_eval(self):
+        fake = trun.FakeGitHub(_baseline_state(only=self.SKILL))
+        _ok, _job, evals, _out = self._plugin_run(fake, Script(), dry_run=True)
+        self.assertEqual(evals.plugin_calls, [])
 
     def test_the_canary_not_firing_on_codex_fails_the_run_with_one_alert(self):
         fake = trun.FakeGitHub(_baseline_state(only=self.SKILL))
