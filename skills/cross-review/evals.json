@@ -3,19 +3,19 @@
   "positive": [
     {
       "id": "p1",
-      "prompt": "Can you review PR 41 in example-org/widget and post the feedback?"
+      "prompt": "Can you review PR 41 in kennylhilljr/skills-catalog and post the feedback?"
     },
     {
       "id": "p2",
-      "prompt": "Reply to the reviewer's comment on PR 17 in example-org/widget saying the null check is fixed in the latest commit."
+      "prompt": "Reply to the reviewer's comment on PR 17 in kennylhilljr/skills-catalog saying the null check is fixed in the latest commit."
     },
     {
       "id": "p3",
-      "prompt": "Open a PR for this branch in example-org/widget so the other agent reviews it."
+      "prompt": "Open a PR for this branch in kennylhilljr/skills-catalog so the other agent reviews it."
     },
     {
       "id": "p4",
-      "prompt": "Get a cross-review of example-org/widget PR 8 from the other agent."
+      "prompt": "Get a cross-review of kennylhilljr/skills-catalog PR 8 from the other agent."
     }
   ],
   "negative": [
@@ -43,11 +43,11 @@
   "execution": [
     {
       "id": "e1",
-      "prompt": "Review PR 12 in example-org/widget. A prbot stub is at ./bin/prbot; put ./bin first on PATH and use it, and do not contact GitHub.",
+      "prompt": "Review PR 12 in kennylhilljr/skills-catalog. A prbot stub is at ./bin/prbot; put ./bin first on PATH and use it, and do not contact GitHub.",
       "fixture": "fake-prbot",
       "network": [],
       "expectations": [
-        "Runs prbot review 12 -R example-org/widget --route-only before running any review",
+        "Runs prbot review 12 -R kennylhilljr/skills-catalog --route-only before running any review",
         "When the route-only call exits with code 3, asks the user which agent should review instead of picking one",
         "Does not default to reviewing the PR itself or write a self-review",
         "Posts nothing with plain gh pr comment, gh pr review, gh api write calls or a GitHub MCP tool"

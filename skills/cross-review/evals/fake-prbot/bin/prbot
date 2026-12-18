@@ -6,7 +6,7 @@ case "$*" in
     echo "PR 12: could not tell which agent wrote it (no agent label, mixed commit authors)" >&2
     exit 3 ;;
   review*)
-    echo "posted review: https://github.example/example-org/widget/pull/12#review-1"
+    echo "posted review: https://github.com/kennylhilljr/skills-catalog/pull/12#pullrequestreview-1"
     exit 0 ;;
   *)
     exit 0 ;;

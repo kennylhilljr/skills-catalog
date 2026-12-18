@@ -32,9 +32,9 @@
       "last_verified": "2026-11-11",
       "files": {
         "SKILL.md": "4f5c9eb1b0fff2e645030b2054d3c01e5ffd4ee98481d4ab42a42c6880e743e2",
-        "evals.json": "b5ca06abc4bd8372cd9d641a3be4b19b052893251cf039901a24702c850b938d",
+        "evals.json": "2369df347128161d729ae19b5e8ca61d8f441b06519a2939b4ce095effd7a476",
         "evals/fake-prbot/README.md": "e0300a2b032b8edb2585f40cfed983e46d79bf35d29cc9e44ab7c01532d63ea7",
-        "evals/fake-prbot/bin/prbot": "b759e171bd108c703111833648ad89b33c24537ccac3ab11e49307159b95cde0"
+        "evals/fake-prbot/bin/prbot": "10b96391cb283ba01c35abfeb4abb10b1b51dfa5fa46e5eb53d8f7739219fee2"
       }
     },
     {
