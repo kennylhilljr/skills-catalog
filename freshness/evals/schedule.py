@@ -35,12 +35,14 @@ that cannot start goes to the queue with the day it was first queued;
 path (`freshness.alerts.plan_alerts`), which deduplicates by fingerprint.
 
 Yield (EVL-15). `may_start` is false while iwb's `work.lock` or `tick.lock`
-is held, or while prbot's `watch.lock` is held. iwb does not track prbot
-reviews itself: the reviews iwb drives run inline under `work.lock`, and a
-`prbot watch` run (the queue job and the hourly pass, the only other way a
-prbot review starts) holds an exclusive `flock` on `watch.lock` in prbot's
-config folder for the whole run. So a held `watch.lock` is how a running
-prbot review is detected. The folders come from the untracked local config:
+is held, or while a prbot review runs. iwb does not track prbot reviews
+itself: the reviews iwb drives run inline under `work.lock`. A `prbot
+watch` run (the queue job and the hourly pass) holds an exclusive `flock`
+on `watch.lock` in prbot's config folder for the whole run, so a held
+`watch.lock` blocks. A direct `prbot review <pr>` takes no lock, so the
+process list (`ps`) is read too, and a command line that runs `prbot review`
+or `prbot watch` blocks; a process list that cannot be read blocks as
+well. The folders come from the untracked local config:
 `iwb_work_dir` (iwb's `IWB_WORK`, default `~/.local/state/issue-worker-bots`)
 and `prbot_config_dir` (prbot's `PRBOT_CONFIG_DIR`, default
 `~/.config/prbot`).
@@ -62,6 +64,7 @@ import hashlib
 import json
 import os
 import struct
+import subprocess
 import sys
 
 from freshness import state as smod
@@ -171,7 +174,8 @@ def record_eval(state, name, content_hash, cli_versions, models, now):
         'at': smod.iso(now),
     }
     evals['queue'].pop(name, None)
-    evals['runs'].pop(name, None)
+    # `runs` is kept: the same trigger seen again (say an upstream finding
+    # named twice) gets no fresh runs past CASE_RUNS_PER_TRIGGER.
     return state
 
 
@@ -340,21 +344,55 @@ def lock_held(path, platform=None):
         os.close(fd)
 
 
-def yield_reason(local_config=None):
-    """The first held lock, as `held: <file name>`, or None when no pipeline work is running."""
+PRBOT_NAMES = ('prbot', 'prbot.py')
+PRBOT_REVIEW_COMMANDS = ('review', 'watch')
+
+
+def list_processes(run=subprocess.run):
+    """Command lines of the running processes, from `ps`; None when they cannot be read."""
+    try:
+        result = run(['ps', '-axo', 'args='], capture_output=True, text=True, timeout=10, check=False)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if result.returncode != 0:
+        return None
+    return result.stdout.splitlines()
+
+
+def prbot_review_running(processes):
+    """True if a command line runs `prbot review` or `prbot watch` (a direct review takes no lock)."""
+    for line in processes:
+        args = line.split()
+        for i, arg in enumerate(args[:-1]):
+            if os.path.basename(arg) in PRBOT_NAMES and args[i + 1] in PRBOT_REVIEW_COMMANDS:
+                return True
+    return False
+
+
+def yield_reason(local_config=None, processes=list_processes):
+    """Why pipeline work blocks a start (`held: <file name>`, `running: prbot review`), or None.
+
+    `processes` returns the running command lines, or None when they cannot
+    be read, which counts as a running review.
+    """
     for path in lock_paths(local_config):
         if lock_held(path):
             return 'held: ' + os.path.basename(path)
+    lines = processes()
+    if lines is None:
+        return 'running: process list unreadable'
+    if prbot_review_running(lines):
+        return 'running: prbot review'
     return None
 
 
-def blocker(now, state=None, cli=None, config=None, local_config=None):
+def blocker(now, state=None, cli=None, config=None, local_config=None, processes=list_processes):
     """Why an eval session may not start now, or None.
 
     Checks the iwb and prbot locks, then for `cli` (when given) its usage
     backoff and today's session cap.
     """
-    reason = yield_reason(local_config)
+    reason = yield_reason(local_config, processes)
     if reason:
         return reason
     if cli is not None:
@@ -366,9 +404,9 @@ def blocker(now, state=None, cli=None, config=None, local_config=None):
     return None
 
 
-def may_start(now, state=None, cli=None, config=None, local_config=None):
+def may_start(now, state=None, cli=None, config=None, local_config=None, processes=list_processes):
     """True when an eval session may start now (EVL-13, EVL-15). Checking never takes a lock."""
-    return blocker(now, state, cli, config, local_config) is None
+    return blocker(now, state, cli, config, local_config, processes) is None
 
 
 # ---------------------------------------------------------------------------

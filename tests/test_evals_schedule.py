@@ -32,6 +32,10 @@ VERSIONS = {'claude': '2.1.0', 'codex': '0.60.0'}
 MODELS = {'claude': 'claude-opus-5-5', 'codex': 'gpt-5.5-codex'}
 SKILLS = {'alpha': 'a' * 64, 'beta': 'b' * 64}
 
+
+def IDLE():
+    return ['/sbin/launchd', 'python3 -m freshness.run --half mac']
+
 HOLDER = (
     'import fcntl, sys, time\n'
     'f = open(sys.argv[1], "a+")\n'
@@ -129,6 +133,16 @@ class CapTest(unittest.TestCase):
         self.assertNotEqual(first, second)
         self.assertEqual(E.case_runs_left(state, 'alpha', 'positive-1', second), 3)
 
+    def test_same_trigger_again_after_eval_gets_no_fresh_runs(self):
+        state = S.empty_state()
+        hit = E.trigger_key('a' * 64, VERSIONS, MODELS, upstream='finding-1')
+        for _ in range(3):
+            E.record_case_run(state, 'alpha', 'positive-1', hit)
+        E.record_eval(state, 'alpha', 'a' * 64, VERSIONS, MODELS, NOW)
+        self.assertEqual(E.case_runs_left(state, 'alpha', 'positive-1', hit), 0)
+        other = E.trigger_key('a' * 64, VERSIONS, MODELS, upstream='finding-2')
+        self.assertEqual(E.case_runs_left(state, 'alpha', 'positive-1', other), 3)
+
     def test_config_default_and_file(self):
         self.assertEqual(E.session_cap({}), 40)
         with open(os.path.join(REPO, 'freshness', 'config.json'), encoding='utf-8') as handle:
@@ -144,11 +158,11 @@ class CapTest(unittest.TestCase):
         cfg = {'iwb_work_dir': tempfile.mkdtemp(), 'prbot_config_dir': tempfile.mkdtemp()}
         state = S.empty_state()
         for _ in range(40):
-            self.assertTrue(E.may_start(NOW, state, 'claude', config, cfg))
+            self.assertTrue(E.may_start(NOW, state, 'claude', config, cfg, processes=IDLE))
             E.record_session(state, 'claude', NOW)
-        self.assertFalse(E.may_start(NOW, state, 'claude', config, cfg))
-        self.assertTrue(E.blocker(NOW, state, 'claude', config, cfg).startswith('cap: claude'))
-        self.assertTrue(E.may_start(NOW, state, 'codex', config, cfg))
+        self.assertFalse(E.may_start(NOW, state, 'claude', config, cfg, processes=IDLE))
+        self.assertTrue(E.blocker(NOW, state, 'claude', config, cfg, processes=IDLE).startswith('cap: claude'))
+        self.assertTrue(E.may_start(NOW, state, 'codex', config, cfg, processes=IDLE))
         self.assertEqual(E.record_session(state, 'codex', NOW), 1)
         self.assertEqual(E.sessions_started(state, 'claude', NOW), 40)
 
@@ -156,7 +170,7 @@ class CapTest(unittest.TestCase):
         E.enqueue(state, 'zeta', ['content'], NOW)
         E.enqueue(state, 'beta', ['model:claude'], NOW)
         tomorrow = NOW + DAY
-        self.assertTrue(E.may_start(tomorrow, state, 'claude', config, cfg))
+        self.assertTrue(E.may_start(tomorrow, state, 'claude', config, cfg, processes=IDLE))
         self.assertEqual(E.sessions_started(state, 'claude', tomorrow), 0)
         plan = E.order({'alpha': ['content'], 'beta': ['upstream']}, state)
         self.assertEqual(plan, [('beta', ['model:claude', 'upstream']), ('zeta', ['content']),
@@ -220,27 +234,27 @@ class YieldTest(unittest.TestCase):
                                  os.path.join(home, '.config', 'prbot', 'watch.lock')])
 
     def test_held_locks_block_a_start(self):
-        self.assertTrue(E.may_start(NOW, local_config=self.cfg))
+        self.assertTrue(E.may_start(NOW, local_config=self.cfg, processes=IDLE))
         for folder, name in ((self.work, 'work.lock'), (self.work, 'tick.lock'), (self.prbot, 'watch.lock')):
             path = os.path.join(folder, name)
             with HeldLock(path):
                 self.assertTrue(E.lock_held(path))
-                self.assertFalse(E.may_start(NOW, local_config=self.cfg))
-                self.assertEqual(E.blocker(NOW, local_config=self.cfg), 'held: ' + name)
-            self.assertTrue(E.may_start(NOW, local_config=self.cfg), name)
+                self.assertFalse(E.may_start(NOW, local_config=self.cfg, processes=IDLE))
+                self.assertEqual(E.blocker(NOW, local_config=self.cfg, processes=IDLE), 'held: ' + name)
+            self.assertTrue(E.may_start(NOW, local_config=self.cfg, processes=IDLE), name)
 
     def test_stale_unlocked_file_does_not_block(self):
         for name in ('work.lock', 'tick.lock'):
             with open(os.path.join(self.work, name), 'w') as handle:
                 handle.write('{"pid": 1}\n')
         open(os.path.join(self.prbot, 'watch.lock'), 'w').close()
-        self.assertTrue(E.may_start(NOW, local_config=self.cfg))
+        self.assertTrue(E.may_start(NOW, local_config=self.cfg, processes=IDLE))
 
     def test_checking_never_creates_or_locks(self):
         missing = os.path.join(self.work, 'work.lock')
         self.assertFalse(E.lock_held(missing))
         self.assertFalse(os.path.exists(missing))
-        self.assertTrue(E.may_start(NOW, local_config=self.cfg))
+        self.assertTrue(E.may_start(NOW, local_config=self.cfg, processes=IDLE))
         self.assertEqual(sorted(os.listdir(self.work) + os.listdir(self.prbot)), [])
 
         present = os.path.join(self.work, 'tick.lock')
@@ -282,6 +296,33 @@ class YieldTest(unittest.TestCase):
         self.assertTrue(E._held_linux(st, proc))
         self.assertTrue(E._held_linux(st, os.path.join(self.tmp.name, 'no-such-file')))
 
+    def test_direct_prbot_review_blocks_a_start(self):
+        for line in ('python3 /opt/pr-review-bots/prbot review 12 -R owner/repo',
+                     '/opt/pr-review-bots/prbot review https://github.com/owner/repo/pull/3',
+                     'prbot watch --from-queue /tmp/q'):
+            self.assertFalse(E.may_start(NOW, local_config=self.cfg, processes=lambda: IDLE() + [line]), line)
+            self.assertEqual(E.blocker(NOW, local_config=self.cfg, processes=lambda: [line]), 'running: prbot review')
+        for line in ('vim prbot', 'prbot register claude', 'grep review prbot', 'less /opt/prbot-review.log'):
+            self.assertTrue(E.may_start(NOW, local_config=self.cfg, processes=lambda: [line]), line)
+        self.assertFalse(E.may_start(NOW, local_config=self.cfg, processes=lambda: None))
+
+    def test_list_processes_reads_ps(self):
+        calls = []
+
+        def run(argv, **kwargs):
+            calls.append(argv)
+            return subprocess.CompletedProcess(argv, 0, stdout='a b\nprbot review 3\n', stderr='')
+
+        self.assertEqual(E.list_processes(run), ['a b', 'prbot review 3'])
+        self.assertEqual(calls, [['ps', '-axo', 'args=']])
+        self.assertIsNone(E.list_processes(lambda argv, **kw: subprocess.CompletedProcess(argv, 1, '', '')))
+
+        def missing(argv, **kwargs):
+            raise FileNotFoundError(argv[0])
+
+        self.assertIsNone(E.list_processes(missing))
+        self.assertIsInstance(E.list_processes(), list)  # the real ps runs here
+
     def test_unknown_platform_yields(self):
         path = os.path.join(self.work, 'work.lock')
         open(path, 'w').close()
@@ -299,16 +340,16 @@ class BackoffTest(unittest.TestCase):
         now = NOW
         hours = []
         for _ in range(5):
-            self.assertTrue(E.may_start(now, state, 'codex', {}, self.cfg))
+            self.assertTrue(E.may_start(now, state, 'codex', {}, self.cfg, processes=IDLE))
             hours.append(E.record_session_result(state, 'codex', now, usage_limit=True))
-            self.assertFalse(E.may_start(now, state, 'codex', {}, self.cfg))
-            self.assertTrue(E.may_start(now, state, 'claude', {}, self.cfg))  # per CLI
+            self.assertFalse(E.may_start(now, state, 'codex', {}, self.cfg, processes=IDLE))
+            self.assertTrue(E.may_start(now, state, 'claude', {}, self.cfg, processes=IDLE))  # per CLI
             until = E.backoff_until(state, 'codex', now)
             self.assertEqual(until, now + hours[-1] * HOUR)
-            self.assertFalse(E.may_start(until - datetime.timedelta(seconds=1), state, 'codex', {}, self.cfg))
+            self.assertFalse(E.may_start(until - datetime.timedelta(seconds=1), state, 'codex', {}, self.cfg, processes=IDLE))
             now = until
         self.assertEqual(hours, [1, 2, 4, 8, 8])
-        self.assertTrue(E.may_start(now, state, 'codex', {}, self.cfg))
+        self.assertTrue(E.may_start(now, state, 'codex', {}, self.cfg, processes=IDLE))
         self.assertEqual(E.record_session_result(state, 'codex', now, usage_limit=False), 0)
         self.assertNotIn('codex', state['evals']['backoff'])
         self.assertEqual(E.record_usage_limit(state, 'codex', now), 1)
