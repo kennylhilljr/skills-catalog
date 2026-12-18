@@ -288,8 +288,18 @@ def _schema_errors(value, schema, root, where):
                 f'{where}: is shorter than {schema["minLength"]} characters'
         if 'maxLength' in schema and len(value) > schema['maxLength']:
             yield f'{where}: is longer than {schema["maxLength"]} characters'
-        if 'pattern' in schema and not re.search(schema['pattern'], value):
+        if 'pattern' in schema and not _pattern_matches(schema['pattern'], value):
             yield f'{where}: does not match {schema["pattern"]}'
+
+
+def _pattern_matches(pattern, value):
+    """JSON Schema pattern match: in ECMA regex `$` matches only at the end.
+
+    Python's `$` also matches before a trailing newline, so "p1\\n" would pass
+    `^p[0-9]+$`; a match ending in `$` must reach the end of the value.
+    """
+    m = re.search(pattern, value)
+    return bool(m) and (not pattern.endswith('$') or m.end() == len(value))
 
 
 def _no_duplicate_keys(pairs):
@@ -348,7 +358,7 @@ def check_evals(skill_dir, held=False, required=None, schema=None):
                 findings.append(f'{prefix}: $.{section}[{i}].prompt: is blank')
             fixture = case.get('fixture')
             if (section == 'execution' and isinstance(fixture, str) and fixture != 'none'
-                    and re.match(r'^[A-Za-z0-9_][A-Za-z0-9_-]*$', fixture)):
+                    and re.fullmatch(r'[A-Za-z0-9_][A-Za-z0-9_-]*', fixture)):
                 fdir = os.path.join(skill_dir, 'evals', fixture)
                 if os.path.islink(fdir) or not os.path.isdir(fdir):
                     findings.append(

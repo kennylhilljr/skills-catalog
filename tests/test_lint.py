@@ -763,7 +763,7 @@ class TestEvalsJson(unittest.TestCase):
         self._assert_one(doc, 'duplicate id "p1"')
 
     def test_bad_id_fails(self):
-        for bad in ('x1', 'p', 'P1', 'n1', 'p1a'):
+        for bad in ('x1', 'p', 'P1', 'n1', 'p1a', 'p1\n'):
             doc = self._doc()
             doc['positive'][0]['id'] = bad
             with self.subTest(bad=bad):
@@ -787,7 +787,7 @@ class TestEvalsJson(unittest.TestCase):
         self._assert_one(doc, '$.positive[0].prompt: is longer than 2000 characters')
 
     def test_fixture_with_dotdot_or_two_levels_fails(self):
-        for bad in ('..', '../other', 'basic/deeper', 'evals/basic', '/tmp'):
+        for bad in ('..', '../other', 'basic/deeper', 'evals/basic', '/tmp', 'basic\n'):
             doc = self._doc()
             doc['execution'][0]['fixture'] = bad
             with self.subTest(bad=bad):
@@ -809,11 +809,12 @@ class TestEvalsJson(unittest.TestCase):
         doc = self._doc()
         doc['execution'][0]['network'] = ['api.github.com']
         self.assertEqual(self._evals(self._skill(doc, name='net-ok')), [])
-        doc['execution'][0]['network'] = ['https://api.github.com/']
+        doc['execution'][0]['network'] = ['https://api.github.com/', 'api.github.com\n']
         doc['positive'][0]['extra'] = 1
         doc['version'] = 2
         findings = self._evals(self._skill(doc))
         self.assertTrue(any('$.execution[0].network[0]: does not match' in f for f in findings))
+        self.assertTrue(any('$.execution[0].network[1]: does not match' in f for f in findings))
         self.assertTrue(any('$.positive[0]: unknown key "extra"' in f for f in findings))
         self.assertTrue(any('$.version: must be 1' in f for f in findings))
 

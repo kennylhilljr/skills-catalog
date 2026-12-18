@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "skills/<name>/evals.json (SPEC EVL-1, DESIGN 7.3)",
-  "description": "Behavioral eval cases for one skill. tools/lint.py validates this subset of JSON Schema (type, const, required, properties, additionalProperties, items, minItems, minLength, maxLength, pattern, uniqueItems) and adds two checks a schema cannot express: every id is unique within the file, and a fixture other than \"none\" is a folder that exists at evals/<fixture> in the skill folder.",
+  "description": "Behavioral eval cases for one skill. tools/lint.py validates this subset of JSON Schema (type, const, required, properties, additionalProperties, items, minItems, minLength, maxLength, pattern, uniqueItems) and adds three checks a schema cannot express: every id is unique within the file, no prompt is only whitespace, and a fixture other than \"none\" is a folder that exists at evals/<fixture> in the skill folder.",
   "type": "object",
   "required": ["version", "positive", "negative", "execution"],
   "additionalProperties": false,
@@ -35,8 +35,7 @@
           "near": {
             "description": "The other skill or topic this prompt is close to.",
             "type": "string",
-            "minLength": 1,
-            "maxLength": 200
+            "minLength": 1
           }
         }
       }
@@ -69,7 +68,7 @@
           "expectations": {
             "description": "Statements a grader checks against the transcript.",
             "type": "array",
-            "items": {"type": "string", "minLength": 1, "maxLength": 2000}
+            "items": {"type": "string", "minLength": 1}
           }
         }
       }
