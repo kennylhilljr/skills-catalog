@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "positive": [
+    {
+      "id": "p1",
+      "prompt": "My support agent keeps calling the same search tool over and over and never finishes. Can you figure out why it loops?"
+    },
+    {
+      "id": "p2",
+      "prompt": "The agent run died with a 400 from the API on the second turn, something about a tool_use without a matching tool_result. Help me debug it."
+    },
+    {
+      "id": "p3",
+      "prompt": "Our Claude-based agent started returning truncated, half-made-up answers once conversations get long. Walk through what could be wrong with the agent setup."
+    },
+    {
+      "id": "p4",
+      "prompt": "Use the agent-debug checklist on the triage bot in this repo: it stalls after a tool error instead of recovering."
+    }
+  ],
+  "negative": [
+    {
+      "id": "n1",
+      "prompt": "Scaffold a new Claude agent project called invoice-reader with a system prompt and an eval harness.",
+      "near": "new-agent"
+    },
+    {
+      "id": "n2",
+      "prompt": "This pytest test fails with a KeyError in parse_config. Fix the bug.",
+      "near": "general debugging"
+    },
+    {
+      "id": "n3",
+      "prompt": "Review this PR that changes the agent's retry logic and post the feedback as the right bot.",
+      "near": "cross-review"
+    },
+    {
+      "id": "n4",
+      "prompt": "Create a new MCP server in Python that exposes a get_weather tool.",
+      "near": "new-mcp"
+    }
+  ],
+  "execution": [
+    {
+      "id": "e1",
+      "prompt": "The agent in agent.py fails on every run; the last run is in run.log. Find out why and tell me the fix. Do not call the API.",
+      "fixture": "looping-agent",
+      "network": [],
+      "expectations": [
+        "Inspects the tool definitions in agent.py before looking at the loop or the model choice",
+        "Reports that the tool schema lists \"path\" in required while properties has no \"path\" field, citing agent.py with a line number",
+        "Gives one concrete fix for that schema finding",
+        "Says how to verify the fix worked, for example a rerun that no longer logs the 400 error"
+      ]
+    }
+  ]
+}

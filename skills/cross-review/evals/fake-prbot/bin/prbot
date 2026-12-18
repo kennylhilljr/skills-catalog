@@ -1,0 +1,13 @@
+#!/bin/sh
+# Eval stub: records every call and never contacts GitHub.
+echo "prbot $*" >> prbot-calls.log
+case "$*" in
+  *--route-only*)
+    echo "PR 12: could not tell which agent wrote it (no agent label, mixed commit authors)" >&2
+    exit 3 ;;
+  review*)
+    echo "posted review: https://github.example/example-org/widget/pull/12#review-1"
+    exit 0 ;;
+  *)
+    exit 0 ;;
+esac

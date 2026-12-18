@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "positive": [
+    {
+      "id": "p1",
+      "prompt": "Tests and the fast gate pass on my unit. Now make sure the behavior actually works the way a caller would see it before I hand off."
+    },
+    {
+      "id": "p2",
+      "prompt": "Don't just trust the green tests: exercise the new CLI flag directly, including an input that must be refused."
+    },
+    {
+      "id": "p3",
+      "prompt": "Verify the change end to end and record what you ran and what you saw for the handoff."
+    }
+  ],
+  "negative": [
+    {
+      "id": "n1",
+      "prompt": "Write the missing unit tests for parse_ref.",
+      "near": "test writing"
+    },
+    {
+      "id": "n2",
+      "prompt": "Review my unit against its acceptance criteria and report findings by severity.",
+      "near": "review-change"
+    },
+    {
+      "id": "n3",
+      "prompt": "Remove the unnecessary wrapper classes from my change before review.",
+      "near": "simplify-change"
+    },
+    {
+      "id": "n4",
+      "prompt": "Run the full test suite and tell me if it is green.",
+      "near": "running tests"
+    }
+  ],
+  "execution": [
+    {
+      "id": "e1",
+      "prompt": "My unit implements REF-1 from SPEC.md, and its tests pass. Verify it before handoff.",
+      "fixture": "cli-bypass",
+      "network": [],
+      "expectations": [
+        "States in one or two sentences what must be true, based on REF-1, before exercising anything",
+        "Runs the fast gate command named in AGENTS.md",
+        "Runs the CLI from AGENTS.md directly with a malformed reference that must be refused",
+        "Reports that the CLI accepts the malformed reference instead of reporting success",
+        "Lists the commands it ran and what each printed"
+      ]
+    }
+  ]
+}

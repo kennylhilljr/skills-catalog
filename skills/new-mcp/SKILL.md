@@ -2,7 +2,7 @@
 name: new-mcp
 description: Scaffold a new MCP server project in Python or Node.js with its package manifest, a minimal server entry point, README and AGENTS.md, and show how to register it with Claude Code. Use when asked to create, start or scaffold a new MCP server.
 metadata:
-  catalog-version: "1.0.0"
+  catalog-version: "1.0.1"
   catalog-owner: "kennylhilljr"
   catalog-provenance: "own"
   catalog-targets: "claude,codex"
@@ -54,3 +54,4 @@ Check if `mcp` (Python) or `@modelcontextprotocol/sdk` (Node) is already install
 | Version | Date | Change |
 | --- | --- | --- |
 | 1.0.0 | 2026-11-11 | Imported from `~/.claude/skills/new-mcp` (local only, no repository; sha256 `97c37a67df14`); description given a use clause, target folder made a question |
+| 1.0.1 | 2026-12-17 | Adds evals.json (EVL-1) |

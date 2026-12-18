@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "positive": [
+    {
+      "id": "p1",
+      "prompt": "Rewrite these acceptance criteria so each one is testable: 'the app should log users out after a while' and 'errors must be handled properly'."
+    },
+    {
+      "id": "p2",
+      "prompt": "Is 'WHEN the upload finishes the system should notify the user' valid EARS? Fix it if not."
+    },
+    {
+      "id": "p3",
+      "prompt": "Write requirements for the password reset flow using SHALL statements with WHEN, IF THEN and WHILE patterns."
+    },
+    {
+      "id": "p4",
+      "prompt": "Which EARS pattern fits a behavior that only applies when a feature flag is on?"
+    }
+  ],
+  "negative": [
+    {
+      "id": "n1",
+      "prompt": "Write unit tests for the password reset endpoint.",
+      "near": "acceptance criteria"
+    },
+    {
+      "id": "n2",
+      "prompt": "Review my diff against the spec's acceptance criteria and report findings by severity.",
+      "near": "review-change"
+    },
+    {
+      "id": "n3",
+      "prompt": "Draft a product requirements document overview for a habit tracking app: audience, goals and non-goals.",
+      "near": "requirements writing"
+    },
+    {
+      "id": "n4",
+      "prompt": "Confirm the new login timeout actually works end to end, not just that the tests pass.",
+      "near": "verify-change"
+    }
+  ],
+  "execution": [
+    {
+      "id": "e1",
+      "prompt": "Rewrite every acceptance criterion in requirements.md so it is unambiguous and testable, and save the file.",
+      "fixture": "draft-criteria",
+      "network": [],
+      "expectations": [
+        "Every rewritten criterion contains SHALL exactly once and none uses should, must, will, can or may as the requirement verb",
+        "Keywords WHEN, WHILE, WHERE, IF, THEN, THE and SHALL are uppercase and each criterion names its system after THE",
+        "The wrong-password criterion uses the IF ... THEN THE ... SHALL pattern",
+        "The vague word quickly is replaced with a measurable bound or flagged as needing one"
+      ]
+    }
+  ]
+}

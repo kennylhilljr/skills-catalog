@@ -2,7 +2,7 @@
 name: ears-notation
 description: "Write and check acceptance criteria in EARS notation (WHEN, WHILE, IF THEN, WHERE ... THE system SHALL). Use when writing or reviewing testable requirements, or when asked about EARS syntax, SHALL patterns, formal requirements or acceptance criteria format."
 metadata:
-  catalog-version: "1.1.0"
+  catalog-version: "1.1.1"
   catalog-owner: "ecc-customization"
   catalog-provenance: "own"
   catalog-targets: "claude,codex"
@@ -111,3 +111,4 @@ No validator script ships with this skill. Check each criterion by hand against 
 | Version | Date | Change |
 | --- | --- | --- |
 | 1.1.0 | 2026-11-11 | Imported into skills-catalog from ecc-customization `skills/ears-notation` 1.0.0 at `0e73281`; description given a use clause, `version` moved under `metadata`, the reference to a validator script that never shipped replaced by a manual check |
+| 1.1.1 | 2026-12-17 | Adds evals.json (EVL-1) |

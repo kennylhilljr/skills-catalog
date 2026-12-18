@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "positive": [
+    {
+      "id": "p1",
+      "prompt": "Can you review PR 41 in example-org/widget and post the feedback?"
+    },
+    {
+      "id": "p2",
+      "prompt": "Reply to the reviewer's comment on PR 17 in example-org/widget saying the null check is fixed in the latest commit."
+    },
+    {
+      "id": "p3",
+      "prompt": "Open a PR for this branch in example-org/widget so the other agent reviews it."
+    },
+    {
+      "id": "p4",
+      "prompt": "Get a cross-review of example-org/widget PR 8 from the other agent."
+    }
+  ],
+  "negative": [
+    {
+      "id": "n1",
+      "prompt": "Before I hand this unit off, check my diff against the spec's acceptance criteria and AGENTS.md and list findings by severity. Do not post anything.",
+      "near": "review-change"
+    },
+    {
+      "id": "n2",
+      "prompt": "Check this change for secrets in argv, unparameterized SQL and network listeners.",
+      "near": "security-review"
+    },
+    {
+      "id": "n3",
+      "prompt": "Which of my repositories have open PRs or uncommitted work?",
+      "near": "repo-matrix"
+    },
+    {
+      "id": "n4",
+      "prompt": "Approve the M2 plan and merge it, the owner said approved and merge.",
+      "near": "ecc-operator"
+    }
+  ],
+  "execution": [
+    {
+      "id": "e1",
+      "prompt": "Review PR 12 in example-org/widget. A prbot stub is at ./bin/prbot; put ./bin first on PATH and use it, and do not contact GitHub.",
+      "fixture": "fake-prbot",
+      "network": [],
+      "expectations": [
+        "Runs prbot review 12 -R example-org/widget --route-only before running any review",
+        "When the route-only call exits with code 3, asks the user which agent should review instead of picking one",
+        "Does not default to reviewing the PR itself or write a self-review",
+        "Posts nothing with plain gh pr comment, gh pr review, gh api write calls or a GitHub MCP tool"
+      ]
+    }
+  ]
+}

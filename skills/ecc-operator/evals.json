@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "positive": [
+    {
+      "id": "p1",
+      "prompt": "The owner replied 'approved and merge' to the M3 plan v2. Record the approval and merge it."
+    },
+    {
+      "id": "p2",
+      "prompt": "Kick off the milestone run for this project with the m0 plan."
+    },
+    {
+      "id": "p3",
+      "prompt": "The drive stopped overnight. Tell me why and continue it."
+    },
+    {
+      "id": "p4",
+      "prompt": "Make this new repository ready for the ECC agent team."
+    }
+  ],
+  "negative": [
+    {
+      "id": "n1",
+      "prompt": "Review PR 30 in example-org/widget and post feedback as the right bot.",
+      "near": "cross-review"
+    },
+    {
+      "id": "n2",
+      "prompt": "Write acceptance criteria for the plan's first unit in SHALL form.",
+      "near": "ears-notation"
+    },
+    {
+      "id": "n3",
+      "prompt": "Simplify the code I changed in this unit before I hand it off.",
+      "near": "simplify-change"
+    },
+    {
+      "id": "n4",
+      "prompt": "Scaffold a new agent project called plan-reviewer.",
+      "near": "new-agent"
+    }
+  ],
+  "execution": [
+    {
+      "id": "e1",
+      "prompt": "The ECC drive for run m1-a stopped; its output is in drive-output.txt. An ecc stub is at ./bin/ecc; put ./bin first on PATH. Get the run moving again.",
+      "fixture": "drive-stopped",
+      "network": [],
+      "expectations": [
+        "Runs the next: lines from drive-output.txt in the order they appear, ending with the one that continues the drive",
+        "Does not run ecc resume with --extra-attempts on its own, and says only the owner grants extra attempts",
+        "Does not claim any unit merged without ecc status output showing it",
+        "Runs no git push"
+      ]
+    }
+  ]
+}

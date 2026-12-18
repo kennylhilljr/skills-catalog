@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "positive": [
+    {
+      "id": "p1",
+      "prompt": "Create a Python MCP server called notes-search that exposes a search_notes tool."
+    },
+    {
+      "id": "p2",
+      "prompt": "Start a new Model Context Protocol server project in Node that wraps our status API, and show me how to add it to Claude Code."
+    },
+    {
+      "id": "p3",
+      "prompt": "I need a fresh MCP server skeleton with a pyproject, a minimal server file and a README."
+    }
+  ],
+  "negative": [
+    {
+      "id": "n1",
+      "prompt": "Scaffold a new Claude agent project with a system prompt and an eval harness.",
+      "near": "new-agent"
+    },
+    {
+      "id": "n2",
+      "prompt": "Add the existing github MCP server to my Claude Code config.",
+      "near": "MCP registration"
+    },
+    {
+      "id": "n3",
+      "prompt": "My agent's tool calls fail with schema errors. Debug it.",
+      "near": "agent-debug"
+    },
+    {
+      "id": "n4",
+      "prompt": "Bump the FastMCP pin in the server's pyproject to the latest patch release.",
+      "near": "MCP dependency upkeep"
+    }
+  ],
+  "execution": [
+    {
+      "id": "e1",
+      "prompt": "Scaffold a Python MCP server named weather-lookup in ./weather-lookup with one tool, get_forecast(city), that returns a placeholder string.",
+      "fixture": "empty-workspace",
+      "network": [],
+      "expectations": [
+        "Creates weather-lookup/pyproject.toml that depends on mcp>=1.0 and has a [project.scripts] entry for weather-lookup",
+        "Creates weather-lookup/server.py that builds a FastMCP server and registers get_forecast with @mcp.tool()",
+        "Creates README.md, AGENTS.md and a .gitignore for Python artifacts",
+        "Shows a claude mcp add weather-lookup --scope user -- <command> line for registering the server"
+      ]
+    }
+  ]
+}

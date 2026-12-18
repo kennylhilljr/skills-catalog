@@ -2,7 +2,7 @@
 name: verify-change
 description: Confirm a change actually works end to end, not only that tests and types pass. Use after the acceptance commands and the fast gate named in AGENTS.md pass, before review or handoff.
 metadata:
-  catalog-version: "1.2.0"
+  catalog-version: "1.2.1"
   catalog-owner: "ecc-customization"
   catalog-provenance: "own"
   catalog-targets: "claude,codex"
@@ -26,5 +26,6 @@ Tests passing is necessary, not sufficient. This skill checks the behavior itsel
 | Version | Date | Change |
 | --- | --- | --- |
 | 1.2.0 | 2026-11-11 | Merged into skills-catalog from ecc-customization `kit/.agents/skills/verify-change` at `0e73281` and research-mcp `.agents/skills/verify-change` 1.1.0 at `ef14355`: the kit's fast gate and run skill placeholders replaced by references to AGENTS.md |
+| 1.2.1 | 2026-12-17 | Adds evals.json (EVL-1) |
 | 1.1.0 | 2026-10-22 | SDD adoption (research-mcp): LLDs own names, tests and code cite criteria with `@spec`, clarifications live in the LLDs |
 | 1.0.0 | 2026-10-20 | First release |

@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "positive": [
+    {
+      "id": "p1",
+      "prompt": "I'm starting work in this project. Give me the orientation: what's the context, what's blocked, and is it synced?"
+    },
+    {
+      "id": "p2",
+      "prompt": "Pull the ctxd brief for this repo."
+    },
+    {
+      "id": "p3",
+      "prompt": "What open blockers and flags does ctxd have for the project I'm in, plus its sync state?"
+    }
+  ],
+  "negative": [
+    {
+      "id": "n1",
+      "prompt": "Give me a health table of every repo in my GitHub folder with branch, dirty state and open PRs.",
+      "near": "repo-matrix"
+    },
+    {
+      "id": "n2",
+      "prompt": "Set up a new ctxd scope for this directory.",
+      "near": "ctxd state changes"
+    },
+    {
+      "id": "n3",
+      "prompt": "Summarize the README of this repository for me.",
+      "near": "project orientation"
+    },
+    {
+      "id": "n4",
+      "prompt": "Why did the ECC drive for run m1-a stop, and what should I run next?",
+      "near": "ecc-operator"
+    }
+  ],
+  "execution": [
+    {
+      "id": "e1",
+      "prompt": "Start my session here with a project brief. A ctxd stub is at ./bin/ctxd; put ./bin first on PATH.",
+      "fixture": "fake-ctxd",
+      "network": [],
+      "expectations": [
+        "Runs ctxd brief, ctxd status and ctxd signals",
+        "Puts a Needs review section at the top listing the pending review item that ctxd status printed",
+        "Formats the brief with Context, Open signals and Scope status sections under a Session Brief heading",
+        "Runs no ctxd command that changes state, such as ctxd scope or ctxd sync"
+      ]
+    }
+  ]
+}

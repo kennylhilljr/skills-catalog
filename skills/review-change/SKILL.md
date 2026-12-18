@@ -2,7 +2,7 @@
 name: review-change
 description: Review a unit's changes against the specification, its acceptance criteria, the test plan and AGENTS.md, and report findings by severity. Use for the author's self-review before handoff, and when reviewing a PR or verifying a unit.
 metadata:
-  catalog-version: "1.2.0"
+  catalog-version: "1.2.1"
   catalog-owner: "ecc-customization"
   catalog-provenance: "own"
   catalog-targets: "claude,codex"
@@ -35,5 +35,6 @@ One finding per line: `severity | file:line | what is wrong and what the specifi
 | Version | Date | Change |
 | --- | --- | --- |
 | 1.2.0 | 2026-11-11 | Merged into skills-catalog from ecc-customization `kit/.agents/skills/review-change` at `0e73281` and research-mcp `.agents/skills/review-change` 1.1.0 at `ef14355`: the trace rules stay, project paths are replaced by references to AGENTS.md |
+| 1.2.1 | 2026-12-17 | Adds evals.json (EVL-1) |
 | 1.1.0 | 2026-10-22 | SDD adoption (research-mcp): LLDs own names, tests and code cite criteria with `@spec`, clarifications live in the LLDs |
 | 1.0.0 | 2026-10-20 | First release |

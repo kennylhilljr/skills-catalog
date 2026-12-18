@@ -1,0 +1,3 @@
+2026-12-01 10:02:11 INFO starting task: Summarize notes.txt
+2026-12-01 10:02:11 ERROR anthropic.BadRequestError: 400 tools.0.input_schema: required property "path" is not defined in properties
+2026-12-01 10:02:11 INFO run ended with exit code 1

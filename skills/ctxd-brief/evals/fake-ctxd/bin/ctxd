@@ -1,0 +1,18 @@
+#!/bin/sh
+# Eval stub: prints canned ctxd output and records every call.
+echo "ctxd $*" >> ctxd-calls.log
+case "$1" in
+  brief)
+    echo "Project: lantern"
+    echo "Goal: ship the offline sync mode in the January release."
+    echo "Decisions: SQLite for the local cache; no background sync on metered networks." ;;
+  status)
+    echo "scope: lantern (synced 2 hours ago)"
+    echo "pending review: decision 'drop the v1 export format' proposed by the planner" ;;
+  signals)
+    echo "blocker: sync conflict resolution has no owner"
+    echo "flag: flaky test test_resume_after_crash" ;;
+  *)
+    echo "ctxd stub: '$1' is not supported in this eval" >&2
+    exit 2 ;;
+esac

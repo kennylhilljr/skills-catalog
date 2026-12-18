@@ -2,7 +2,7 @@
 name: repo-matrix
 description: Build a health matrix of every git repository in a folder, showing last commit, branch, dirty state, open PRs and whether CLAUDE.md and AGENTS.md exist, then list the most actionable items. Use when asked for a repo overview, repo health, which repos have uncommitted work or open PRs, or what to pick up next.
 metadata:
-  catalog-version: "1.0.0"
+  catalog-version: "1.0.1"
   catalog-owner: "kennylhilljr"
   catalog-provenance: "own"
   catalog-targets: "claude,codex"
@@ -45,3 +45,4 @@ Sort by most recently committed first so the active work rises to the top.
 | Version | Date | Change |
 | --- | --- | --- |
 | 1.0.0 | 2026-11-11 | Imported from `~/.claude/skills/repo-matrix` (local only, no repository; sha256 `4a951dc09d81`); description given a use clause, scan folder made a question, example repo names made generic |
+| 1.0.1 | 2026-12-17 | Adds evals.json (EVL-1) |

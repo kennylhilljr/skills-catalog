@@ -871,8 +871,27 @@ class TestEvalsJson(unittest.TestCase):
         self.assertEqual(doc['execution'], [])
         self.assertEqual(_lint.check_evals(os.path.dirname(path), held=True, required=True), [])
 
-    def test_shipped_constant_is_off(self):
-        self.assertFalse(self._saved)
+    def test_shipped_constant_is_on(self):
+        self.assertTrue(self._saved)
+
+    def test_every_catalog_skill_has_passing_evals(self):
+        """EVL-1: each skill under skills/ ships an evals.json that passes when
+        required, and no positive prompt is also one of its negatives."""
+        _lint.EVALS_REQUIRED = True
+        skills_root = os.path.join(_repo_root, 'skills')
+        names = sorted(n for n in os.listdir(skills_root)
+                       if os.path.isdir(os.path.join(skills_root, n)))
+        self.assertTrue(names)
+        for name in names:
+            with self.subTest(skill=name):
+                skill_dir = os.path.join(skills_root, name)
+                self.assertTrue(os.path.isfile(os.path.join(skill_dir, 'evals.json')))
+                self.assertEqual(_lint.check_evals(skill_dir), [])
+                with open(os.path.join(skill_dir, 'evals.json'), encoding='utf-8') as f:
+                    doc = json.load(f)
+                positives = {c['prompt'].strip() for c in doc['positive']}
+                negatives = {c['prompt'].strip() for c in doc['negative']}
+                self.assertEqual(positives & negatives, set())
 
 
 if __name__ == '__main__':
