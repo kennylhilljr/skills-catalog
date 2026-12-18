@@ -247,7 +247,7 @@ def _storm(folded, day, table, open_by_fp, closed_by_fp, issues, actions, raised
     fresh[fp] = 'opened'
 
 
-def plan_alerts(alerts, open_issues, closed_issues, state, run_id, now, scope=None, announce=True):
+def plan_alerts(alerts, open_issues, closed_issues, state, run_id, now, scope=None, announce=True, fold=()):
     """Plan the issue actions and ops messages for this run's alerts.
 
     `alerts`: the alerts raised this run, each `{"kind", "subject",
@@ -260,7 +260,9 @@ def plan_alerts(alerts, open_issues, closed_issues, state, run_id, now, scope=No
     another kind still gets its daily reminder from this run (FRS-24),
     because the half that raises it may not send ops messages. `announce=False` plans no ops messages
     and leaves the ops state alone (the Actions half only opens issues,
-    FRS-23).
+    FRS-23). `fold`: items `{"kind", "subject"}` the caller already held back
+    under the daily issue cap (new finding issues, PIP-4); they are listed
+    in the storm issue like the alerts past the cap.
 
     Returns `(actions, new_state)`; the given state is not changed.
     Rules: FRS-24 (dedup, comment cooldown, reopen window, reminders),
@@ -288,7 +290,7 @@ def plan_alerts(alerts, open_issues, closed_issues, state, run_id, now, scope=No
     raised = {}
     fresh = {}      # fp -> 'opened' | 'reopened' this run
     reminders = []  # fps due a reminder
-    folded = []
+    folded = [{'kind': item['kind'], 'subject': item['subject']} for item in fold or ()]
 
     for alert in alerts or ():
         if alert.get('kind') == 'storm':

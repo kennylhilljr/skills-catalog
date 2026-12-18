@@ -263,6 +263,26 @@ class GitHub:
                             'title': item.get('title') or '', 'labels': labels})
         return out
 
+    def label_events(self, number):
+        """The label events of one issue, oldest first (PIP-3).
+
+        Each is `{"event": "labeled" | "unlabeled", "label": name,
+        "created_at": iso}`; other issue events are left out.
+        """
+        out = []
+        for page in range(1, MAX_PAGES + 1):
+            _, data = self._request('GET', '/issues/%d/events?per_page=%d&page=%d' % (int(number), PER_PAGE, page))
+            data = data or []
+            for event in data:
+                label = event.get('label') if isinstance(event, dict) else None
+                if event.get('event') in ('labeled', 'unlabeled') and isinstance(label, dict) \
+                        and isinstance(label.get('name'), str):
+                    out.append({'event': event['event'], 'label': label['name'],
+                                'created_at': event.get('created_at')})
+            if len(data) < PER_PAGE:
+                break
+        return out
+
     def read_state(self):
         """`(text, commit sha)` of the state file, or `('', None)` before the first write."""
         status, data = self._request('GET', '/git/ref/heads/freshness-state', ok=(200, 404))

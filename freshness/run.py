@@ -46,7 +46,9 @@ half first saw the other with no success), `results[skill]` (per-skill
 check results that `age.advance_actions` reads; each entry also carries
 `actions_hash` and `mac_hash`, the content hash each half checked), `pr_seen[number]` (when a
 freshness PR was first seen open, for the unreviewed-PR dwell row) and
-`upstream_pending[fp]` (upstream findings waiting for the Mac classifier).
+`upstream_pending[fp]` (upstream findings waiting for the Mac classifier) and
+`stage_watch[number]` (the iwb stage a watched issue is stuck in and when
+the PIP-3 comment went out).
 
 Every other module takes its network, GitHub and command access as
 parameters; the real ones are built here, in `default_deps`, and nowhere
@@ -106,6 +108,20 @@ SCOPE = {
 # functions are called as well; a test asserts each one runs.
 ACTIONS_CHECKS = ('check_frontmatter', 'check_models', 'check_paths', 'check_description', 'check_links')
 
+# PIP-3: the iwb stage labels the stage watch reads, the labels of the bot
+# issues it watches, and the labels that take an issue out of the watch.
+STAGE_LABELS = ('bot:queued', 'bot:planned', 'bot:approved', 'bot:in-progress', 'bot:pr-open', 'bot:blocked',
+                'bot:needs-info')
+STAGE_WATCHED = ('freshness', 'lesson', 'upstream-change')
+STAGE_SKIP = ('bot:needs-kenny', 'bot:stop')
+STAGE_KEY = 'stage_watch'  # state["stage_watch"][str(issue number)] = {"since", "commented_at"}
+
+# PIP-4: until one canary issue went through iwb (`pipeline_proven`), at most
+# this many new `freshness`, `upstream-change` and `freshness-alert` issues a
+# day in total; the rest are listed in the storm issue (FRS-25).
+UNPROVEN_ISSUES_PER_DAY = 3
+CAPPED_LABELS = ('freshness', 'upstream-change')
+
 TEXT_TIMEOUT = 30
 TEXT_MAX_BYTES = 8 * 1024 * 1024
 CLASSIFIER_TIMEOUT = 120
@@ -136,6 +152,8 @@ def load_config(path=CONFIG_PATH):
         value = config.get(key)
         if not isinstance(value, int) or isinstance(value, bool) or value <= 0:
             raise RunError('freshness/config.json: %s must be a positive integer' % key)
+    if not isinstance(config.get('pipeline_proven', False), bool):
+        raise RunError('freshness/config.json: pipeline_proven must be true or false')
     threshold = config.get('description_collision_threshold')
     if not isinstance(threshold, (int, float)) or isinstance(threshold, bool) or not 0 < threshold <= 1:
         raise RunError('freshness/config.json: description_collision_threshold must be in (0, 1]')
@@ -864,6 +882,63 @@ class Run:
                                                        for r in self.rereview if r['skill'] != canary.CANARY],
                                          self.now, self.config['milestone'])
 
+    # -- iwb stage watch (PIP-3) ---------------------------------------------
+
+    def _stage_since(self, item):
+        """When the issue's iwb stage labels last changed, or when it opened if iwb never picked it up."""
+        last = None
+        for event in self.gh.label_events(item['number']):
+            if event.get('label') in STAGE_LABELS:
+                when = smod.parse_iso(event.get('created_at'))
+                if when is not None and (last is None or when > last):
+                    last = when
+        if last is not None:
+            return smod.iso(last)
+        return item.get('created_at')
+
+    def stage_watch(self):
+        """Comment once on, and raise a dwell alert for, each bot issue stuck in one iwb stage (PIP-3).
+
+        Watches open bot issues labeled `freshness`, `lesson` or
+        `upstream-change`, except `bot:needs-kenny` and `bot:stop` ones. The
+        comment is posted once per stuck stage; a later stage change starts
+        the watch again. The alert goes through `plan_alerts`, so the Mac
+        half sends the ops message (FRS-23).
+        """
+        watched = self.state.setdefault(STAGE_KEY, {})
+        row = dwell.limit('freshness-issue-unpicked')
+        if not dwell.enabled(row, self.config['milestone']):
+            watched.clear()
+            return
+        items, keep = [], set()
+        for item in self._open(prs=False):
+            labels = set(item.get('labels') or ())
+            if not labels & set(STAGE_WATCHED) or labels & set(STAGE_SKIP):
+                continue
+            key = str(item['number'])
+            since = self._stage_since(item)
+            if smod.parse_iso(since) is None:
+                continue
+            keep.add(key)
+            items.append({'id': item['number'], 'since': since})
+            record = watched.get(key)
+            if record and record.get('since') != since:
+                del watched[key]  # the stage moved: a new stuck period needs a new comment
+                record = None
+            hours = (self.now - smod.parse_iso(since)).total_seconds() / 3600
+            if record is None and hours > row['max_hours']:
+                # Recorded in `_acknowledge_stage_comments` once the comment landed,
+                # so a failed comment is planned again on the next run.
+                self.actions.append({
+                    'op': 'comment', 'fingerprint': item['fingerprint'], 'number': item['number'],
+                    'body': 'freshness: no iwb stage progress since %s (PIP-3)' % since[:10],
+                    'stage_since': since})
+        for key in list(watched):
+            if key not in keep:
+                del watched[key]
+        self.calls.append('check_dwell')
+        self.alerts += dwell.check_dwell('freshness-issue-unpicked', items, self.now, self.config['milestone'])
+
     # -- routing (FRS-12, FRS-21) ------------------------------------------
 
     def _skill_texts(self):
@@ -1009,10 +1084,49 @@ class Run:
 
     # -- alerts, apply, announce --------------------------------------------
 
+    def issue_cap(self):
+        """New issues allowed a day in total: `issues_per_day`, or at most 3 until `pipeline_proven` (PIP-4)."""
+        if self.config.get('pipeline_proven', False):
+            return amod.ISSUES_PER_DAY
+        return min(UNPROVEN_ISSUES_PER_DAY, amod.ISSUES_PER_DAY)
+
+    def cap_finding_issues(self, cap):
+        """Hold back new finding issues past the day's cap, for the storm issue (PIP-4, FRS-25).
+
+        Counts each new `freshness` or `upstream-change` issue against the
+        same daily counter as the alert issues, and drops those past `cap`
+        from the planned actions. A dropped finding is planned again on the
+        next run, since no open item carries its fingerprint.
+        """
+        smod.roll_day(self.state, self.now)
+        issues = self.state['issues']
+        fold = []
+        for name in ('actions', 'advance'):
+            kept = []
+            for action in getattr(self, name):
+                label = next((x for x in action.get('labels') or () if x in CAPPED_LABELS), None) \
+                    if action.get('op') == 'open_issue' else None
+                if label is None:
+                    kept.append(action)
+                elif issues['opened'] < cap:
+                    issues['opened'] += 1
+                    kept.append(action)
+                else:
+                    fold.append({'kind': label, 'subject': action.get('title') or action['fingerprint'][:12]})
+            setattr(self, name, kept)
+        return fold
+
     def plan_alerts(self):
-        planned, self.state = amod.plan_alerts(
-            self.alerts, self._open(prs=False), self._closed_issues(), self.state, self.deps.run_id, self.now,
-            scope=SCOPE[self.half], announce=(self.half == 'mac'))
+        cap = self.issue_cap()
+        fold = self.cap_finding_issues(cap)
+        previous = amod.ISSUES_PER_DAY
+        amod.ISSUES_PER_DAY = cap
+        try:
+            planned, self.state = amod.plan_alerts(
+                self.alerts, self._open(prs=False), self._closed_issues(), self.state, self.deps.run_id,
+                self.now, scope=SCOPE[self.half], announce=(self.half == 'mac'), fold=fold)
+        finally:
+            amod.ISSUES_PER_DAY = previous
         self.actions += planned
 
     def _plan_alerts_ok(self):
@@ -1043,7 +1157,20 @@ class Run:
             if not result.get('ok') and result.get('op') != 'send_ops':
                 self._fail('apply', '%s %s' % (result.get('op'), result.get('error') or 'failed'))
         self._acknowledge_evidence(actions, results)
+        self._acknowledge_stage_comments(actions, results)
         return results
+
+    def _acknowledge_stage_comments(self, actions, results):
+        """Record a PIP-3 comment once it landed, so it is posted once per stuck stage."""
+        watched = self.state.setdefault(STAGE_KEY, {})
+        for action, result in zip(actions, results):
+            since = action.get('stage_since') if isinstance(action, dict) else None
+            if not since or action.get('op') != 'comment':
+                continue
+            if result.get('op') != 'comment' or result.get('number') != action.get('number') \
+                    or result.get('ok') is not True:
+                continue
+            watched[str(action['number'])] = {'since': since, 'commented_at': smod.iso(self.now)}
 
     def _acknowledge_evidence(self, actions, results):
         """Record a finding's new evidence hash once its comment landed (FRS-13).
@@ -1212,6 +1339,7 @@ class Run:
             self._step('canary', self.verify_canary)
             if not self.skip_writes:
                 self._step('dwell', self.actions_dwell)
+                self._step('stage watch', self.stage_watch)
         else:
             self._step('cli checks', self.mac_checks)
         self._step('heartbeat watch', self.watch_other_half)
