@@ -14,11 +14,15 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 import unittest
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIXTURES = os.path.join(REPO, 'tests', 'fixtures', 'bump')
 TAG = 'v2026.12.17.1'
+# Built at runtime so this file holds no absolute path (AGENTS.md).
+SLASH = chr(47)
+OPT = SLASH + 'opt' + SLASH + 'x'
 SECTIONS = ('Changed skills', 'Added', 'Removed', 'Stale', 'Freshness of ' + TAG, 'Held, not delivered')
 
 
@@ -125,16 +129,39 @@ class BumpPlanTest(unittest.TestCase):
             'Added a step', 'Merged secretskill into it, a step')
         freshness = {'actions': None, 'mac': None, 'open': [
             {'skill': 'beta', 'kind': 'age', 'url': 'file://' + home + 'state.json'},
-            {'skill': 'delta', 'kind': 'path ' + '/opt/x/y', 'url': 'https://github.com/x/y/issues/2'},
+            {'skill': 'delta', 'kind': 'path ' + OPT, 'url': 'https://github.com/x/y/issues/2'},
         ]}
         result = bump_plan.plan(_catalog('old'), _catalog('new'), old, new, freshness, TAG, excluded=('secretskill',))
         self.assertEqual(result['changed'][0]['changelog'], [bump_plan.WITHHELD, bump_plan.WITHHELD])
         self.assertNotIn('secretskill', result['body'])
         self.assertNotIn(home, result['body'])
-        self.assertNotIn('/opt/', result['body'])
+        self.assertNotIn(OPT, result['body'])
         self.assertIn('- beta: age ' + bump_plan.WITHHELD, result['body'])
         self.assertIn('- delta: ' + bump_plan.WITHHELD, result['body'])
         self.assertEqual(scrub.scan_text(result['body'], 'bump-body.md'), [])
+
+    def test_absolute_path_forms_are_withheld(self):
+        back = chr(92)
+        for text in ('in ' + SLASH + 'tmp', 'C:' + back + 'secret', 'D:' + SLASH + 'x', back * 2 + 'host' + back + 'share'):
+            self.assertEqual(bump_plan._safe(text, []), bump_plan.WITHHELD, repr(text))
+        for text in ('skills' + SLASH + 'x', 'and' + SLASH + 'or', 'https:' + SLASH * 2 + 'github.com' + SLASH + 'a', 'a ' + back + '| b'):
+            self.assertEqual(bump_plan._safe(text, []), text, repr(text))
+
+    def test_excluded_names_match_in_any_case(self):
+        new = _changelogs('new')
+        new['alpha'] = new['alpha'].replace('Fixed a typo', 'Merged SecretSkill')
+        cat = _catalog('new')
+        cat['skills'].append(dict(cat['skills'][2], name='SECRETSKILL-two', path='skills/SECRETSKILL-two'))
+        result = bump_plan.plan(_catalog('old'), cat, _changelogs('old'), new, None, TAG, excluded=('secretskill',))
+        self.assertNotIn('secretskill', result['body'].lower())
+        self.assertEqual(result['changed'][0]['changelog'][0], bump_plan.WITHHELD)
+
+    def test_heartbeat_with_unsafe_time_is_unknown(self):
+        home = SLASH + 'Users' + SLASH + 'someone' + SLASH
+        freshness = {'actions': _beat('ok', home + 'x'),
+                     'mac': _beat('failed', '2026-12-17T08:00:00+00:00', home + 'y'), 'open': []}
+        lines = _section(_plan(freshness)['body'], 'Freshness of ' + TAG)
+        self.assertEqual(lines[:2], ['- actions: unknown', '- mac: failed at 2026-12-17T08:00:00+00:00, last success unknown'])
 
     def test_home_relative_changelog_path_is_kept(self):
         new = _changelogs('new')
@@ -229,9 +256,28 @@ class BumpPlanTest(unittest.TestCase):
             [sys.executable, '-B', os.path.join(REPO, 'tools', 'bump_plan.py'), '--plan',
              os.path.join(FIXTURES, 'old', 'catalog.json'), os.path.join(FIXTURES, 'new', 'catalog.json'),
              '--tag', TAG],
-            capture_output=True, text=True, check=False)
+            capture_output=True, text=True, check=False,
+            env=dict(os.environ, SKILLS_CATALOG_EXCLUDE_FILE=os.path.join(FIXTURES, 'no-such-list.txt')))
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertEqual(proc.stdout, _plan(None)['body'])
+
+    def test_cli_reads_exclusion_list(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            listing = os.path.join(tmp, 'exclude.txt')
+            with open(listing, 'w', encoding='utf-8') as handle:
+                handle.write('# comment' + chr(10) + 'Delta' + chr(10))
+            cmd = [sys.executable, '-B', os.path.join(REPO, 'tools', 'bump_plan.py'), '--plan',
+                   os.path.join(FIXTURES, 'old', 'catalog.json'), os.path.join(FIXTURES, 'new', 'catalog.json')]
+            env = dict(os.environ, SKILLS_CATALOG_EXCLUDE_FILE=listing)
+            for args, environ in ((['--exclude', listing], None), ([], env)):
+                proc = subprocess.run(cmd + args, capture_output=True, text=True, check=False, env=environ)
+                self.assertEqual(proc.returncode, 0, proc.stderr)
+                self.assertNotIn('delta', proc.stdout)
+                self.assertIn('- gamma', proc.stdout)
+            proc = subprocess.run(cmd + ['--exclude', os.path.join(tmp, 'missing.txt')],
+                                  capture_output=True, text=True, check=False)
+            self.assertEqual(proc.returncode, 2)
+            self.assertNotIn(tmp, proc.stderr)
 
     def test_cli_unreadable_catalog_exits_2_without_path(self):
         missing = os.path.join(FIXTURES, 'nope.json')

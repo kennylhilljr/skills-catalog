@@ -30,14 +30,19 @@ A heartbeat is the dict a freshness half writes (`result`, `end`,
 `last_success`); a missing heartbeat prints `unknown`, never `ok`.
 
 `excluded` (optional) holds names that must never be named, for example the
-local exclusion list (DESIGN 5.1). They are dropped from every section.
+local exclusion list (DESIGN 5.1). Matched as fixed strings in any letter
+case, as the CAT-19 check does: a skill whose name holds one is dropped from
+every section, and a changelog row or finding that mentions one, or holds
+an absolute path or a `tools/scrub.py` finding, prints as withheld.
 
 CLI use, for manual checks:
 
-    python3 tools/bump_plan.py --plan OLD_JSON NEW_JSON [--tag TAG]
+    python3 tools/bump_plan.py --plan OLD_JSON NEW_JSON [--tag TAG] [--exclude FILE]
 
 prints the body. Changelog text is read from `<path>/SKILL.md` next to each
-catalog file when present; freshness prints `unknown`.
+catalog file when present; freshness prints `unknown`. The exclusion list
+is FILE, else $SKILLS_CATALOG_EXCLUDE_FILE, else
+~/.config/skills-catalog/exclude.txt when it exists.
 
 Python 3.9+, standard library only. Importing has no side effects.
 """
@@ -52,10 +57,15 @@ import sys
 CANARY = 'zz-canary'
 NONE = 'none'
 WITHHELD = '(withheld: fails the scrub)'
-_SCRUB = {}
-# An absolute path: it starts at `/` or a drive letter and is not part of a
-# URL or a repo-relative path. `~/` paths are allowed, as in AGENTS.md.
-_ABSOLUTE_PATH = re.compile(r'(?<![A-Za-z0-9_.:/~\\-])(?:[A-Za-z]:)?[/\\][A-Za-z0-9._-]+[/\\]')
+EXCLUDE_ENV = 'SKILLS_CATALOG_EXCLUDE_FILE'
+DEFAULT_EXCLUDE_FILE = os.path.join('~', '.config', 'skills-catalog', 'exclude.txt')
+# An absolute path: `/`, a drive letter (`C:\` or `C:/`) or a UNC `\\` at
+# the start of a word, followed by a path character. URLs (`https://`) and
+# repo-relative paths (`skills/x`) do not match; `~/` paths are allowed, as
+# in AGENTS.md.
+_ABSOLUTE_PATH = re.compile(r'(?<![A-Za-z0-9_.:/~\\-])(?:[A-Za-z]:[/\\]|\\\\|/)[A-Za-z0-9._$-]')
+# A heartbeat time as freshness/state.py writes it (UTC ISO 8601).
+_ISO_TIME = re.compile(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$')
 _HTTPS_URL = re.compile(r'^https://[A-Za-z0-9.-]+(?:/[^\s<>()|]*)?$')
 
 _SEMVER = re.compile(r'^v?(\d+)\.(\d+)\.(\d+)$')
@@ -159,31 +169,33 @@ def _cell(text):
     return re.sub(r'(?<!\\)\|', r'\\|', flat)
 
 
-def _scrub_module():
-    """tools/scrub.py, loaded on first use so that importing this module has no side effects."""
-    if 'module' not in _SCRUB:
-        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'scrub.py')
-        spec = importlib.util.spec_from_file_location('catalog_scrub_for_bump_plan', path)
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        _SCRUB['module'] = module
-    return _SCRUB['module']
+def _load_scrub():
+    """tools/scrub.py, which has no side effects on import, like any import."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'scrub.py')
+    spec = importlib.util.spec_from_file_location('catalog_scrub_for_bump_plan', path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
-def _safe(text, hidden):
-    """`text`, or WITHHELD when it holds an absolute path, an excluded name or a scrub finding.
+_scrub = _load_scrub()
+
+
+def _mentions(text, needles):
+    """True when text holds any needle as a fixed string in any letter case, as the CAT-19 check matches."""
+    low = str(text).lower()
+    return any(needle in low for needle in needles)
+
+
+def _safe(text, needles):
+    """`text`, or WITHHELD when it holds an absolute path, a hidden name or a scrub finding.
 
     Changelog rows and freshness findings are free text from the catalog and
     the state branch; the body must never carry a path, an excluded skill
     name or anything `tools/scrub.py` flags.
     """
     text = str(text)
-    if _ABSOLUTE_PATH.search(text):
-        return WITHHELD
-    for name in hidden:
-        if re.search(r'(?<![A-Za-z0-9_-])%s(?![A-Za-z0-9_-])' % re.escape(name), text):
-            return WITHHELD
-    if _scrub_module().scan_text(text, 'bump-body.md'):
+    if _ABSOLUTE_PATH.search(text) or _mentions(text, needles) or _scrub.scan_text(text, 'bump-body.md'):
         return WITHHELD
     return text
 
@@ -202,16 +214,21 @@ def _heartbeat_line(half, beat):
     if not isinstance(beat, dict):
         return '- %s: unknown' % half
     result = beat.get('result')
-    when = beat.get('end') or beat.get('start')
+    when = _time(beat.get('end')) or _time(beat.get('start'))
     if result not in ('ok', 'failed') or not when:
         return '- %s: unknown' % half
     line = '- %s: %s at %s' % (half, result, when)
     if result != 'ok':
-        line += ', last success %s' % (beat.get('last_success') or 'unknown')
+        line += ', last success %s' % (_time(beat.get('last_success')) or 'unknown')
     return line
 
 
-def _changed_item(name, old_entry, new_entry, old_changelogs, new_changelogs, hidden):
+def _time(value):
+    """value when it is an ISO 8601 time, else None, so the body never echoes other text."""
+    return value if isinstance(value, str) and _ISO_TIME.match(value) else None
+
+
+def _changed_item(name, old_entry, new_entry, old_changelogs, new_changelogs, needles):
     old_version = old_entry.get('version')
     new_version = new_entry.get('version')
     rows = new_changelog_rows((old_changelogs or {}).get(name, ''), (new_changelogs or {}).get(name, ''),
@@ -220,25 +237,29 @@ def _changed_item(name, old_entry, new_entry, old_changelogs, new_changelogs, hi
         'name': name,
         'old_version': old_version,
         'new_version': new_version,
-        'changelog': [_safe('%s: %s' % (version, change), hidden) for version, _date, change in rows],
+        'changelog': [_safe('%s: %s' % (version, change), needles) for version, _date, change in rows],
     }
 
 
 def plan(old_catalog, new_catalog, old_changelogs, new_changelogs, freshness, tag, excluded=()):
     """The bump PR title, body and the lists it is built from (BMP-2)."""
-    hidden = {CANARY} | set(excluded or ())
+    needles = sorted({CANARY} | {str(name).strip().lower() for name in excluded or () if str(name).strip()})
+
+    def hidden(name):
+        return _mentions(name, needles)
+
     old_held = _entries(old_catalog, 'held')
     new_held = _entries(new_catalog, 'held')
     # Delivered on a side: in its `skills` array and held on neither the
     # tag's side nor (for the old side) its own. A skill promoted from held
     # to delivered is therefore added; one demoted to held is a held change.
     old_skills = {n: e for n, e in _entries(old_catalog, 'skills').items()
-                  if n not in hidden and n not in old_held and n not in new_held}
+                  if not hidden(n) and n not in old_held and n not in new_held}
     new_skills = {n: e for n, e in _entries(new_catalog, 'skills').items()
-                  if n not in hidden and n not in new_held}
+                  if not hidden(n) and n not in new_held}
 
     changed = [
-        _changed_item(name, old_skills[name], new_skills[name], old_changelogs, new_changelogs, hidden)
+        _changed_item(name, old_skills[name], new_skills[name], old_changelogs, new_changelogs, needles)
         for name in sorted(set(old_skills) & set(new_skills))
         if _files_differ(old_skills[name], new_skills[name])
     ]
@@ -251,7 +272,7 @@ def plan(old_catalog, new_catalog, old_changelogs, new_changelogs, freshness, ta
     old_all = dict(_entries(old_catalog, 'skills'), **old_held)
     new_all = dict(_entries(new_catalog, 'skills'), **new_held)
     held_changed = []
-    for name in sorted((set(old_held) | set(new_held)) - hidden - set(new_skills)):
+    for name in sorted(n for n in set(old_held) | set(new_held) if not hidden(n) and n not in new_skills):
         old_entry, new_entry = old_all.get(name), new_all.get(name)
         if old_entry is None and new_entry is None:
             continue
@@ -288,7 +309,7 @@ def plan(old_catalog, new_catalog, old_changelogs, new_changelogs, freshness, ta
               _heartbeat_line('mac', freshness.get('mac')),
               '', 'Open findings:', '']
     if open_findings:
-        lines += ['- %s: %s' % (item['skill'], _safe(_finding_text(item), hidden)) for item in open_findings]
+        lines += ['- %s: %s' % (item['skill'], _safe(_finding_text(item), needles)) for item in open_findings]
     else:
         lines.append(NONE)
     lines += ['', '## Held, not delivered', '']
@@ -324,11 +345,33 @@ def _read_changelogs(catalog, base):
     return texts
 
 
+def read_exclusions(path=None):
+    """Names from the exclusion list (DESIGN 5.1): one per line, `#` comments; [] when the default is missing."""
+    if path is None:
+        path = os.environ.get(EXCLUDE_ENV) or DEFAULT_EXCLUDE_FILE
+        if not os.path.exists(os.path.expanduser(path)):
+            return []
+    names = []
+    with open(os.path.expanduser(path), encoding='utf-8') as handle:
+        for raw in handle:
+            name = raw.split('#', 1)[0].strip()
+            if name:
+                names.append(name)
+    return names
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description='Print the bump PR body for two catalog.json files (BMP-2).')
     parser.add_argument('--plan', nargs=2, metavar=('OLD_JSON', 'NEW_JSON'), required=True)
     parser.add_argument('--tag', default='<tag>', help='the new catalog tag (default: <tag>)')
+    parser.add_argument('--exclude', metavar='FILE',
+                        help='exclusion list (default: $%s, else %s when it exists)' % (EXCLUDE_ENV, DEFAULT_EXCLUDE_FILE))
     args = parser.parse_args(argv)
+    try:
+        excluded = read_exclusions(args.exclude)
+    except (OSError, UnicodeDecodeError):
+        print('bump_plan: cannot read the exclusion list', file=sys.stderr)
+        return 2
     catalogs = []
     try:
         for path in args.plan:
@@ -339,7 +382,7 @@ def main(argv=None):
         return 2
     changelogs = [_read_changelogs(cat, os.path.dirname(os.path.abspath(path)))
                   for cat, path in zip(catalogs, args.plan)]
-    result = plan(catalogs[0], catalogs[1], changelogs[0], changelogs[1], None, args.tag)
+    result = plan(catalogs[0], catalogs[1], changelogs[0], changelogs[1], None, args.tag, excluded)
     sys.stdout.write(result['body'])
     return 0
 
