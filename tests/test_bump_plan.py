@@ -164,7 +164,7 @@ class BumpPlanTest(unittest.TestCase):
         self.assertEqual([line.split(':')[0] for line in result['changed'][0]['changelog']], ['1.1.0'])
 
     def test_impossible_heartbeat_time_is_unknown(self):
-        for when in ('2026-99-99T99:99:99+99:99', '2026-12-17T08:00:00+00:00' + chr(10)):
+        for when in ('2026-99-99T99:99:99+99:99', '2026-12-17T08:00:00+00:00' + chr(10), '2026-12-17T08:00:00+00:60'):
             lines = _section(_plan({'actions': _beat('ok', when), 'mac': None, 'open': []})['body'], 'Freshness of ' + TAG)
             self.assertEqual(lines[0], '- actions: unknown', repr(when))
 
@@ -182,6 +182,8 @@ class BumpPlanTest(unittest.TestCase):
                     json.dump(data, handle)
             texts = bump_plan._read_changelogs(cat, inner, [])
             self.assertNotIn('alpha', texts)
+            cat['skills'][0]['path'] = 'skills' + chr(0) + 'alpha'
+            self.assertNotIn('alpha', bump_plan._read_changelogs(cat, inner, []))
 
     def test_heartbeat_with_unsafe_time_is_unknown(self):
         home = SLASH + 'Users' + SLASH + 'someone' + SLASH

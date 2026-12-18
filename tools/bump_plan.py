@@ -70,7 +70,7 @@ _ABSOLUTE_PATH = re.compile(
     r'|(?i:file):/',                # any file URL
 )
 # A heartbeat time as freshness/state.py writes it (UTC ISO 8601).
-_ISO_TIME = re.compile(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})')
+_ISO_TIME = re.compile(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-](?:0\d|1[0-4]):[0-5]\d)')
 _HTTPS_URL = re.compile(r'^https://[A-Za-z0-9.-]+(?:/[^\s<>()|]*)?$')
 
 _SEMVER = re.compile(r'^v?(\d+)\.(\d+)\.(\d+)$')
@@ -352,13 +352,13 @@ def _read_changelogs(catalog, base, excluded):
             name = entry.get('name')
             if not isinstance(rel, str) or not isinstance(name, str) or _mentions(name, needles):
                 continue
-            path = os.path.realpath(os.path.join(root, rel, 'SKILL.md'))
-            if os.path.commonpath([root, path]) != root or not os.path.isfile(path):
-                continue
             try:
+                path = os.path.realpath(os.path.join(root, rel, 'SKILL.md'))
+                if os.path.commonpath([root, path]) != root or not os.path.isfile(path):
+                    continue
                 with open(path, encoding='utf-8') as handle:
                     texts[name] = handle.read()
-            except (OSError, UnicodeDecodeError):
+            except (OSError, ValueError):  # UnicodeDecodeError is a ValueError
                 continue
     return texts
 
