@@ -350,7 +350,7 @@ def build_repo(repo, skills_root, skill, fixture):
             raise ExecuteError('fixture evals/%s of %s is missing' % (fixture, skill))
         for base, dirs, files in os.walk(source):
             for entry in dirs + files:
-                if entry in FIXTURE_RESERVED:
+                if entry.lower() in FIXTURE_RESERVED:  # macOS folders ignore case
                     raise ExecuteError('fixture evals/%s of %s holds %s' % (fixture, skill, entry))
                 if os.path.islink(os.path.join(base, entry)):
                     raise ExecuteError('fixture evals/%s of %s holds a symlink' % (fixture, skill))
@@ -523,8 +523,10 @@ def _run_session(argv, prompt, cwd, env, timeout):
         _kill_group(proc)
         try:
             out, _ = proc.communicate(timeout=10)
-        except subprocess.TimeoutExpired:
-            out = ''
+        except subprocess.TimeoutExpired as exc:
+            out = exc.output or ''
+            if isinstance(out, bytes):
+                out = out.decode('utf-8', 'replace')
         return 124, out or ''
     finally:
         _kill_group(proc)
@@ -599,8 +601,11 @@ def find_case(skills_root, skill, case_id):
     if not isinstance(evals, dict):
         raise ExecuteError('evals.json of %s is not an object' % skill)
     for section in ('positive', 'negative', 'execution'):
-        for case in evals.get(section) or []:
-            if isinstance(case, dict) and case.get('id') == case_id and isinstance(evals, dict):
+        cases = evals.get(section) or []
+        if not isinstance(cases, list):
+            raise ExecuteError('evals.json of %s: %s is not a list' % (skill, section))
+        for case in cases:
+            if isinstance(case, dict) and case.get('id') == case_id:
                 return dict(case, skill=skill)
     raise ExecuteError('%s has no case %s' % (skill, case_id))
 

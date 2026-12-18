@@ -396,8 +396,8 @@ class ExecutorTest(unittest.TestCase):
         self.assertFalse(os.path.exists(self.log))
 
     def test_fixture_with_cli_folders_is_refused(self):
-        for reserved in ('.claude', '.agents', '.git'):
-            fixture = 'bad' + reserved.strip('.')
+        for reserved in ('.claude', '.agents', '.git', '.Claude'):
+            fixture = 'bad' + reserved.strip('.').lower() + str(len(reserved)) + reserved[1]
             _write(os.path.join(self.catalog, 'skills', 'alpha', 'evals', fixture, reserved, 'skills', 'x', 'SKILL.md'),
                    'x\n')
             with self.assertRaises(execute.ExecuteError):
