@@ -101,6 +101,8 @@ PARTIAL_KEY = 'partial'    # state["evals"]["partial"][skill] = {"trigger", "bas
 _USAGE_LIMIT = re.compile(r'usage limit|rate limit|hit your (?:usage )?limit|limit reached|quota exceeded|'
                           r'out of (?:extra )?usage', re.IGNORECASE)
 
+NOT_PASSED_NOTE = 'none, but not passed: no scored positive run or an execution case without a majority of passes'
+
 CANARY_FILES = ['.held/zz-canary/evals.json', 'freshness/evals/execute.py', 'freshness/evals/trace.py']
 
 
@@ -473,7 +475,7 @@ class EvalStep:
             self.findings.append(regression_finding(name, cli, current, baseline))
         self.out('evals: %s on %s: fire rate %s, %s' % (
             name, cli, 'n/a' if current['fire_rate'] is None else '%d%%' % current['fire_rate'],
-            'passed' if current['passed'] else 'flags: ' + (', '.join(current['flags']) or 'none, too few scored runs')))
+            'passed' if current['passed'] else 'flags: ' + (', '.join(current['flags']) or NOT_PASSED_NOTE)))
 
     def run(self):
         """Plan and, unless a dry run, run the due skills. Changes only `state["evals"]`."""
