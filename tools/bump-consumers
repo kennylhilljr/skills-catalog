@@ -1,0 +1,654 @@
+#!/usr/bin/env python3
+"""Open or update one bump PR per consumer, never merge (BMP-1, BMP-3, BMP-4, INV-5).
+
+Requirements: BMP-1, BMP-3, BMP-4, INV-5 (docs/SPEC.md). Contract:
+docs/DESIGN.md 8 (sync and bump flow), 4.2 (clone flags and the submodule
+check) and 4.5 (bump PRs change protected paths, so they route to Kenny).
+
+    python3 tools/bump-consumers --tag vYYYY.MM.DD.N [--consumer OWNER/REPO] [--dry-run]
+
+For each consumer in `consumers.json` (read as data, never written), the run:
+
+1. shallow-clones the consumer with the DESIGN 4.2 flags into a temp
+   folder, checks that `.gitmodules` maps `.agents/skills/shared` to exactly
+   the catalog URL, and only then fetches that one submodule, shallow and
+   anonymously (`--recurse-submodules --shallow-submodules` limited to the
+   checked submodule, so no other URL is ever fetched);
+2. reads the pinned `catalog.json` and changelogs from the submodule, then
+   calls `tools/bump_consumer.py`'s `update()` to move it to the tag and
+   stage the change set (INV-8 guard included);
+3. builds the PR title and body with `tools/bump_plan.py`'s `plan()` from
+   the pinned and tagged catalogs, both changelogs and the freshness state,
+   read anonymously from the public `freshness-state` branch;
+4. commits on the fixed branch `skills/bump-shared` as `BUMP_GIT_NAME`
+   `<BUMP_GIT_EMAIL>`, force-pushes that branch only, and opens a PR, or
+   edits the open PR from that branch to the newest tag (BMP-3). The PR
+   gets the label `skills-bump` when the consumer has it.
+
+A consumer already at the tag gets nothing. An empty change set or an
+`update()` abort opens nothing and prints one line with the consumer and
+the reason; the other consumers still run.
+
+Every push and API call goes through `Writer`, whose guard refuses any ref
+other than `refs/heads/skills/bump-shared` (and the consumer's default
+branch even then), every merge, every review (approve included) and every
+DELETE, before anything is sent (INV-5, BMP-4). It has no merge method.
+
+The token is read from `BUMP_TOKEN` only. It is never printed, written to
+disk or put in a URL: git gets it through a credential helper that reads the
+variable, the API through an Authorization header. It is removed from
+`os.environ` at the start, so the tag's own `link-consumer`, which
+`update()` runs, never inherits it. Without it, `--dry-run` is forced and
+the run prints the planned PRs.
+
+Exit status: 0 every consumer bumped, already at the tag or planned; 1 any
+consumer refused or failed; 2 usage error. Python 3.9+, standard library only.
+"""
+
+import argparse
+import http.client
+import importlib.util
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import urllib.error
+import urllib.parse
+import urllib.request
+
+PROG = 'bump-consumers'
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO_ROOT = os.path.dirname(HERE)
+CONSUMERS_FILE = os.path.join(REPO_ROOT, 'consumers.json')
+BRANCH = 'skills/bump-shared'
+BRANCH_REF = 'refs/heads/' + BRANCH
+LABEL = 'skills-bump'
+API = 'https://api.github.com'
+USER_AGENT = 'skills-catalog-bump'
+STATE_BRANCH = 'freshness-state'
+STATE_PATH = 'freshness/state.json'
+REPO_RE = re.compile(r'^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$')
+TOKEN_ENV = 'BUMP_TOKEN'
+NAME_ENV = 'BUMP_GIT_NAME'
+EMAIL_ENV = 'BUMP_GIT_EMAIL'
+# Answers only `get`, only for github.com, from the environment variable;
+# the value never reaches argv, a config file or a URL.
+CREDENTIAL_HELPER = ('!f(){ test "$1" = get || exit 0; echo username=x-access-token; '
+                     'echo "password=$%s"; }; f' % TOKEN_ENV)
+
+
+def _load(name, filename):
+    spec = importlib.util.spec_from_file_location(name, os.path.join(HERE, filename))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+bump_plan = _load('bump_plan_for_bump_consumers', 'bump_plan.py')
+bump_consumer = _load('bump_consumer_for_bump_consumers', 'bump_consumer.py')
+
+CATALOG_URL = bump_consumer.CATALOG_URL
+SHARED = bump_consumer.SHARED
+PROTOCOL_FLAGS = bump_consumer.PROTOCOL_FLAGS
+GIT = bump_consumer.GIT
+
+
+class BumpRunError(Exception):
+    """One consumer stopped; the message never holds the token."""
+
+
+class RefusedWrite(BumpRunError):
+    """A write INV-5 or BMP-4 forbids. Nothing was sent."""
+
+
+class GitHubError(BumpRunError):
+    def __init__(self, message, status=None):
+        super().__init__(message)
+        self.status = status
+
+
+def clone_url(repo):
+    """The plain https URL of a consumer: never SSH, never a token (DESIGN 4.2)."""
+    return 'https://github.com/%s.git' % repo
+
+
+def _urllib_transport(token):
+    def transport(method, path, body):
+        data = None if body is None else json.dumps(body).encode('utf-8')
+        request = urllib.request.Request(API + path, data=data, method=method)
+        request.add_header('Authorization', 'Bearer ' + token)
+        request.add_header('Accept', 'application/vnd.github+json')
+        request.add_header('X-GitHub-Api-Version', '2022-11-28')
+        request.add_header('User-Agent', USER_AGENT)
+        if data is not None:
+            request.add_header('Content-Type', 'application/json')
+        try:
+            try:
+                with urllib.request.urlopen(request, timeout=30) as response:
+                    status, raw = response.status, response.read()
+            except urllib.error.HTTPError as err:
+                status, raw = err.code, err.read()
+        except (urllib.error.URLError, OSError, http.client.HTTPException) as err:
+            raise GitHubError('network error: ' + err.__class__.__name__) from None
+        try:
+            parsed = json.loads(raw.decode('utf-8')) if raw else None
+        except ValueError:
+            parsed = None
+        return status, parsed
+    return transport
+
+
+# Write endpoints the bump bot may call, relative to /repos/{repo}.
+_WRITES = (
+    ('POST', re.compile(r'^/pulls$')),
+    ('PATCH', re.compile(r'^/pulls/\d+$')),
+    ('POST', re.compile(r'^/issues/\d+/labels$')),
+)
+
+
+class Writer:
+    """The only path to a consumer: one push ref and three API writes (INV-5, BMP-4).
+
+    `transport(method, path, body) -> (status, json)` is injected; the
+    default uses urllib against api.github.com. `git_env` is the environment
+    git runs with; the token is added to it only as `BUMP_TOKEN`, for the
+    credential helper. No merge method, by design.
+    """
+
+    def __init__(self, repo, token, default_branch, transport=None):
+        if not REPO_RE.match(repo or ''):
+            raise ValueError('repo must be owner/name')
+        if not isinstance(default_branch, str) or not default_branch:
+            raise ValueError('default_branch is required')
+        self.repo = repo
+        self._token = token or ''
+        self.default_branch = default_branch
+        self._transport = transport if transport is not None else _urllib_transport(self._token)
+
+    def __repr__(self):
+        return 'Writer(%r)' % self.repo
+
+    def clean(self, text):
+        text = str(text)
+        return text.replace(self._token, '[token]') if self._token else text
+
+    def check_ref(self, ref):
+        """Allow only the bump branch, never the default branch (INV-5)."""
+        if ref == 'refs/heads/' + self.default_branch or ref == self.default_branch:
+            raise RefusedWrite('refused: write to the default branch (INV-5)')
+        if ref != BRANCH_REF:
+            raise RefusedWrite('refused: %s is not %s (INV-5)' % (self.clean(ref), BRANCH_REF))
+        return ref
+
+    def guard(self, method, rel, body=None):
+        """Refuse every write INV-5 and BMP-4 do not allow, before it is sent."""
+        method = method.upper()
+        bare = rel.split('?', 1)[0]
+        if method == 'GET':
+            return
+        if method == 'DELETE':
+            raise RefusedWrite('refused: the bump bot never deletes (INV-5)')
+        if re.search(r'/merges?(/|$)', bare):
+            raise RefusedWrite('refused: the bump bot never merges (BMP-4)')
+        if re.search(r'/reviews?(/|$)', bare):
+            raise RefusedWrite('refused: the bump bot never reviews or approves (BMP-4)')
+        if bare.startswith('/git/') or bare.startswith('/contents'):
+            raise RefusedWrite('refused: refs and files change only by a push of %s (INV-5)' % BRANCH)
+        if not any(method == m and pattern.match(bare) for m, pattern in _WRITES):
+            raise RefusedWrite('refused: %s %s is not a bump write' % (method, bare))
+        if bare == '/pulls':
+            body = body or {}
+            if body.get('head') != BRANCH or body.get('base') != self.default_branch:
+                raise RefusedWrite('refused: a bump PR goes from %s to the default branch' % BRANCH)
+        elif bare.startswith('/pulls/'):
+            extra = set(body or {}) - {'title', 'body'}
+            if extra:
+                raise RefusedWrite('refused: a bump PR edit changes only title and body')
+
+    def request(self, method, rel, body=None, ok=(200, 201)):
+        """`rel` is relative to /repos/{repo}."""
+        method = method.upper()
+        self.guard(method, rel, body)
+        try:
+            status, data = self._transport(method, '/repos/' + self.repo + rel, body)
+        except RefusedWrite:
+            raise
+        except Exception as err:  # a transport bug must not leak the token
+            raise GitHubError(self.clean('%s %s failed: %s' % (
+                method, rel.split('?', 1)[0], err))) from None
+        if status not in ok:
+            message = data.get('message') if isinstance(data, dict) else None
+            raise GitHubError(self.clean('%s %s failed: %s %s' % (
+                method, rel.split('?', 1)[0], status, message or '')).rstrip(), status)
+        return status, data
+
+    def push(self, cwd, url, ref, git_env, expect=''):
+        """Force-push HEAD to `ref`, which the guard allows only as the bump branch.
+
+        `expect` is the sha the remote branch must still have ('' for none),
+        so the push never overwrites a concurrent run's newer commit.
+        """
+        self.check_ref(ref)
+        if not re.fullmatch(r'(?:[0-9a-f]{40}|[0-9a-f]{64})?', expect or ''):
+            raise RefusedWrite('refused: bad lease')
+        if '@' in urllib.parse.urlsplit(url).netloc:
+            raise RefusedWrite('refused: credentials in a URL')
+        result = subprocess.run(
+            list(GIT) + ['-c', 'credential.helper=', '-c', 'credential.https://github.com.helper=' + CREDENTIAL_HELPER,
+                         '-C', cwd, 'push', '--quiet', '--no-verify',
+                         '--force-with-lease=%s:%s' % (ref, expect or ''), url,
+                         'HEAD:' + ref],
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True, env=git_env)
+        if result.returncode != 0:
+            raise BumpRunError('push of %s failed' % BRANCH)
+
+    # -- PR helpers ------------------------------------------------------
+
+    def open_pr(self):
+        """The open PR from this repository's bump branch, or None (BMP-3)."""
+        owner = self.repo.split('/', 1)[0]
+        query = urllib.parse.urlencode({'state': 'open', 'head': '%s:%s' % (owner, BRANCH)})
+        _, pulls = self.request('GET', '/pulls?' + query)
+        for pr in pulls or ():
+            head = (pr or {}).get('head') or {}
+            base = (pr or {}).get('base') or {}
+            if (head.get('ref') == BRANCH and (head.get('repo') or {}).get('full_name') == self.repo
+                    and base.get('ref') == self.default_branch):
+                return pr
+        return None
+
+    def label_if_present(self, number):
+        status, _ = self.request('GET', '/labels/' + LABEL, ok=(200, 404))
+        if status == 200:
+            self.request('POST', '/issues/%d/labels' % number, {'labels': [LABEL]})
+            return True
+        return False
+
+
+def git_env(token=None):
+    env = bump_consumer.git_env()
+    env.pop(TOKEN_ENV, None)
+    if token:
+        env[TOKEN_ENV] = token
+    return env
+
+
+def _git(cwd, args, env, flags=()):
+    result = subprocess.run(list(GIT) + list(flags) + ['-C', cwd] + list(args),
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                            universal_newlines=True, env=env)
+    if result.returncode != 0:
+        raise BumpRunError('git %s failed' % args[0])
+    return result.stdout
+
+
+def remote_branch(dest, url, env, protocol_flags=PROTOCOL_FLAGS):
+    """(sha, tree, subject) of the consumer's bump branch, or ('', None, '') when it has none.
+
+    The sha is the lease for the push, so a concurrent run that moved the
+    branch in between makes this push fail instead of being overwritten.
+    """
+    flags = list(protocol_flags) + ['-c', 'credential.helper=',
+                                    '-c', 'credential.https://github.com.helper=' + CREDENTIAL_HELPER]
+    listed = _git(dest, ['ls-remote', url, BRANCH_REF], env, flags).split()
+    if not listed:
+        return '', None, ''
+    _git(dest, ['fetch', '--quiet', '--depth', '1', '--no-tags', '--no-recurse-submodules',
+                url, '+%s:refs/bump/remote' % BRANCH_REF], env, flags)
+    sha = _git(dest, ['rev-parse', 'refs/bump/remote'], env).strip()
+    if sha != listed[0]:
+        raise BumpRunError('%s moved during the run' % BRANCH)
+    return (sha, _git(dest, ['rev-parse', 'refs/bump/remote^{tree}'], env).strip(),
+            _git(dest, ['log', '-1', '--format=%s', 'refs/bump/remote'], env).strip())
+
+
+def remote_head(dest, url, env, protocol_flags=PROTOCOL_FLAGS):
+    """The sha the consumer's bump branch points at now, or ''."""
+    flags = list(protocol_flags) + ['-c', 'credential.helper=',
+                                    '-c', 'credential.https://github.com.helper=' + CREDENTIAL_HELPER]
+    listed = _git(dest, ['ls-remote', url, BRANCH_REF], env, flags).split()
+    return listed[0] if listed else ''
+
+
+def tag_key(tag):
+    """(year, month, day, n) of a catalog tag, or None."""
+    match = re.match(r'^v(\d{4})\.(\d{2})\.(\d{2})\.(\d+)$', tag or '')
+    return tuple(int(part) for part in match.groups()) if match else None
+
+
+def pr_tag(title):
+    match = re.match(r'^skills: bump shared to (v\S+)$', title or '')
+    return match.group(1) if match else None
+
+
+def check_gitmodules(root, catalog_url):
+    """DESIGN 4.2 step 1, before any submodule is fetched: the shared entry
+    exists and every entry for that path has exactly the catalog URL."""
+    listed = subprocess.run(
+        list(GIT) + ['-C', root, 'config', '-f', '.gitmodules', '-z', '--get-regexp',
+                     r'^submodule\..*\.(path|url)$'],
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True,
+        env=git_env()).stdout
+    paths, urls = {}, {}
+    for record in listed.split('\0'):
+        if not record:
+            continue
+        key, _, value = record.partition('\n')
+        section, _, field = key.rpartition('.')
+        (paths if field == 'path' else urls)[section] = value
+    sections = [s for s, p in paths.items() if p.strip('/') == SHARED]
+    if not sections:
+        raise bump_consumer.BumpError('shared skills missing')
+    if any(urls.get(s) != catalog_url for s in sections):
+        raise bump_consumer.BumpError('submodule URL not allowed')
+
+
+def clone(url, dest, env, catalog_url=CATALOG_URL, protocol_flags=PROTOCOL_FLAGS):
+    """Shallow clone with the DESIGN 4.2 flags; returns the default branch.
+
+    The consumer is cloned without submodules, its `.gitmodules` is checked
+    against the catalog URL, and only then is the shared submodule fetched,
+    shallow, anonymously (the catalog is public), so a consumer cannot make
+    the run fetch any other URL. This is `--recurse-submodules
+    --shallow-submodules` limited to the one checked submodule.
+    """
+    flags = list(protocol_flags) + ['-c', 'credential.helper=',
+                                    '-c', 'credential.https://github.com.helper=' + CREDENTIAL_HELPER]
+    parent = os.path.dirname(dest)
+    _git(parent, ['clone', '--quiet', '--depth', '1', '--no-tags', '--no-recurse-submodules',
+                  url, dest], env, flags)
+    check_gitmodules(dest, catalog_url)
+    _git(dest, ['submodule', 'update', '--quiet', '--init', '--depth', '1',
+                '--', SHARED], git_env(), list(protocol_flags) + ['-c', 'credential.helper='])
+    return _git(dest, ['symbolic-ref', '--short', 'HEAD'], env).strip()
+
+
+def read_freshness(catalog_url=CATALOG_URL, protocol_flags=PROTOCOL_FLAGS):
+    """`plan()`'s freshness dict, read anonymously from the state branch; unknown on failure."""
+    unknown = {'actions': None, 'mac': None, 'open': []}
+    tmp = tempfile.mkdtemp(prefix='bump-freshness-')
+    env = git_env()
+    try:
+        flags = list(protocol_flags) + ['-c', 'credential.helper=']
+        _git(tmp, ['init', '--quiet'], env)
+        _git(tmp, ['fetch', '--quiet', '--depth', '1', '--no-tags', catalog_url,
+                   'refs/heads/%s:refs/bump/state' % STATE_BRANCH], env, flags)
+        state = json.loads(_git(tmp, ['show', 'refs/bump/state:' + STATE_PATH], env))
+    except (BumpRunError, ValueError, OSError):
+        return unknown
+    finally:
+        shutil.rmtree(tmp, True)
+    if not isinstance(state, dict):
+        return unknown
+    beats = state.get('heartbeats') if isinstance(state.get('heartbeats'), dict) else {}
+    slug = _catalog_slug(catalog_url)
+    found = []
+    alerts = state.get('alerts') if isinstance(state.get('alerts'), dict) else {}
+    for alert in alerts.values():
+        if not isinstance(alert, dict) or alert.get('closed_at'):
+            continue
+        subject = str(alert.get('subject') or '')
+        issue = alert.get('issue')
+        url = ('https://github.com/%s/issues/%d' % (slug, issue)
+               if slug and isinstance(issue, int) and not isinstance(issue, bool) else '')
+        found.append({'skill': subject.rsplit(':', 1)[-1], 'kind': alert.get('kind'), 'url': url})
+    return {'actions': beats.get('actions'), 'mac': beats.get('mac'), 'open': found}
+
+
+def _issue_skill(subject):
+    """The skill a freshness issue title names: `skills/<name>/...` or the first `:` field."""
+    match = re.match(r'^(?:skills|\.held)/([^/]+)/', subject)
+    return match.group(1) if match else subject.split(':', 1)[0]
+
+
+def read_open_issues(slug, transport=None):
+    """Open `freshness` issues of the public catalog, read without a token.
+
+    [] without a slug (a local test catalog); None when the read fails, so
+    the caller never prints `none` for findings it could not read.
+
+    Titles are `freshness: <kind>: <subject>` (freshness/finding.py).
+    """
+    if not slug:
+        return []
+    if transport is None:
+        def transport(method, path, body):
+            request = urllib.request.Request(API + path, method=method)
+            request.add_header('Accept', 'application/vnd.github+json')
+            request.add_header('User-Agent', USER_AGENT)
+            with urllib.request.urlopen(request, timeout=30) as response:
+                return response.status, json.loads(response.read().decode('utf-8'))
+    found = []
+    for page in range(1, 11):
+        try:
+            status, items = transport(
+                'GET', '/repos/%s/issues?state=open&labels=freshness&per_page=100&page=%d' % (slug, page), None)
+        except Exception:
+            return None
+        if status != 200 or not isinstance(items, list):
+            return None
+        for item in items:
+            if not isinstance(item, dict) or 'pull_request' in item:
+                continue
+            parts = [part.strip() for part in str(item.get('title') or '').split(':', 2)]
+            if len(parts) < 3 or parts[0] != 'freshness':
+                continue
+            found.append({'skill': _issue_skill(parts[2]), 'kind': parts[1],
+                          'url': str(item.get('html_url') or '')})
+        if len(items) < 100:
+            return found
+    return None
+
+
+def _catalog_slug(url):
+    match = re.match(r'^https://github\.com/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+?)(?:\.git)?$', url or '')
+    return match.group(1) if match else None
+
+
+def read_consumers(path=CONSUMERS_FILE):
+    with open(path, encoding='utf-8') as handle:
+        data = json.load(handle)
+    out = []
+    for entry in (data or {}).get('consumers') or []:
+        if isinstance(entry, dict) and isinstance(entry.get('repo'), str):
+            out.append(entry)
+    return out
+
+
+def _read_json(path):
+    try:
+        with open(path, encoding='utf-8') as handle:
+            return json.load(handle)
+    except (OSError, ValueError):
+        return None
+
+
+def bump_one(entry, tag, *, token, dry_run, excluded, freshness, out,
+             catalog_url=CATALOG_URL, url_for=clone_url, protocol_flags=PROTOCOL_FLAGS,
+             transport=None, author=None, workdir=None):
+    """Bump one consumer. Returns True when it ended well (PR, planned or already at tag)."""
+    repo = entry['repo']
+    if not REPO_RE.match(repo):
+        out('%s: refused: not owner/name' % repo)
+        return False
+    if entry.get('path') != SHARED:
+        out('%s: refused: shared path must be %s' % (repo, SHARED))
+        return False
+    env = git_env(token)
+    tmp = workdir or tempfile.mkdtemp(prefix='bump-consumers-')
+    dest = os.path.join(tmp, repo.replace('/', '__'))
+    writer = None
+    label = [repo]  # gains the pinned and tag commits once update() ran (DESIGN 4.2)
+
+    def clean(text):
+        text = str(text)
+        return text.replace(token, '[token]') if token else text
+
+    try:
+        url = url_for(repo)
+        default_branch = clone(url, dest, env, catalog_url, protocol_flags)
+        sub = os.path.join(dest, SHARED)
+        old_catalog = _read_json(os.path.join(sub, 'catalog.json')) or {}
+        old_logs = bump_plan._read_changelogs(old_catalog, sub, excluded)
+        result = bump_consumer.update(dest, tag, catalog_url=catalog_url,
+                                      _protocol_flags=protocol_flags)
+        pinned = label[0] = '%s (pinned %s, tag %s)' % (repo, result['old_commit'][:12], result['new_commit'][:12])
+        if result['new_commit'] == result['old_commit']:
+            out('%s: already at %s, nothing to do' % (pinned, tag))
+            return True
+        if not result['paths']:
+            out('%s: empty change set, nothing opened' % pinned)
+            return False
+        new_catalog = _read_json(os.path.join(sub, 'catalog.json')) or {}
+        new_logs = bump_plan._read_changelogs(new_catalog, sub, excluded)
+        planned = bump_plan.plan(old_catalog, new_catalog, old_logs, new_logs, freshness, tag, excluded)
+        title, body = planned['title'], planned['body']
+        if dry_run:
+            out('%s: dry run: would open or update "%s" from %s into %s (%d paths: %s)'
+                % (pinned, title, BRANCH, default_branch, len(result['paths']), ', '.join(result['paths'])))
+            for line in body.splitlines():
+                out('    ' + line)
+            return True
+        writer = Writer(repo, token, default_branch, transport)
+        pr = writer.open_pr()
+        newer = pr_tag(pr.get('title')) if pr else None
+        if newer and tag_key(newer) and tag_key(newer) > tag_key(tag):
+            out('%s: open PR #%d is at newer %s, nothing done' % (pinned, pr['number'], newer))
+            return True
+        name, email = author
+        _git(dest, ['checkout', '--quiet', '-B', BRANCH], env)
+        _git(dest, ['-c', 'user.name=' + name, '-c', 'user.email=' + email,
+                    '-c', 'commit.gpgsign=false', 'commit', '--quiet', '--no-verify',
+                    '-m', '%s\n\nBumps %s to %s (BMP-1, BMP-3). Opened by the bump bot, '
+                          'which never merges (BMP-4, INV-5).' % (title, SHARED, tag)], env)
+        remote_sha, tree, subject = remote_branch(dest, url, env, protocol_flags)
+        # A concurrent run may have pushed a newer tag since the PR was read;
+        # its commit subject names that tag, so never lease over it.
+        newer = pr_tag(subject)
+        if newer and tag_key(newer) and tag_key(newer) > tag_key(tag):
+            out('%s: %s is at newer %s, nothing done' % (pinned, BRANCH, newer))
+            return True
+        pushed = tree != _git(dest, ['rev-parse', 'HEAD^{tree}'], env).strip()
+        if pushed:
+            writer.push(dest, url, BRANCH_REF, env, expect=remote_sha)
+        if pr and not pushed and pr.get('title') == title and pr.get('body') == body:
+            writer.label_if_present(pr['number'])
+            out('%s: PR #%d already at %s, nothing to do' % (pinned, pr['number'], tag))
+            return True
+        if pr:
+            # Edit the PR only while the branch still holds this run's commit:
+            # a newer run that pushed in between owns the title and body.
+            # (The bump workflow also runs in one concurrency group.)
+            mine = _git(dest, ['rev-parse', 'HEAD'], env).strip()
+            if pushed and remote_head(dest, url, env, protocol_flags) != mine:
+                out('%s: %s moved after the push, PR #%d left to the newer run' % (pinned, BRANCH, pr['number']))
+                return True
+            writer.request('PATCH', '/pulls/%d' % pr['number'], {'title': title, 'body': body})
+            number, verb = pr['number'], 'updated'
+        else:
+            _, created = writer.request('POST', '/pulls', {'title': title, 'body': body,
+                                                           'head': BRANCH, 'base': default_branch})
+            number, verb = created['number'], 'opened'
+        writer.label_if_present(number)
+        out('%s: %s PR #%d "%s"' % (pinned, verb, number, title))
+        return True
+    except bump_consumer.BumpError as err:
+        out('%s: nothing opened: %s' % (label[0], clean(err)))
+        return False
+    except RefusedWrite:
+        raise
+    except BumpRunError as err:
+        out('%s: failed: %s' % (label[0], clean(err)))
+        return False
+    except (KeyError, TypeError) as err:
+        out('%s: failed: unexpected response: %s' % (label[0], err.__class__.__name__))
+        return False
+    except OSError as err:
+        out('%s: failed: %s' % (label[0], clean(err.strerror or 'filesystem error')))
+        return False
+    finally:
+        if workdir is None:
+            shutil.rmtree(tmp, True)
+
+
+def run(tag, consumers, *, token=None, dry_run=False, only=None, out=print, **kwargs):
+    """Bump every listed consumer (or `only`). Returns the exit status."""
+    # The token lives only in `token`: the tag's own link-consumer, which
+    # update() runs, inherits os.environ and must never see it.
+    os.environ.pop(TOKEN_ENV, None)
+    if not isinstance(tag, str) or not bump_consumer.TAG_RE.fullmatch(tag):
+        out('%s: tag must look like vYYYY.MM.DD.N' % PROG)
+        return 2
+    repos = [entry['repo'] for entry in consumers]
+    if only is not None:
+        if only not in repos:
+            out('%s: %s is not listed in consumers.json, refused' % (PROG, only))
+            return 2
+        consumers = [entry for entry in consumers if entry['repo'] == only]
+    if not token and not dry_run:
+        out('%s: %s is not set, dry run' % (PROG, TOKEN_ENV))
+        dry_run = True
+    author = kwargs.pop('author', None)
+    if not dry_run and not (author and all(author)):
+        out('%s: %s and %s must be set' % (PROG, NAME_ENV, EMAIL_ENV))
+        return 2
+    freshness = kwargs.pop('freshness', None)
+    issues_transport = kwargs.pop('issues_transport', None)
+    if freshness is None:
+        catalog_url = kwargs.get('catalog_url', CATALOG_URL)
+        freshness = read_freshness(catalog_url, kwargs.get('protocol_flags', PROTOCOL_FLAGS))
+        slug = kwargs.pop('issues_slug', _catalog_slug(catalog_url))
+        issues = read_open_issues(slug, issues_transport)
+        if issues is None:
+            if not dry_run:
+                out('%s: cannot read the open freshness issues, nothing opened' % PROG)
+                return 1
+            out('%s: cannot read the open freshness issues; the planned bodies omit them' % PROG)
+            issues = []
+        seen = {item['url'] for item in freshness['open'] if item.get('url')}
+        freshness['open'] += [item for item in issues if not item['url'] or item['url'] not in seen]
+    kwargs.pop('issues_slug', None)
+    excluded = kwargs.pop('excluded', None)
+    if excluded is None:
+        excluded = bump_plan.read_exclusions()
+    status = 0
+    for entry in consumers:
+        if not bump_one(entry, tag, token=token, dry_run=dry_run, excluded=excluded,
+                        freshness=freshness, out=out, author=author, **kwargs):
+            status = 1
+    return status
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(
+        prog=PROG, description='Open or update one bump PR per consumer; never merge (BMP-1, BMP-3, BMP-4).')
+    parser.add_argument('--tag', required=True, help='vYYYY.MM.DD.N')
+    parser.add_argument('--consumer', metavar='OWNER/REPO', help='only this listed consumer')
+    parser.add_argument('--dry-run', action='store_true', help='print the planned PRs, push nothing')
+    args = parser.parse_args(argv)
+    token = os.environ.pop(TOKEN_ENV, None) or None
+
+    def out(line):
+        line = str(line)
+        print(line.replace(token, '[token]') if token else line, flush=True)
+
+    try:
+        consumers = read_consumers()
+        excluded = bump_plan.read_exclusions()
+    except (OSError, ValueError):
+        out('%s: cannot read consumers.json or the exclusion list' % PROG)
+        return 2
+    try:
+        return run(args.tag, consumers, token=token, dry_run=args.dry_run, only=args.consumer,
+                   out=out, excluded=excluded,
+                   author=(os.environ.get(NAME_ENV), os.environ.get(EMAIL_ENV)))
+    except RefusedWrite as err:
+        out('%s: %s' % (PROG, err))
+        return 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())
