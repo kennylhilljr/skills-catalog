@@ -412,10 +412,10 @@ class EvalStep:
                 self.errors.append('the zz-canary did not fire on %s (EVL-10)' % cli)
                 self.alerts.append(canary_alert(cli, self.run_id, why))
 
-    def _outcome(self, section, case, parsed, limited):
-        out = {'fired': False, 'complete': bool(parsed.get('complete')), 'usage_limit': limited, 'grade': None}
-        out['fired'] = case['skill'] in (parsed.get('fired') or ())
-        if section == 'execution' and out['complete'] and not limited:
+    def _outcome(self, section, case, parsed):
+        out = {'fired': case['skill'] in (parsed.get('fired') or ()), 'complete': bool(parsed.get('complete')),
+               'grade': None}
+        if section == 'execution' and out['complete']:
             graded = gmod.grade(parsed, case.get('expectations') or [], self.grade_call)
             if graded is not None:
                 out['grade'] = gmod.PASS if graded and all(g['result'] == gmod.PASS for g in graded) else gmod.FAIL
@@ -450,7 +450,7 @@ class EvalStep:
                     self.active.remove(cli)
                     return False
                 schedule.record_case_run(self.state, name, key, trigger)
-                runs.append(self._outcome(section, case, parsed, limited))
+                runs.append(self._outcome(section, case, parsed))
         return True
 
     def _finish_cli(self, name, cases, cli, content_hash, partial):
@@ -473,7 +473,7 @@ class EvalStep:
             self.findings.append(regression_finding(name, cli, current, baseline))
         self.out('evals: %s on %s: fire rate %s, %s' % (
             name, cli, 'n/a' if current['fire_rate'] is None else '%d%%' % current['fire_rate'],
-            'passed' if current['passed'] else 'flags: ' + (', '.join(current['flags']) or 'below the pass bar')))
+            'passed' if current['passed'] else 'flags: ' + (', '.join(current['flags']) or 'none, too few scored runs')))
 
     def run(self):
         """Plan and, unless a dry run, run the due skills. Changes only `state["evals"]`."""
