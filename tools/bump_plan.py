@@ -1,0 +1,299 @@
+#!/usr/bin/env python3
+"""The bump plan: PR title and body for one consumer bump (BMP-2).
+
+Requirements: BMP-2, INV-8 (docs/SPEC.md). Contract: docs/DESIGN.md 3.2
+(held skills are never delivered), 7.2 (`stale`), 8 (sync and bump flow)
+and 10 (versioning).
+
+Library use:
+
+    plan(old_catalog, new_catalog, old_changelogs, new_changelogs, freshness, tag)
+        -> {"title", "body", "changed", "added", "removed", "stale", "held_changed"}
+
+`old_catalog` and `new_catalog` are the parsed `catalog.json` of the
+consumer's pinned commit and of the tag. Only the `skills` array is
+delivered. The `held` array and `zz-canary` never appear in `changed`,
+`added`, `removed` or `stale`; a changed held skill is listed only in
+`held_changed`, which the body shows under "Held, not delivered".
+
+`old_changelogs` and `new_changelogs` map a skill name to the text of its
+`SKILL.md` on that side (a missing name counts as empty text), so the
+function reads no files. The changelog lines of a changed skill are the rows
+of the new `## Changelog` table that the old table does not have, limited to
+versions above the old version and at most the new version when both parse
+as semver.
+
+`freshness` is `{"actions": heartbeat or None, "mac": heartbeat or None,
+"open": [{"skill", "kind", "url"}]}`, read by the caller from
+`freshness/state.json` on `freshness-state` and the open `freshness` issues.
+A heartbeat is the dict a freshness half writes (`result`, `end`,
+`last_success`); a missing heartbeat prints `unknown`, never `ok`.
+
+`excluded` (optional) holds names that must never be named, for example the
+local exclusion list (DESIGN 5.1). They are dropped from every section.
+
+CLI use, for manual checks:
+
+    python3 tools/bump_plan.py --plan OLD_JSON NEW_JSON [--tag TAG]
+
+prints the body. Changelog text is read from `<path>/SKILL.md` next to each
+catalog file when present; freshness prints `unknown`.
+
+Python 3.9+, standard library only. Importing has no side effects.
+"""
+
+import argparse
+import json
+import os
+import re
+import sys
+
+CANARY = 'zz-canary'
+NONE = 'none'
+
+_SEMVER = re.compile(r'^v?(\d+)\.(\d+)\.(\d+)$')
+_HEADING = re.compile(r'^#{1,6}\s')
+_CHANGELOG_HEADING = re.compile(r'^##\s+Changelog\s*$', re.IGNORECASE)
+_SEPARATOR_CELL = re.compile(r'^:?-{3,}:?$')
+
+
+def _semver(text):
+    match = _SEMVER.match(str(text or '').strip())
+    return tuple(int(part) for part in match.groups()) if match else None
+
+
+def _split_row(line):
+    """Cells of one Markdown table row; `\\|` inside a cell stays in the cell."""
+    body = line.strip()
+    if body.startswith('|'):
+        body = body[1:]
+    if body.endswith('|') and not body.endswith('\\|'):
+        body = body[:-1]
+    cells, current, escaped = [], [], False
+    for char in body:
+        if escaped:
+            current.append(char)
+            escaped = False
+        elif char == '\\':
+            current.append(char)
+            escaped = True
+        elif char == '|':
+            cells.append(''.join(current).strip())
+            current = []
+        else:
+            current.append(char)
+    cells.append(''.join(current).strip())
+    return cells
+
+
+def changelog_rows(text):
+    """The rows of the `## Changelog` table of a SKILL.md text, as (version, date, change)."""
+    rows = []
+    in_section = False
+    in_fence = False
+    for line in (text or '').splitlines():
+        stripped = line.strip()
+        if stripped.startswith('```') or stripped.startswith('~~~'):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        if _CHANGELOG_HEADING.match(stripped):
+            in_section = True
+            continue
+        if in_section and _HEADING.match(stripped):
+            break
+        if not in_section or not stripped.startswith('|'):
+            continue
+        cells = _split_row(stripped)
+        if len(cells) < 3:
+            continue
+        if all(_SEPARATOR_CELL.match(cell) for cell in cells if cell):
+            continue
+        if cells[0].lower() == 'version':
+            continue
+        rows.append((cells[0], cells[1], ' | '.join(cells[2:])))
+    return rows
+
+
+def new_changelog_rows(old_text, new_text, old_version, new_version):
+    """Changelog rows of the new text added since `old_version`, oldest first."""
+    old_rows = set(changelog_rows(old_text))
+    low, high = _semver(old_version), _semver(new_version)
+    picked = []
+    for row in changelog_rows(new_text):
+        if row in old_rows:
+            continue
+        version = _semver(row[0])
+        if version is not None and low is not None and version <= low:
+            continue
+        if version is not None and high is not None and version > high:
+            continue
+        picked.append(row)
+    return picked
+
+
+def _entries(catalog, key):
+    out = {}
+    for entry in (catalog or {}).get(key) or []:
+        name = entry.get('name')
+        if isinstance(name, str) and name:
+            out[name] = entry
+    return out
+
+
+def _files_differ(old_entry, new_entry):
+    return (old_entry.get('files') or {}) != (new_entry.get('files') or {})
+
+
+def _cell(text):
+    """One Markdown table cell: no line breaks, pipes escaped."""
+    flat = ' '.join(str(text).split())
+    return re.sub(r'(?<!\\)\|', r'\\|', flat)
+
+
+def _heartbeat_line(half, beat):
+    if not isinstance(beat, dict):
+        return '- %s: unknown' % half
+    result = beat.get('result')
+    when = beat.get('end') or beat.get('start')
+    if result not in ('ok', 'failed') or not when:
+        return '- %s: unknown' % half
+    line = '- %s: %s at %s' % (half, result, when)
+    if result != 'ok':
+        line += ', last success %s' % (beat.get('last_success') or 'unknown')
+    return line
+
+
+def _changed_item(name, old_entry, new_entry, old_changelogs, new_changelogs):
+    old_version = old_entry.get('version')
+    new_version = new_entry.get('version')
+    rows = new_changelog_rows((old_changelogs or {}).get(name, ''), (new_changelogs or {}).get(name, ''),
+                              old_version, new_version)
+    return {
+        'name': name,
+        'old_version': old_version,
+        'new_version': new_version,
+        'changelog': ['%s: %s' % (version, change) for version, _date, change in rows],
+    }
+
+
+def plan(old_catalog, new_catalog, old_changelogs, new_changelogs, freshness, tag, excluded=()):
+    """The bump PR title, body and the lists it is built from (BMP-2)."""
+    hidden = {CANARY} | set(excluded or ())
+    old_held = _entries(old_catalog, 'held')
+    new_held = _entries(new_catalog, 'held')
+    held_names = set(old_held) | set(new_held) | hidden
+    old_skills = {n: e for n, e in _entries(old_catalog, 'skills').items() if n not in held_names}
+    new_skills = {n: e for n, e in _entries(new_catalog, 'skills').items() if n not in held_names}
+
+    changed = [
+        _changed_item(name, old_skills[name], new_skills[name], old_changelogs, new_changelogs)
+        for name in sorted(set(old_skills) & set(new_skills))
+        if _files_differ(old_skills[name], new_skills[name])
+    ]
+    added = sorted(set(new_skills) - set(old_skills))
+    removed = sorted(set(old_skills) - set(new_skills))
+    stale = sorted(name for name, entry in new_skills.items() if entry.get('stale') is True)
+
+    # A skill that moves between `skills` and `held` is a held change: it is
+    # named only here, with the version it had on the other side.
+    old_all = dict(_entries(old_catalog, 'skills'), **old_held)
+    new_all = dict(_entries(new_catalog, 'skills'), **new_held)
+    held_changed = []
+    for name in sorted((set(old_held) | set(new_held)) - hidden):
+        old_entry, new_entry = old_all.get(name), new_all.get(name)
+        if old_entry is None and new_entry is None:
+            continue
+        if old_entry is not None and new_entry is not None and not _files_differ(old_entry, new_entry):
+            continue
+        held_changed.append({
+            'name': name,
+            'old_version': old_entry.get('version') if old_entry else None,
+            'new_version': new_entry.get('version') if new_entry else None,
+        })
+
+    freshness = freshness or {}
+    open_findings = sorted(
+        (item for item in freshness.get('open') or []
+         if isinstance(item, dict) and item.get('skill') in new_skills),
+        key=lambda item: (item.get('skill'), str(item.get('kind')), str(item.get('url'))),
+    )
+
+    title = 'skills: bump shared to %s' % tag
+    lines = ['## Changed skills', '']
+    if changed:
+        lines += ['| Skill | Old | New | Changelog |', '| --- | --- | --- | --- |']
+        for item in changed:
+            log = '<br>'.join(_cell(line) for line in item['changelog']) or NONE
+            lines.append('| %s | %s | %s | %s |' % (_cell(item['name']), _cell(item['old_version']),
+                                                    _cell(item['new_version']), log))
+    else:
+        lines.append(NONE)
+    for heading, names in (('Added', added), ('Removed', removed), ('Stale', stale)):
+        lines += ['', '## %s' % heading, '']
+        lines += ['- %s' % name for name in names] if names else [NONE]
+    lines += ['', '## Freshness of %s' % tag, '',
+              _heartbeat_line('actions', freshness.get('actions')),
+              _heartbeat_line('mac', freshness.get('mac')),
+              '', 'Open findings:', '']
+    if open_findings:
+        lines += [('- %s: %s %s' % (item['skill'], item.get('kind') or 'unknown', item.get('url') or '')).rstrip()
+                  for item in open_findings]
+    else:
+        lines.append(NONE)
+    lines += ['', '## Held, not delivered', '']
+    if held_changed:
+        lines += ['- %s: %s to %s' % (item['name'], item['old_version'] or NONE, item['new_version'] or NONE)
+                  for item in held_changed]
+    else:
+        lines.append(NONE)
+
+    return {
+        'title': title,
+        'body': '\n'.join(lines) + '\n',
+        'changed': changed,
+        'added': added,
+        'removed': removed,
+        'stale': stale,
+        'held_changed': held_changed,
+    }
+
+
+def _read_changelogs(catalog, base):
+    texts = {}
+    for key in ('skills', 'held'):
+        for entry in catalog.get(key) or []:
+            rel = entry.get('path')
+            name = entry.get('name')
+            if not isinstance(rel, str) or not isinstance(name, str) or os.path.isabs(rel):
+                continue
+            path = os.path.join(base, rel, 'SKILL.md')
+            if os.path.isfile(path):
+                with open(path, encoding='utf-8') as handle:
+                    texts[name] = handle.read()
+    return texts
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description='Print the bump PR body for two catalog.json files (BMP-2).')
+    parser.add_argument('--plan', nargs=2, metavar=('OLD_JSON', 'NEW_JSON'), required=True)
+    parser.add_argument('--tag', default='<tag>', help='the new catalog tag (default: <tag>)')
+    args = parser.parse_args(argv)
+    catalogs = []
+    try:
+        for path in args.plan:
+            with open(path, encoding='utf-8') as handle:
+                catalogs.append(json.load(handle))
+    except (OSError, ValueError) as err:
+        print('bump_plan: cannot read catalog: %s' % err.__class__.__name__, file=sys.stderr)
+        return 2
+    changelogs = [_read_changelogs(cat, os.path.dirname(os.path.abspath(path)))
+                  for cat, path in zip(catalogs, args.plan)]
+    result = plan(catalogs[0], catalogs[1], changelogs[0], changelogs[1], None, args.tag)
+    sys.stdout.write(result['body'])
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "skills": [
+    {
+      "name": "alpha",
+      "path": "skills/alpha",
+      "version": "1.1.0",
+      "owner": "kennylhilljr",
+      "targets": [
+        "claude",
+        "codex"
+      ],
+      "consumers": "all",
+      "last_verified": "2026-11-11",
+      "files": {
+        "SKILL.md": "d1372818d61d68676e19bf65c7eb3c90d6109785d7047997c340df474a594fd3"
+      }
+    },
+    {
+      "name": "beta",
+      "path": "skills/beta",
+      "version": "1.0.0",
+      "owner": "kennylhilljr",
+      "targets": [
+        "claude",
+        "codex"
+      ],
+      "consumers": "all",
+      "last_verified": "2026-11-11",
+      "files": {
+        "SKILL.md": "d6c7dc5b78cc668137cf6f70de10168096de1e59b79708b55ebe73c9abac9c5b"
+      },
+      "stale": true
+    },
+    {
+      "name": "delta",
+      "path": "skills/delta",
+      "version": "1.0.0",
+      "owner": "kennylhilljr",
+      "targets": [
+        "claude",
+        "codex"
+      ],
+      "consumers": "all",
+      "last_verified": "2026-11-11",
+      "files": {
+        "SKILL.md": "04e2b76fbcbde52deb674c34b5329a13b6e21b89fab859cd310f675364bf4ff2"
+      }
+    },
+    {
+      "name": "zz-canary",
+      "path": ".held/zz-canary",
+      "version": "0.1.1",
+      "owner": "kennylhilljr",
+      "targets": [
+        "claude",
+        "codex"
+      ],
+      "consumers": "all",
+      "last_verified": "2026-11-11",
+      "files": {
+        "SKILL.md": "827d4a5501e1cb37a59e1b98ae94bcdfc32be683396fc8cf3272ccacbd5223ad"
+      }
+    }
+  ],
+  "held": [
+    {
+      "name": "sdd-held",
+      "path": ".held/sdd-held",
+      "version": "1.0.1",
+      "owner": "kennylhilljr",
+      "targets": [
+        "claude",
+        "codex"
+      ],
+      "consumers": "none",
+      "last_verified": "2026-11-11",
+      "files": {
+        "SKILL.md": "4107a4565a79a1f0a70d6ca374020540bcf3cc62f2d257da86ee9882d4d72d6e"
+      }
+    },
+    {
+      "name": "sdd-quiet",
+      "path": ".held/sdd-quiet",
+      "version": "1.0.0",
+      "owner": "kennylhilljr",
+      "targets": [
+        "claude",
+        "codex"
+      ],
+      "consumers": "none",
+      "last_verified": "2026-11-11",
+      "files": {
+        "SKILL.md": "d5416878714c5e105a05db3e476811c7b6ad06ac15179343c8dc09eff2154c24"
+      }
+    }
+  ]
+}
