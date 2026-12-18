@@ -268,7 +268,7 @@ iwb's policy (`path_rules`) and the orchestrator's unit scopes must treat the su
 | Drift mid-run | Gitlink pin; bots never read the catalog live. |
 | The freshness bot's credentials | A GitHub App with `contents:write`, `pull_requests:write` and `issues:write` on `skills-catalog` only. CLI credentials for evals stay in the Mac's Keychain and are never in Actions. |
 | Private repo names in a bot PR | The bot opens a PR only when it has the private repo list and the PR's files pass the scrub against it. The Actions half reads the list from the `FRESHNESS_PRIVATE_REPOS` secret of the `freshness` environment and the Mac half from `~/.config/skills-catalog/private-repos.txt`. Without a list, every PR is planned as an issue without files (7.6). |
-| Eval runs touching real repos | Evals run in throwaway temp repos with fixtures, network-limited, with an explicit permission mode (the agent-skills pattern). |
+| Eval runs touching real repos | Evals run in throwaway temp repos with fixtures, network-limited, with an explicit permission mode (the agent-skills pattern). A session cannot read the home folder, other checkouts or other sessions' temp folders (`freshness/evals/execute.py`, "Reads"). |
 | Unreviewed third-party content | Kept out. Promotion needs provenance, an SPDX license compatible with publishing, and a pinned source sha (section 9). |
 | Skills the owner keeps private, by name | Local exclusion list (5.1). Excluded skills never reach the catalog, and the local scrub fails if any excluded name appears in a tracked file. |
 

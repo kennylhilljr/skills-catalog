@@ -23,12 +23,15 @@ outside the catalog checkout). Inside it:
   `zz-canary` for its own cases. Each copy leaves out `evals.json` and
   `evals/`, so the agent cannot read the expectations it is graded on.
   Nothing else is in the repository, and the session runs with it as cwd.
+- `tmp/`: the session's `TMPDIR` (and Claude Code's `CLAUDE_CODE_TMPDIR`), so
+  temp files stay in the sandbox.
 - `home/` (codex only): the scratch home described below.
 
 The whole folder is deleted afterwards, whatever happened. The executor
 never runs in, or reads, a consumer checkout or this repository's working
 tree beyond the skill folders it copies. A fixture may not hold `.git`,
-`.claude`, `.agents` or `.codex`.
+`.claude`, `.agents` or `.codex`. The folder must lie outside the home
+folder, which the session may not read (below).
 
 User-level skills (checked on Claude Code 2.1.345 and codex-cli 0.178.0)
 -------------------------------------------------------------------------
@@ -60,15 +63,50 @@ Commands and network (EVL-11)
   `network.allowedDomains` set to the case's hosts (empty: no network),
   disable hooks, deny `WebSearch`, and allow `WebFetch` only for the case's
   hosts (`WebFetch` is denied when there are none).
-- codex: `codex exec --json --ephemeral -m <model> -s workspace-write -`,
-  prompt on stdin. The scratch `config.toml` sets `approval_policy = "never"`,
-  `web_search = "disabled"`, `sandbox_workspace_write.network_access =
-  false`, and turns off the features that reach the network outside the
+- codex: `codex exec --json --ephemeral -m <model> -`, prompt on stdin. The
+  scratch `config.toml` sets `approval_policy = "never"`, `web_search =
+  "disabled"`, turns off the features that reach the network outside the
   command sandbox (apps, plugins, browser and computer use, image
-  generation; `CODEX_FEATURES_OFF`). A case that lists hosts instead runs under a permission profile
-  that extends `:workspace` with Codex's network proxy allowing exactly
-  those hosts (`[permissions.catalog-eval.network.domains]`); `-s` is left
-  out there because it would replace the profile.
+  generation; `CODEX_FEATURES_OFF`), and selects the permission profile
+  `catalog-eval` (`default_permissions`). `-s` is left out because it would
+  replace the profile. The profile's network is off, or, for a case that
+  lists hosts, Codex's network proxy allowing exactly those hosts
+  (`[permissions.catalog-eval.network.domains]`).
+
+Reads (EVL-11)
+--------------
+
+A session may read the repo, its own `tmp/` and the toolchain, and nothing
+else of the user's: no other checkout, no file under the home folder, no
+other session's temp folder.
+
+- codex: the `catalog-eval` profile does not extend `:workspace`, whose
+  `:root = "read"` allows the whole disk. Its filesystem table is an
+  allowlist: `:minimal` (the system folders a shell needs) read, the repo
+  (`:workspace_roots`) and `:tmpdir` (the session's `tmp/`) write, and read
+  for each toolchain root on `path` (`toolchain_roots`: each entry, or the
+  folder holding a `bin` or `sbin` entry when that folder is a system or
+  package-manager prefix, such as `/opt/homebrew`; an entry under the home
+  folder or `/tmp`, or one holding the home folder, is left out). `/tmp` is denied outright, since
+  `:minimal` would allow it; the repo's grant is more specific and wins.
+- claude: the sandbox settings add `filesystem.denyRead` for the home folder,
+  `/tmp/*` (and `/private/tmp/*`) and the shared temp folder
+  (`tempfile.gettempdir()`, which holds the session folder), and
+  `filesystem.allowRead` (which wins over `denyRead`) for the session folder
+  only. The Bash sandbox's own `TMPDIR` is `$CLAUDE_CODE_TMPDIR/claude-<uid>`,
+  so with `CLAUDE_CODE_TMPDIR` set to the session's `tmp/` it lies inside the
+  session folder (checked on Claude Code 2.1.352: cwd tracking, heredocs and
+  temp files work). The shared `/tmp/claude-<uid>`, which holds other
+  sessions' temp files, stays denied. The glob denies what is inside `/tmp`
+  but not `/tmp` itself. The Read, Glob and Grep tools stay in the repo
+  by Claude Code's own rule: a read outside the working folder needs a
+  permission prompt, and print mode has nobody to answer it.
+
+Both CLIs get `GIT_CONFIG_GLOBAL=/dev/null` and `GIT_CONFIG_NOSYSTEM=1`, as
+git in the session cannot read `~/.gitconfig`. Tools installed under the
+home folder (for example `~/.local/bin` or an nvm node) cannot run inside an
+eval session on either CLI. The live check is
+`tests/test_evals_execute.py` `LiveReadLimitTest` (opt-in, see there).
 
 Binaries and auth (EVL-14, EVL-16)
 ----------------------------------
@@ -129,6 +167,12 @@ COPY_IGNORE = ('evals.json', 'evals')  # at the skill folder's top level only
 # The child environment starts from these names only.
 ENV_KEEP = ('HOME', 'USER', 'LOGNAME', 'SHELL', 'LANG', 'TMPDIR', 'TERM', '__CF_USER_TEXT_ENCODING')
 ENV_KEEP_PREFIXES = ('LC_',)
+# Git in the session reads no user or system config (the home folder is unreadable).
+ENV_GIT = {'GIT_CONFIG_GLOBAL': os.devnull, 'GIT_CONFIG_NOSYSTEM': '1'}
+# Shared temp folders. A session may read only its own temp folder (EVL-11).
+SLASH_TMP = ('/tmp', '/private/tmp')
+# Folders holding toolchain prefixes (a framework or app bundle's `bin` may widen to its parent).
+TOOLCHAIN_TOPS = ('/Library/Frameworks', '/Applications', '/nix/store')
 # And never holds these, even if a later change widens the allowlist.
 API_KEY_VARS = (
     'ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'OPENAI_API_KEY', 'CODEX_API_KEY',
@@ -210,7 +254,7 @@ def is_api_key_var(name):
             or upper.endswith(API_KEY_SUFFIXES))
 
 
-def child_env(path, home=None, codex_home=None, environ=None):
+def child_env(path, home=None, codex_home=None, environ=None, tmpdir=None):
     """The child environment: an allowlist of the caller's, the configured PATH, no API keys."""
     environ = os.environ if environ is None else environ
     env = {}
@@ -218,10 +262,14 @@ def child_env(path, home=None, codex_home=None, environ=None):
         if key in ENV_KEEP or key.startswith(ENV_KEEP_PREFIXES):
             env[key] = value
     env['PATH'] = path
+    env.update(ENV_GIT)
     if home is not None:
         env['HOME'] = home
     if codex_home is not None:
         env['CODEX_HOME'] = codex_home
+    if tmpdir is not None:
+        env['TMPDIR'] = tmpdir
+        env['CLAUDE_CODE_TMPDIR'] = tmpdir
     for key in list(env):
         if is_api_key_var(key):
             del env[key]
@@ -382,20 +430,59 @@ def build_repo(repo, skills_root, skill, fixture):
                'commit', '-q', '--no-verify', '-m', 'eval sandbox'], repo)
 
 
-def codex_config(hosts):
-    """The scratch CODEX_HOME's config.toml for one case."""
-    lines = ['approval_policy = "never"', 'web_search = "disabled"']
-    if hosts:
-        lines.append('default_permissions = "%s"' % CODEX_PROFILE)
+def toolchain_roots(path, home):
+    """Folders on `path` (iwb's PATH) a codex session may read: each entry, or the
+    folder holding it when it is a `bin` or `sbin` of a toolchain prefix (so
+    `/opt/homebrew/bin` gives `/opt/homebrew`, where its symlinks point, but
+    `/srv/checkout/bin` stays itself). Entries under `home` or `/tmp`, and
+    entries holding `home`, are left out: those are user files, not a toolchain."""
+    roots = []
+    for entry in (path or '').split(os.pathsep):
+        if not os.path.isabs(entry):
+            continue
+        entry = os.path.normpath(entry)
+        parent = os.path.dirname(entry)
+        if os.path.basename(entry) in ('bin', 'sbin') and _toolchain_prefix(parent):
+            entry = parent
+        # Under home or /tmp: user files. An ancestor of home (or /) would grant home.
+        if (_inside(entry, home) or _inside(home, entry)
+                or any(_inside(entry, t) for t in SLASH_TMP)):
+            continue
+        if entry not in roots:
+            roots.append(entry)
+    return roots
+
+
+def _toolchain_prefix(folder):
+    """A folder whose `bin` may be widened to the folder itself: a system or
+    package-manager prefix, never an arbitrary folder such as another checkout."""
+    return (folder in ('/usr', '/usr/local') or os.path.dirname(folder) == '/opt'
+            or any(_inside(folder, top) and folder != top for top in TOOLCHAIN_TOPS))
+
+
+def _toml_key(text):
+    return json.dumps(text)  # a TOML basic string; paths hold no control characters
+
+
+def codex_config(hosts, roots=()):
+    """The scratch CODEX_HOME's config.toml for one case. `roots` are the toolchain
+    folders the session may read (`toolchain_roots`)."""
+    profile = 'permissions.' + CODEX_PROFILE
+    lines = ['approval_policy = "never"', 'web_search = "disabled"',
+             'default_permissions = "%s"' % CODEX_PROFILE]
     lines += ['', '[features]'] + ['%s = false' % name for name in CODEX_FEATURES_OFF]
+    if hosts:
+        lines.append('network_proxy = true')
+    lines += ['', '[%s.filesystem]' % profile, '":minimal" = "read"', '":tmpdir" = "write"']
+    lines += ['%s = "read"' % _toml_key(root) for root in roots]
+    lines += ['%s = "deny"' % _toml_key(tmp) for tmp in SLASH_TMP]
+    lines += ['', '[%s.filesystem.":workspace_roots"]' % profile, '"." = "write"',
+              '', '[%s.network]' % profile]
     if not hosts:
-        lines += ['', '[sandbox_workspace_write]', 'network_access = false']
+        lines.append('enabled = false')
         return '\n'.join(lines) + '\n'
-    lines += ['network_proxy = true', '',
-              '[permissions.%s]' % CODEX_PROFILE, 'extends = ":workspace"', '',
-              '[permissions.%s.network]' % CODEX_PROFILE, 'enabled = true', 'mode = "full"',
-              'allow_local_binding = false', '',
-              '[permissions.%s.network.domains]' % CODEX_PROFILE]
+    lines += ['enabled = true', 'mode = "full"', 'allow_local_binding = false',
+              '', '[%s.network.domains]' % profile]
     lines += ['"%s" = "allow"' % host for host in hosts]
     return '\n'.join(lines) + '\n'
 
@@ -410,28 +497,55 @@ def build_codex_home(home, environ=None):
     return codex_home
 
 
-def claude_settings(hosts):
+def claude_read_limits(workdir, home):
+    """`sandbox.filesystem` for one session: no reads under `home`, `/tmp` or the
+    shared temp folder, except the session folder. The Bash sandbox's temp
+    folder lies in the session's `tmp/` (`CLAUDE_CODE_TMPDIR`), so the shared
+    `/tmp/claude-<uid>` stays denied."""
+    workdir = os.path.realpath(workdir)
+    home = os.path.realpath(home)
+    deny = [home] + [tmp + '/*' for tmp in SLASH_TMP]
+    # The shared temp folder (macOS: /var/folders/.../T) holds other sessions'
+    # folders; under the home folder or /tmp it is denied already.
+    shared = os.path.realpath(tempfile.gettempdir())
+    if shared != os.sep and not _inside(shared, home) and not any(_inside(shared, t) for t in SLASH_TMP):
+        deny.append(shared)
+    allow = [workdir]
+    return {'denyRead': deny, 'allowRead': allow}
+
+
+def claude_settings(hosts, workdir, home):
     allow = ['Skill'] + ['WebFetch(domain:%s)' % host for host in hosts]
     deny = ['WebSearch'] + ([] if hosts else ['WebFetch'])
     return {
         'disableAllHooks': True,
         'permissions': {'allow': allow, 'deny': deny},
         'sandbox': {'enabled': True, 'autoAllowBashIfSandboxed': True, 'allowUnsandboxedCommands': False,
-                    'network': {'allowedDomains': list(hosts)}},
+                    'network': {'allowedDomains': list(hosts)},
+                    'filesystem': claude_read_limits(workdir, home)},
     }
 
 
-def command(cli, binary, model, hosts):
-    """argv for one session. Both CLIs read the prompt from stdin."""
+def command(cli, binary, model, hosts, workdir=None, home=None):
+    """argv for one session. Both CLIs read the prompt from stdin. `workdir` (the
+    session folder) and `home` (the real home) set Claude Code's read limits."""
     if cli == 'claude':
+        settings = claude_settings(hosts, workdir, home)
         return [binary, '-p', '--output-format', 'stream-json', '--verbose', '--model', model,
                 '--permission-mode', CLAUDE_PERMISSION_MODE, '--setting-sources', 'project',
                 '--strict-mcp-config', '--no-session-persistence',
-                '--settings', json.dumps(claude_settings(hosts), sort_keys=True, separators=(',', ':'))]
-    argv = [binary, 'exec', '--json', '--ephemeral', '-m', model]
-    if not hosts:
-        argv += ['-s', 'workspace-write']
-    return argv + ['-']
+                '--settings', json.dumps(settings, sort_keys=True, separators=(',', ':'))]
+    # No -s: it would replace the catalog-eval permission profile.
+    return [binary, 'exec', '--json', '--ephemeral', '-m', model, '-']
+
+
+def new_workdir(environ=None):
+    """A new empty session folder in the temp folder, or in `/tmp` when the temp
+    folder lies under the home folder (the session may not read the home folder)."""
+    base = tempfile.gettempdir()
+    if _inside(base, real_home(environ)):
+        base = SLASH_TMP[0]
+    return tempfile.mkdtemp(prefix='catalog-eval-', dir=base)
 
 
 class Sandbox:
@@ -454,20 +568,26 @@ class Sandbox:
             empty = False
         if not empty or _inside(workdir, skills_root) or _inside(skills_root, workdir):
             raise ExecuteError('the eval workdir must be a new empty folder apart from the catalog')
+        user_home = real_home(environ)
+        if _inside(workdir, user_home):
+            # The session may not read the home folder (EVL-11), so its repo cannot live there.
+            raise ExecuteError('the eval workdir must lie outside the home folder')
         self.workdir = workdir
         try:
             self.repo = os.path.join(self.workdir, 'repo')
             build_repo(self.repo, skills_root, self.skill, fixture)
-            home = codex_home = None
+            self.tmp = os.path.join(self.workdir, 'tmp')
+            os.makedirs(self.tmp)
+            codex_home = None
             if cli == 'codex':
                 home = os.path.join(self.workdir, 'home')
                 codex_home = build_codex_home(home, environ)
                 with open(os.path.join(codex_home, 'config.toml'), 'w', encoding='utf-8') as handle:
-                    handle.write(codex_config(self.hosts))
+                    handle.write(codex_config(self.hosts, toolchain_roots(path, user_home)))
             else:
-                home = real_home(environ)
-            self.env = child_env(path, home=home, codex_home=codex_home, environ=environ)
-            self.argv = command(cli, self.binary, model, self.hosts)
+                home = user_home
+            self.env = child_env(path, home=home, codex_home=codex_home, environ=environ, tmpdir=self.tmp)
+            self.argv = command(cli, self.binary, model, self.hosts, self.workdir, user_home)
         except BaseException:
             self.cleanup()
             raise
@@ -536,15 +656,17 @@ def _run_session(argv, prompt, cwd, env, timeout):
             proc.stdout.close()
 
 
-def run_case(cli, case, skills_root, model, path, workdir_factory=tempfile.mkdtemp,
+def run_case(cli, case, skills_root, model, path, workdir_factory=None,
              timeout=DEFAULT_TIMEOUT, environ=None):
     """Run one eval case through one CLI in a throwaway sandbox and return its record.
 
     `case` is one evals.json case plus `skill` (its skill's folder name).
     `skills_root` is the catalog checkout (the folder holding `skills/` and
     `.held/`). `model` is the pinned model, `path` iwb's PATH.
-    `workdir_factory()` returns a new empty folder; it is deleted afterwards.
+    `workdir_factory()` returns a new empty folder outside the home folder
+    (default `new_workdir`); it is deleted afterwards.
     """
+    workdir_factory = workdir_factory or (lambda: new_workdir(environ))
     box = Sandbox(cli, case, skills_root, model, path, workdir_factory, environ)
     try:
         version = cli_version(box.binary, box.env, box.repo)
@@ -562,9 +684,10 @@ def run_case(cli, case, skills_root, model, path, workdir_factory=tempfile.mkdte
     }
 
 
-def dry_run(cli, case, skills_root, model, path, workdir_factory=tempfile.mkdtemp, environ=None, out=None):
+def dry_run(cli, case, skills_root, model, path, workdir_factory=None, environ=None, out=None):
     """Print the argv and the sandbox tree, then delete the sandbox. Runs no CLI."""
     out = sys.stdout if out is None else out
+    workdir_factory = workdir_factory or (lambda: new_workdir(environ))
     box = Sandbox(cli, case, skills_root, model, path, workdir_factory, environ)
     try:
         print('eval dry run: %s %s model %s' % (cli, box.case_id, model), file=out)
@@ -577,8 +700,9 @@ def dry_run(cli, case, skills_root, model, path, workdir_factory=tempfile.mkdtem
             print('  ' + entry, file=out)
         if cli == 'codex':
             print('codex config.toml:', file=out)
-            for line in codex_config(box.hosts).splitlines():
-                print('  ' + line, file=out)
+            with open(os.path.join(box.env['CODEX_HOME'], 'config.toml'), encoding='utf-8') as handle:
+                for line in handle.read().splitlines():
+                    print('  ' + line, file=out)
         return box.argv, box.tree()
     finally:
         box.cleanup()

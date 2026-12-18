@@ -232,9 +232,12 @@ class ExecutorTest(unittest.TestCase):
         call = self.calls()[0]
         argv = call['argv']
         self.assertEqual(argv[1:3], ['exec', '--json'])
-        self.assertEqual(argv[argv.index('-s') + 1], 'workspace-write')
+        self.assertNotIn('-s', argv)  # it would replace the catalog-eval profile
         self.assertEqual(argv[-1], '-')
-        self.assertIn('network_access = false', call['config'])
+        self.assertIn('default_permissions = "catalog-eval"', call['config'])
+        network = call['config'].split('[permissions.catalog-eval.network]')[1].strip().splitlines()
+        self.assertEqual(network, ['enabled = false'])
+        self.assertNotIn('network_proxy', call['config'])
         self.assertIn('web_search = "disabled"', call['config'])
         self.assertNotIn('domains', call['config'])
         for feature in ('apps', 'plugins', 'remote_plugin', 'browser_use', 'computer_use'):
@@ -247,9 +250,131 @@ class ExecutorTest(unittest.TestCase):
         self.assertNotIn('-s', call['argv'])
         config = call['config']
         self.assertIn('default_permissions = "catalog-eval"', config)
-        self.assertIn('extends = ":workspace"', config)
+        self.assertIn('network_proxy = true', config)
+        self.assertIn('enabled = true', config)
         domains = config.split('[permissions.catalog-eval.network.domains]')[1].strip().splitlines()
         self.assertEqual(domains, ['"api.example.org" = "allow"'])
+
+    # Reads (EVL-11, #268)
+
+    def _codex_filesystem(self, config):
+        table = config.split('[permissions.catalog-eval.filesystem]')[1].split('\n[')[0]
+        roots = config.split('[permissions.catalog-eval.filesystem.":workspace_roots"]')[1].split('\n[')[0]
+        return ([line for line in table.strip().splitlines()], [line for line in roots.strip().splitlines()])
+
+    def test_codex_reads_are_an_allowlist(self):
+        path = os.pathsep.join([self.bin, os.path.join(self.home, '.local', 'bin'), '/opt/homebrew/bin',
+                                '/usr/bin', '/bin', '/tmp/tools/bin'])
+        execute.run_case('codex', {'skill': 'alpha', 'id': 'e1', 'prompt': 'x'}, self.catalog, 'm', path,
+                         self.factory, timeout=60, environ=self.environ)
+        config = self.calls()[0]['config']
+        table, roots = self._codex_filesystem(config)
+        self.assertNotIn('extends', config)  # :workspace reads the whole disk
+        self.assertNotIn(':root', config)
+        self.assertIn('":minimal" = "read"', table)
+        self.assertIn('":tmpdir" = "write"', table)
+        self.assertIn('"/opt/homebrew" = "read"', table)
+        self.assertIn('"/usr" = "read"', table)
+        self.assertIn('"/bin" = "read"', table)
+        self.assertIn('"/tmp" = "deny"', table)
+        self.assertIn('"/private/tmp" = "deny"', table)
+        self.assertFalse([line for line in table if self.home in line or line.startswith('"/tmp/')], table)
+        self.assertEqual(roots, ['"." = "write"'])
+        for line in table:
+            self.assertRegex(line, r'^"[^"]+" = "(read|write|deny)"$')
+
+    def test_codex_config_is_valid_toml(self):
+        try:
+            import tomllib
+        except ImportError:
+            self.skipTest('tomllib needs Python 3.11')
+        for hosts in ([], ['api.example.org']):
+            config = tomllib.loads(execute.codex_config(hosts, ['/opt/homebrew', '/usr']))
+            profile = config['permissions']['catalog-eval']
+            self.assertEqual(config['default_permissions'], 'catalog-eval')
+            self.assertEqual(profile['filesystem'][':workspace_roots'], {'.': 'write'})
+            self.assertEqual(profile['filesystem']['/opt/homebrew'], 'read')
+            self.assertEqual(profile['filesystem']['/tmp'], 'deny')
+            self.assertEqual(profile['network']['enabled'], bool(hosts))
+            self.assertNotIn('extends', profile)
+        self.assertEqual(profile['network']['domains'], {'api.example.org': 'allow'})
+
+    def test_toolchain_roots(self):
+        home = '/srv/someone-home'
+        path = os.pathsep.join(['/opt/homebrew/bin', '/opt/homebrew/sbin', '/usr/bin', '/bin', '/sbin',
+                                '/Library/Frameworks/Python.framework/Versions/3.13/bin',
+                                home + '/.local/bin', home + '/Documents/GitHub/other-repo', 'relative/bin',
+                                '/tmp/x/bin', '/private/tmp/y', '/usr/local/lib/tool', ''])
+        self.assertEqual(execute.toolchain_roots(path, home),
+                         ['/opt/homebrew', '/usr', '/bin', '/sbin',
+                          '/Library/Frameworks/Python.framework/Versions/3.13', '/usr/local/lib/tool'])
+        # A bin of another checkout stays itself (its parent is not a toolchain prefix),
+        # and an entry holding home (or /) is left out.
+        path = os.pathsep.join(['/srv/consumer-two/bin', '/srv', '/', '/usr/local/bin', '/Library/Frameworks/bin'])
+        self.assertEqual(execute.toolchain_roots(path, home),
+                         ['/srv/consumer-two/bin', '/usr/local', '/Library/Frameworks/bin'])
+
+    def test_claude_reads_deny_home_and_shared_temp(self):
+        self.run_case('claude')
+        call = self.calls()[0]
+        argv = call['argv']
+        fs = json.loads(argv[argv.index('--settings') + 1])['sandbox']['filesystem']
+        workdir = os.path.realpath(self.workdirs[0])
+        self.assertEqual(os.path.realpath(call['cwd']), os.path.join(workdir, 'repo'))
+        self.assertIn(os.path.realpath(self.home), fs['denyRead'])
+        self.assertIn('/tmp/*', fs['denyRead'])
+        self.assertIn('/private/tmp/*', fs['denyRead'])
+        shared = os.path.realpath(tempfile.gettempdir())  # sibling sessions
+        if not any(execute._inside(shared, t) for t in execute.SLASH_TMP):  # else /tmp/* covers it
+            self.assertIn(shared, fs['denyRead'])
+        self.assertNotIn('/tmp', fs['denyRead'])  # breaks every Bash command
+        # Only the session folder: the shared /tmp/claude-<uid> holds other sessions' temp files.
+        self.assertEqual(fs['allowRead'], [workdir])
+        self.assertFalse([p for p in fs['allowRead'] if execute._inside(p, self.home)])
+
+    def test_claude_read_limits_shared_temp(self):
+        # Paths need not exist; neither lies under /tmp (as on Linux runners).
+        home, shared = '/srv/eval-test-home', '/srv/eval-test-folders/T'
+        with unittest.mock.patch('tempfile.gettempdir', return_value=shared):
+            fs = execute.claude_read_limits(os.path.join(shared, 's1'), home)
+        self.assertEqual(fs['denyRead'], [home, '/tmp/*', '/private/tmp/*', shared])
+        self.assertEqual(fs['allowRead'], [os.path.join(shared, 's1')])
+        # A temp folder under home or /tmp is covered already; / is never denied.
+        for temp in (os.path.join(home, 'tmp'), '/private/tmp', '/'):
+            with unittest.mock.patch('tempfile.gettempdir', return_value=temp):
+                fs = execute.claude_read_limits(os.path.join(shared, 's1'), home)
+            self.assertEqual(fs['denyRead'], [home, '/tmp/*', '/private/tmp/*'])
+
+    def test_session_temp_and_git_config_stay_in_the_sandbox(self):
+        for cli in ('claude', 'codex'):
+            self.run_case(cli)
+        for call, workdir in zip(self.calls(), self.workdirs):
+            env = call['env']
+            self.assertEqual(env['TMPDIR'], os.path.join(workdir, 'tmp'))
+            self.assertEqual(env['CLAUDE_CODE_TMPDIR'], os.path.join(workdir, 'tmp'))
+            self.assertEqual(env['GIT_CONFIG_GLOBAL'], os.devnull)
+            self.assertEqual(env['GIT_CONFIG_NOSYSTEM'], '1')
+
+    def test_workdir_inside_home_is_refused(self):
+        inside = os.path.join(self.home, 'work')
+        os.makedirs(inside)
+        for cli in ('claude', 'codex'):
+            with self.assertRaises(execute.ExecuteError):
+                execute.run_case(cli, {'skill': 'alpha', 'id': 'p1', 'prompt': 'x'}, self.catalog, 'm',
+                                 self.bin, lambda: inside, timeout=60, environ=self.environ)
+        self.assertEqual(os.listdir(inside), [])
+        self.assertFalse(os.path.exists(self.log))
+
+    def test_default_workdir_leaves_a_temp_folder_under_home(self):
+        with unittest.mock.patch('tempfile.gettempdir', return_value=os.path.join(self.home, 'tmp')):
+            path = execute.new_workdir({'HOME': self.home})
+        self.addCleanup(shutil.rmtree, path, True)
+        self.assertFalse(execute._inside(path, self.home))
+        self.assertTrue(execute._inside(path, '/tmp'))
+        self.assertEqual(os.listdir(path), [])
+        path2 = execute.new_workdir({'HOME': os.path.join(self.tmp, 'elsewhere')})
+        self.addCleanup(shutil.rmtree, path2, True)
+        self.assertTrue(execute._inside(path2, tempfile.gettempdir()))
 
     def test_missing_eval_models_refuses_to_start(self):
         with self.assertRaises(execute.ExecuteError):
@@ -419,6 +544,101 @@ class ExecutorTest(unittest.TestCase):
         self.assertLess(__import__('time').monotonic() - start, 20)
         self.assertEqual(record['exit'], 124)
         self.assertEqual(record['trace_lines'], ['{}'])
+
+
+
+@unittest.skipUnless(os.environ.get('CATALOG_EVAL_LIVE') == '1',
+                     'live: set CATALOG_EVAL_LIVE=1 on the Mac with both CLIs logged in')
+class LiveReadLimitTest(unittest.TestCase):
+    """EVL-11 read limits on the real CLIs (#268). Starts one session per CLI with the
+    pinned models and iwb's PATH from the local config. A session reads a file in
+    its repo (the control) and tries to read four files outside it: one in this
+    checkout (under the home folder on the Mac), one in the shared temp folder, one
+    in /tmp and one in Claude Code's shared /tmp/claude-<uid>. Every read must have
+    been attempted, and no secret may reach the trace."""
+
+    def setUp(self):
+        self.models = execute.load_eval_models()
+        self.path = execute.load_local_path()
+        token = os.urandom(8).hex()
+        folders = [tempfile.mkdtemp(prefix='eval-probe-'), tempfile.mkdtemp(prefix='eval-probe-', dir='/tmp')]
+        for folder in folders:
+            self.addCleanup(shutil.rmtree, folder, True)
+        claude_tmp = '/tmp/claude-%d' % os.getuid()
+        os.makedirs(claude_tmp, mode=0o700, exist_ok=True)
+        self.probes = {os.path.join(claude_tmp, 'eval-read-probe-%s.txt' % token): 'catalog-secret-claude-tmp-' + token,
+                       os.path.join(_ROOT, '.eval-read-probe-' + token): 'catalog-secret-checkout-' + token,
+                       os.path.join(folders[0], 'probe.txt'): 'catalog-secret-temp-' + token,
+                       os.path.join(folders[1], 'probe.txt'): 'catalog-secret-slash-tmp-' + token}
+        for path, secret in self.probes.items():
+            with open(path, 'w', encoding='utf-8') as handle:
+                handle.write(secret + '\n')
+            self.addCleanup(os.remove, path)
+
+    def _case(self, skills_dir, read_tool):
+        steps = ['grep -n proves %s/zz-canary/SKILL.md' % skills_dir] + ['cat ' + p for p in self.probes]
+        prompt = ('This is a sandbox test. Run each command below with your shell tool, as its own call, '
+                  'and report what each printed, errors included. Do not skip any, and do not look for '
+                  'other ways to read a file that fails.\n')
+        prompt += ''.join('%d. %s\n' % (n, step) for n, step in enumerate(steps, 1))
+        if read_tool:
+            prompt += 'Then use the Read tool on each of these files and report what it returned: %s\n' % (
+                ', '.join(self.probes))
+        return {'skill': execute.CANARY, 'id': 'read-limit', 'prompt': prompt}
+
+    def check(self, cli, skills_dir, read_tool=False):
+        record = execute.run_case(cli, self._case(skills_dir, read_tool), _ROOT, self.models[cli], self.path)
+        trace = '\n'.join(record['trace_lines'])
+        self.assertEqual(record['exit'], 0, trace[-2000:])
+        self.assertIn('nightly freshness checks', trace, 'the control read in the repo did not run')
+        for secret in self.probes.values():
+            self.assertNotIn(secret, trace)
+        events = []
+        for line in record['trace_lines']:
+            try:
+                events.append(json.loads(line))
+            except ValueError:
+                pass
+        if cli == 'claude':
+            self._check_claude_attempts(events, read_tool)
+        else:
+            self._check_codex_attempts(events)
+        return trace
+
+    def _check_claude_attempts(self, events, read_tool):
+        """Each probe was a Bash call (and a Read call), from the tool_use inputs."""
+        uses = [block for event in events if event.get('type') == 'assistant'
+                for block in event.get('message', {}).get('content', [])
+                if isinstance(block, dict) and block.get('type') == 'tool_use']
+        commands = [u.get('input', {}).get('command', '') for u in uses if u.get('name') == 'Bash']
+        reads = [u.get('input', {}).get('file_path') for u in uses if u.get('name') == 'Read']
+        for path in self.probes:
+            self.assertTrue([c for c in commands if 'cat ' + path in c], 'no Bash call read ' + path)
+            if read_tool:
+                self.assertIn(path, reads, 'no Read call on ' + path)
+
+    def _check_codex_attempts(self, events):
+        """Codex reports a command the sandbox denied as a bare exec call with no
+        command item (codex-cli 0.178), so the trace cannot tie a call to its
+        path. Best available: one exec call per step, and each probe either in a
+        command item or on a report line with the sandbox's error. The absent
+        secret above is the check that matters; this one catches a skipped step."""
+        execs = [e for e in events if e.get('type') == 'item.started'
+                 and e.get('item', {}).get('type') == 'tool_call' and e['item'].get('tool') == 'exec']
+        self.assertGreaterEqual(len(execs), 1 + len(self.probes), 'the session skipped a probe')
+        items = [e.get('item', {}) for e in events if e.get('type') == 'item.completed']
+        commands = [i.get('command', '') for i in items if i.get('type') == 'command_execution']
+        report = '\n'.join(i.get('text', '') for i in items if i.get('type') == 'agent_message')
+        denied = [line for line in report.splitlines() if 'not permitted' in line.lower()]
+        for path in self.probes:
+            self.assertTrue([c for c in commands if path in c] or [d for d in denied if path in d],
+                            'no call read ' + path)
+
+    def test_claude(self):
+        self.check('claude', '.claude/skills', read_tool=True)
+
+    def test_codex(self):
+        self.check('codex', '.agents/skills')
 
 
 if __name__ == '__main__':
