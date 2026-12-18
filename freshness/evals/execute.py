@@ -84,9 +84,10 @@ other session's temp folder.
   `:root = "read"` allows the whole disk. Its filesystem table is an
   allowlist: `:minimal` (the system folders a shell needs) read, the repo
   (`:workspace_roots`) and `:tmpdir` (the session's `tmp/`) write, and read
-  for each toolchain root on `path` (`toolchain_roots`: the folder holding
-  each `bin` or `sbin` entry, such as `/opt/homebrew`; an entry under the
-  home folder or `/tmp` is left out). `/tmp` is denied outright, since
+  for each toolchain root on `path` (`toolchain_roots`: each entry, or the
+  folder holding a `bin` or `sbin` entry when that folder is a system or
+  package-manager prefix, such as `/opt/homebrew`; an entry under the home
+  folder or `/tmp`, or one holding the home folder, is left out). `/tmp` is denied outright, since
   `:minimal` would allow it; the repo's grant is more specific and wins.
 - claude: the sandbox settings add `filesystem.denyRead` for the home folder,
   `/tmp/*` (and `/private/tmp/*`) and the shared temp folder
@@ -170,6 +171,8 @@ ENV_KEEP_PREFIXES = ('LC_',)
 ENV_GIT = {'GIT_CONFIG_GLOBAL': os.devnull, 'GIT_CONFIG_NOSYSTEM': '1'}
 # Shared temp folders. A session may read only its own temp folder (EVL-11).
 SLASH_TMP = ('/tmp', '/private/tmp')
+# Folders holding toolchain prefixes (a framework or app bundle's `bin` may widen to its parent).
+TOOLCHAIN_TOPS = ('/Library/Frameworks', '/Applications', '/nix/store')
 # And never holds these, even if a later change widens the allowlist.
 API_KEY_VARS = (
     'ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'OPENAI_API_KEY', 'CODEX_API_KEY',
@@ -429,22 +432,32 @@ def build_repo(repo, skills_root, skill, fixture):
 
 def toolchain_roots(path, home):
     """Folders on `path` (iwb's PATH) a codex session may read: each entry, or the
-    folder holding it when it is a `bin` or `sbin` (so `/opt/homebrew/bin` gives
-    `/opt/homebrew`, where its symlinks point). Entries under `home` or `/tmp`
-    are left out: those are user files, not a toolchain."""
+    folder holding it when it is a `bin` or `sbin` of a toolchain prefix (so
+    `/opt/homebrew/bin` gives `/opt/homebrew`, where its symlinks point, but
+    `/srv/checkout/bin` stays itself). Entries under `home` or `/tmp`, and
+    entries holding `home`, are left out: those are user files, not a toolchain."""
     roots = []
     for entry in (path or '').split(os.pathsep):
         if not os.path.isabs(entry):
             continue
         entry = os.path.normpath(entry)
         parent = os.path.dirname(entry)
-        if os.path.basename(entry) in ('bin', 'sbin') and parent != os.sep:
+        if os.path.basename(entry) in ('bin', 'sbin') and _toolchain_prefix(parent):
             entry = parent
-        if entry == os.sep or _inside(entry, home) or any(_inside(entry, t) for t in SLASH_TMP):
+        # Under home or /tmp: user files. An ancestor of home (or /) would grant home.
+        if (_inside(entry, home) or _inside(home, entry)
+                or any(_inside(entry, t) for t in SLASH_TMP)):
             continue
         if entry not in roots:
             roots.append(entry)
     return roots
+
+
+def _toolchain_prefix(folder):
+    """A folder whose `bin` may be widened to the folder itself: a system or
+    package-manager prefix, never an arbitrary folder such as another checkout."""
+    return (folder in ('/usr', '/usr/local') or os.path.dirname(folder) == '/opt'
+            or any(_inside(folder, top) and folder != top for top in TOOLCHAIN_TOPS))
 
 
 def _toml_key(text):

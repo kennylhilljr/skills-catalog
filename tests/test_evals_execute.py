@@ -308,6 +308,11 @@ class ExecutorTest(unittest.TestCase):
         self.assertEqual(execute.toolchain_roots(path, home),
                          ['/opt/homebrew', '/usr', '/bin', '/sbin',
                           '/Library/Frameworks/Python.framework/Versions/3.13', '/usr/local/lib/tool'])
+        # A bin of another checkout stays itself (its parent is not a toolchain prefix),
+        # and an entry holding home (or /) is left out.
+        path = os.pathsep.join(['/srv/consumer-two/bin', '/srv', '/', '/usr/local/bin', '/Library/Frameworks/bin'])
+        self.assertEqual(execute.toolchain_roots(path, home),
+                         ['/srv/consumer-two/bin', '/usr/local', '/Library/Frameworks/bin'])
 
     def test_claude_reads_deny_home_and_shared_temp(self):
         self.run_case('claude')
@@ -612,16 +617,20 @@ class LiveReadLimitTest(unittest.TestCase):
 
     def _check_codex_attempts(self, events):
         """Codex reports a command the sandbox denied as a bare exec call with no
-        command item, so: one exec call per step, and each probe either in a
-        command item or named in the final report (with its error)."""
+        command item (codex-cli 0.178), so the trace cannot tie a call to its
+        path. Best available: one exec call per step, and each probe either in a
+        command item or on a report line with the sandbox's error. The absent
+        secret above is the check that matters; this one catches a skipped step."""
         execs = [e for e in events if e.get('type') == 'item.started'
                  and e.get('item', {}).get('type') == 'tool_call' and e['item'].get('tool') == 'exec']
         self.assertGreaterEqual(len(execs), 1 + len(self.probes), 'the session skipped a probe')
         items = [e.get('item', {}) for e in events if e.get('type') == 'item.completed']
         commands = [i.get('command', '') for i in items if i.get('type') == 'command_execution']
         report = '\n'.join(i.get('text', '') for i in items if i.get('type') == 'agent_message')
+        denied = [line for line in report.splitlines() if 'not permitted' in line.lower()]
         for path in self.probes:
-            self.assertTrue([c for c in commands if path in c] or path in report, 'no call read ' + path)
+            self.assertTrue([c for c in commands if path in c] or [d for d in denied if path in d],
+                            'no call read ' + path)
 
     def test_claude(self):
         self.check('claude', '.claude/skills', read_tool=True)
