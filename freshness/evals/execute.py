@@ -124,7 +124,7 @@ CODEX_FEATURES_OFF = ('apps', 'plugins', 'remote_plugin', 'plugin_sharing', 'bro
                       'browser_use_external', 'computer_use', 'image_generation', 'in_app_browser',
                       'skill_mcp_dependency_install', 'memories')
 # Left out of every skill copy: the agent must not see what it is graded on.
-COPY_IGNORE = ('evals.json', 'evals')
+COPY_IGNORE = ('evals.json', 'evals')  # at the skill folder's top level only
 
 # The child environment starts from these names only.
 ENV_KEEP = ('HOME', 'USER', 'LOGNAME', 'SHELL', 'LANG', 'TMPDIR', 'TERM', '__CF_USER_TEXT_ENCODING')
@@ -348,9 +348,13 @@ def build_repo(repo, skills_root, skill, fixture):
         source = os.path.join(own, 'evals', fixture)
         if not os.path.isdir(source) or os.path.islink(source):
             raise ExecuteError('fixture evals/%s of %s is missing' % (fixture, skill))
+        for base, dirs, files in os.walk(source):
+            for entry in dirs + files:
+                if entry in FIXTURE_RESERVED:
+                    raise ExecuteError('fixture evals/%s of %s holds %s' % (fixture, skill, entry))
+                if os.path.islink(os.path.join(base, entry)):
+                    raise ExecuteError('fixture evals/%s of %s holds a symlink' % (fixture, skill))
         for entry in sorted(os.listdir(source)):
-            if entry in FIXTURE_RESERVED:
-                raise ExecuteError('fixture evals/%s of %s holds %s' % (fixture, skill, entry))
             src, dst = os.path.join(source, entry), os.path.join(repo, entry)
             if os.path.isdir(src) and not os.path.islink(src):
                 shutil.copytree(src, dst, symlinks=True)
@@ -359,10 +363,15 @@ def build_repo(repo, skills_root, skill, fixture):
     copies = [(name, os.path.join(skills_root, 'skills', name)) for name in names]
     if skill == CANARY:
         copies.append((CANARY, own))
-    ignore = shutil.ignore_patterns(*COPY_IGNORE)
+
+    def top_level_only(source):
+        def ignore(folder, names):
+            return [n for n in names if n in COPY_IGNORE] if folder == source else []
+        return ignore
     for rel in SKILL_DIRS:
         for name, source in copies:
-            shutil.copytree(source, os.path.join(repo, rel, name), symlinks=True, ignore=ignore)
+            shutil.copytree(source, os.path.join(repo, rel, name), symlinks=True,
+                            ignore=top_level_only(source))
     git = shutil.which('git')
     if not git:
         raise ExecuteError('git is not installed')
@@ -436,10 +445,17 @@ class Sandbox:
         self.model = model
         self.binary = resolve_binary(cli, path)
         skills_root = os.path.abspath(skills_root)
-        self.workdir = os.path.abspath(workdir_factory())
+        workdir = os.path.abspath(workdir_factory())
+        # Refuse before owning the folder: cleanup deletes it, so a folder that
+        # is not new, empty and apart from the catalog is never touched.
         try:
-            if _inside(self.workdir, skills_root) or os.listdir(self.workdir):
-                raise ExecuteError('the eval workdir must be a new empty folder outside the catalog')
+            empty = os.path.isdir(workdir) and not os.path.islink(workdir) and not os.listdir(workdir)
+        except OSError:
+            empty = False
+        if not empty or _inside(workdir, skills_root) or _inside(skills_root, workdir):
+            raise ExecuteError('the eval workdir must be a new empty folder apart from the catalog')
+        self.workdir = workdir
+        try:
             self.repo = os.path.join(self.workdir, 'repo')
             build_repo(self.repo, skills_root, self.skill, fixture)
             home = codex_home = None
@@ -478,22 +494,44 @@ class Sandbox:
         shutil.rmtree(self.workdir, ignore_errors=True)
 
 
-def _run_session(argv, prompt, cwd, env, timeout):
-    """Run one session; return (exit, stdout). Partial output survives a timeout."""
-    proc = subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                            stderr=subprocess.DEVNULL, universal_newlines=True, start_new_session=True)
+def _kill_group(proc):
+    """End the CLI and every tool it spawned in its process group."""
     try:
-        out, _ = proc.communicate(prompt, timeout=timeout)
-        return proc.returncode, out or ''
-    except subprocess.TimeoutExpired:
-        # The CLI leads its own process group: end the tools it spawned too,
-        # so none keeps the pipe open or outlives the sandbox.
+        os.killpg(proc.pid, signal.SIGKILL)
+    except OSError:
+        pass
+
+
+def _run_session(argv, prompt, cwd, env, timeout):
+    """Run one session; return (exit, stdout). Partial output survives a timeout.
+
+    The CLI leads its own process group, which is killed when the session
+    ends, so no spawned tool outlives the sandbox. A tool that left the group
+    and holds the pipe open cannot hang the runner: the final read is bounded.
+    """
+    try:
+        proc = subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                stderr=subprocess.DEVNULL, universal_newlines=True, start_new_session=True)
+    except OSError as exc:
+        raise ExecuteError('cannot run %s: %s' % (os.path.basename(argv[0]), type(exc).__name__))
+    try:
         try:
-            os.killpg(proc.pid, signal.SIGKILL)
-        except OSError:
-            proc.kill()
-        out, _ = proc.communicate()
+            out, _ = proc.communicate(prompt, timeout=timeout)
+            return proc.returncode, out or ''
+        except subprocess.TimeoutExpired:
+            pass
+        _kill_group(proc)
+        try:
+            out, _ = proc.communicate(timeout=10)
+        except subprocess.TimeoutExpired:
+            out = ''
         return 124, out or ''
+    finally:
+        _kill_group(proc)
+        if proc.poll() is None:
+            proc.kill()
+        if proc.stdout:
+            proc.stdout.close()
 
 
 def run_case(cli, case, skills_root, model, path, workdir_factory=tempfile.mkdtemp,
@@ -558,9 +596,11 @@ def find_case(skills_root, skill, case_id):
             evals = json.load(handle)
     except (OSError, ValueError):
         raise ExecuteError('no readable evals.json for %s' % skill)
+    if not isinstance(evals, dict):
+        raise ExecuteError('evals.json of %s is not an object' % skill)
     for section in ('positive', 'negative', 'execution'):
         for case in evals.get(section) or []:
-            if isinstance(case, dict) and case.get('id') == case_id:
+            if isinstance(case, dict) and case.get('id') == case_id and isinstance(evals, dict):
                 return dict(case, skill=skill)
     raise ExecuteError('%s has no case %s' % (skill, case_id))
 
@@ -576,6 +616,8 @@ def main(argv=None, config_path=CONFIG_PATH, path=None):
     parser.add_argument('--dry', action='store_true', help='print argv and sandbox tree; run no CLI')
     parser.add_argument('--timeout', type=int, default=DEFAULT_TIMEOUT)
     args = parser.parse_args(argv)
+    if args.timeout < 1:
+        parser.error('--timeout must be positive')
     try:
         model = load_eval_models(config_path)[args.cli]
         path = path or load_local_path()

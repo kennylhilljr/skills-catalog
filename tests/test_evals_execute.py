@@ -310,6 +310,38 @@ class ExecutorTest(unittest.TestCase):
                              self.bin, lambda: inside, environ=self.environ)
         self.assertFalse(os.path.exists(self.log))
 
+    def test_rejected_workdir_is_left_untouched(self):
+        busy = os.path.join(self.tmp, 'busy')
+        _write(os.path.join(busy, 'keep.txt'), 'earlier results\n')
+        for target in (busy, self.catalog, self.tmp, os.path.join(self.tmp, 'missing')):
+            with self.assertRaises(execute.ExecuteError):
+                execute.run_case('claude', {'skill': 'alpha', 'id': 'p1', 'prompt': 'x'}, self.catalog, 'm',
+                                 self.bin, lambda: target, environ=self.environ)
+        self.assertTrue(os.path.isfile(os.path.join(busy, 'keep.txt')))
+        self.assertTrue(os.path.isfile(os.path.join(self.catalog, 'skills', 'alpha', 'SKILL.md')))
+        self.assertFalse(os.path.exists(self.log))
+
+    def test_fixture_with_nested_cli_folder_or_symlink_is_refused(self):
+        nested = os.path.join(self.catalog, 'skills', 'alpha', 'evals', 'nested')
+        _write(os.path.join(nested, 'sub', '.claude', 'skills', 'x', 'SKILL.md'), 'x\n')
+        linked = os.path.join(self.catalog, 'skills', 'alpha', 'evals', 'linked')
+        os.makedirs(linked)
+        os.symlink(self.home, os.path.join(linked, 'home'))
+        for fixture in ('nested', 'linked'):
+            with self.assertRaises(execute.ExecuteError):
+                self.run_case('claude', {'skill': 'alpha', 'id': 'e1', 'prompt': 'x', 'fixture': fixture,
+                                         'network': []})
+        self.assertFalse(os.path.exists(self.log))
+
+    def test_only_top_level_evals_files_are_left_out_of_copies(self):
+        _write(os.path.join(self.catalog, 'skills', 'beta', 'references', 'evals', 'how.md'), 'kept\n')
+        _write(os.path.join(self.catalog, 'skills', 'beta', 'evals.json'), '{}\n')
+        self.run_case('claude', {'skill': 'beta', 'id': 'p1', 'prompt': 'x'})
+        files = self.calls()[0]['files']
+        self.assertIn('.claude/skills/beta/references/evals/how.md', files)
+        self.assertNotIn('.claude/skills/beta/evals.json', files)
+        self.assertNotIn('.claude/skills/alpha/evals/repo1/app.py', files)
+
     def test_dry_run_prints_argv_and_tree_without_running(self):
         out = io.StringIO()
         argv, tree = execute.dry_run('codex', {'skill': 'alpha', 'id': 'e1', 'prompt': 'x', 'fixture': 'repo1',
