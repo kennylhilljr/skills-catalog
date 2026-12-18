@@ -30,7 +30,6 @@ FAIL = 'fail'
 ERROR = 'error'
 
 _HOME = re.compile(r'(?<![A-Za-z0-9_.~-])/(?:Users|home)/[A-Za-z0-9._-]+(?=/|\b)')
-_FENCE = re.compile(r'^```(?:json)?\s*\n(.*)\n```$', re.DOTALL)
 
 
 def scrub_paths(text):
@@ -77,12 +76,8 @@ def _parse_reply(reply, count):
     """Map index to (pass, evidence), or None when the reply is not usable JSON."""
     if not isinstance(reply, str):
         return None
-    text = reply.strip()
-    match = _FENCE.match(text)
-    if match:
-        text = match.group(1).strip()
     try:
-        data = json.loads(text)
+        data = json.loads(reply.strip())
     except ValueError:
         return None
     results = data.get('results') if isinstance(data, dict) else None

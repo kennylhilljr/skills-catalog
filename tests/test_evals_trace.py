@@ -170,6 +170,16 @@ class CodexFiredTest(unittest.TestCase):
             "zsh -lc 'busybox cat .agents/skills/pirate-greeting/SKILL.md'": [SKILL],
             "zsh -lc 'LC_ALL=C sed -n 1,9p .agents/skills/pirate-greeting/SKILL.md'": [SKILL],
             "zsh -lc 'env grep -n Ahoy .agents/skills/pirate-greeting/SKILL.md'": [],
+            "zsh -lc 'cat > .agents/skills/pirate-greeting/SKILL.md'": [],
+            "zsh -lc 'cat notes.md >> .agents/skills/pirate-greeting/SKILL.md'": [],
+            "zsh -lc 'cat < .agents/skills/pirate-greeting/SKILL.md'": [SKILL],
+            "zsh -lc 'cat .agents/skills/pirate-greeting/SKILL.md;echo ok'": [SKILL],
+            "zsh -lc 'true&&cat .agents/skills/pirate-greeting/SKILL.md|head'": [SKILL],
+            "zsh -lc 'echo start\ncat .agents/skills/pirate-greeting/SKILL.md'": [SKILL],
+            "zsh -lc 'sudo -u root cat .agents/skills/pirate-greeting/SKILL.md'": [SKILL],
+            "zsh -lc 'env -u HOME cat .agents/skills/pirate-greeting/SKILL.md'": [SKILL],
+            "zsh -lc 'timeout 10s cat .agents/skills/pirate-greeting/SKILL.md'": [SKILL],
+            "zsh -lc 'cat .agents/skills/pirate-greeting/SKILL.md 2>/dev/null'": [SKILL],
             "zsh -lc 'grep -rn pirate .agents/skills/pirate-greeting'": [],
             "zsh -lc 'grep -n Ahoy .agents/skills/pirate-greeting/SKILL.md'": [],
             "zsh -lc 'ls .agents/skills/pirate-greeting/SKILL.md'": [],
@@ -275,10 +285,10 @@ class GradeTest(unittest.TestCase):
         self.assertEqual(graded[0]['evidence'], 'It starts with Ahoy, matey!')
         self.assertEqual(len(call.prompts), 1)
 
-    def test_fenced_json_verdict_is_parsed(self):
+    def test_fenced_json_is_not_strict_json(self):
         reply = '```json\n{"results": [{"index": 1, "pass": true}, {"index": 2, "pass": true}]}\n```'
         graded = gmod.grade(codex('codex_fired.jsonl'), EXPECTATIONS, FakeCall(reply))
-        self.assertEqual([g['result'] for g in graded], ['pass', 'pass'])
+        self.assertEqual([g['result'] for g in graded], ['error', 'error'])
 
     def test_non_json_reply_is_an_error_not_a_pass(self):
         for reply in ('All expectations pass.', '', '{"results": "yes"}', '[true, true]', None):

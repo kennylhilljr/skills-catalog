@@ -52,7 +52,18 @@ _READERS = frozenset(('cat', 'tac', 'sed', 'head', 'tail', 'less', 'more', 'most
 _PREFIXES = frozenset(('env', 'command', 'exec', 'sudo', 'doas', 'nice', 'nohup', 'time', 'busybox', 'toybox',
                        'stdbuf', 'timeout', 'xargs'))
 _SHELLS = frozenset(('sh', 'bash', 'zsh', 'dash', 'fish', 'pwsh', 'powershell'))
-_SEPARATORS = frozenset(('&&', '||', ';', '|', '&'))
+# Options of a wrapper that take the next word as their value.
+_PREFIX_OPTIONS = {
+    'env': ('-u', '-C', '-S', '--unset', '--chdir', '--split-string'),
+    'sudo': ('-u', '-g', '-h', '-p', '-C', '-D', '-U', '-r', '-t', '-T', '-R'),
+    'doas': ('-u', '-C'),
+    'nice': ('-n', '--adjustment'),
+    'timeout': ('-s', '-k', '--signal', '--kill-after'),
+    'stdbuf': ('-i', '-o', '-e'),
+    'xargs': ('-I', '-n', '-P', '-L', '-d', '-E', '-s', '-a'),
+}
+_SEPARATORS = frozenset(('&&', '||', ';', ';;', '|', '|&', '&', '(', ')'))
+_OUTPUT_REDIRECTS = frozenset(('>', '>>', '>|', '&>', '&>>', '>&'))
 _CODEX_TOOL_TYPES = ('command_execution', 'mcp_tool_call', 'web_search', 'file_change', 'file_read')
 _CODEX_DENIED = frozenset(('declined', 'denied', 'rejected'))
 
@@ -172,8 +183,12 @@ def parse_claude(lines):
 # Codex
 
 def _split_words(command):
+    """Shell words, with operators (`;`, `&&`, `|`, `<`, `>`) as their own words."""
+    # A newline ends a command like `;` does.
+    lexer = shlex.shlex(command.replace('\n', ' ; '), posix=True, punctuation_chars=True)
+    lexer.whitespace_split = True
     try:
-        return shlex.split(command, posix=True)
+        return list(lexer)
     except ValueError:
         return command.split()
 
@@ -200,7 +215,7 @@ def _command_words(command):
     for _ in range(3):
         if len(words) >= 3 and os.path.basename(words[0]) in _SHELLS and words[1].startswith('-') \
                 and 'c' in words[1].lower():
-            words = _split_words(words[2])
+            words = _split_words(str(words[2]))
         else:
             break
     return words
@@ -216,12 +231,19 @@ def _strip_prefixes(segment):
     words = list(segment)
     while words:
         head = words[0]
-        if '=' in head and not head.startswith(('-', '/', '.')) and re.match(r'^[A-Za-z_][A-Za-z0-9_]*=', head):
+        wrapper = os.path.basename(head).lower()
+        if re.match(r'^[A-Za-z_][A-Za-z0-9_]*=', head):
             words.pop(0)
-        elif os.path.basename(head).lower() in _PREFIXES:
+        elif wrapper in _PREFIXES:
             words.pop(0)
-            # Options of the wrapper (`env -i`, `nice -n 5`, `timeout 10`).
-            while words and (words[0].startswith('-') or words[0].isdigit()):
+            takes_value = _PREFIX_OPTIONS.get(wrapper, ())
+            while words and words[0].startswith('-'):
+                option = words.pop(0)
+                if option == '--':
+                    break
+                if option in takes_value and words:
+                    words.pop(0)
+            if wrapper == 'timeout' and words and re.match(r'^\d+(?:\.\d+)?[smhd]?$', words[0]):
                 words.pop(0)
         else:
             break
@@ -237,10 +259,21 @@ def _skills_read_by_command(command):
         program = os.path.basename(segment[0]).lower()
         if program not in _READERS:
             continue
-        for arg in segment[1:]:
-            # `<PATH` redirects input; `dd if=PATH` names its input (`of=` is output).
-            arg = arg.lstrip('<')
+        args = segment[1:]
+        skip = False
+        for index, arg in enumerate(args):
+            if skip:
+                skip = False
+                continue
+            if arg in _OUTPUT_REDIRECTS:
+                skip = True  # `> PATH` writes PATH.
+                continue
+            if arg == '<':
+                continue  # `< PATH` reads PATH, the next word.
+            if index and args[index - 1] in _OUTPUT_REDIRECTS:
+                continue
             if program == 'dd':
+                # `dd if=PATH` reads PATH; `of=PATH` writes it.
                 if not arg.startswith('if='):
                     continue
                 arg = arg[3:]
