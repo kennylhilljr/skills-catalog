@@ -947,7 +947,10 @@ class Run:
             for error in step.errors:
                 self._fail('evals', error)
             self.eval_step = step
-        self.plugin_evals(step, ev, clock)
+        try:
+            self.plugin_evals(step, ev, clock)
+        except Exception as err:  # noqa: BLE001  a second signal never blocks routing or fails the run
+            self._print('plugin-eval: stopped: %s' % type(err).__name__)
         nightly.add_plugin_evidence(step.findings, self.state)
         routed = [rmod.route(found, self.root, checks.load_models(), today=self.now.date(), excluded=self.excluded)
                   for found in step.findings]
@@ -963,7 +966,10 @@ class Run:
         counts every session it started, failed ones included. It never fails
         the run or opens an issue.
         """
-        skills = sorted({name for name, cli in step.scored if cli == 'claude' and name != nightly.CANARY})
+        flagged = {f['skill'] for f in step.findings if str(f.get('subject') or '').endswith(':claude')}
+        # Skills with a claude regression first: their issues are where the delta is shown.
+        skills = sorted({name for name, cli in step.scored if cli == 'claude' and name != nightly.CANARY},
+                        key=lambda name: (name not in flagged, name))
         if self.dry_run or not skills or not hasattr(ev, 'plugin_eval'):
             return
         cap = esched.session_cap(ev.config)
@@ -988,7 +994,7 @@ class Run:
             pemod.store(self.state, outcome, smod.iso(now))
             for note in outcome.get('notes') or ():
                 self._print(note)
-            for name, error in sorted((outcome.get('errors') or {}).items()):
+            for _skill, error in sorted((outcome.get('errors') or {}).items()):
                 self._print('plugin-eval: %s' % error)
             if not outcome.get('available'):
                 return

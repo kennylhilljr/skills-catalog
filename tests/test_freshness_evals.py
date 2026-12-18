@@ -518,6 +518,17 @@ class RunnerTests(unittest.TestCase):
         self.assertIn('plugin-eval: %s skipped' % self.SKILL, out)
         self.assertNotIn('plugin_eval', fake.written_state()['evals'])
 
+    def test_a_plugin_eval_crash_still_routes_the_regression(self):
+        fake = trun.FakeGitHub(_baseline_state(only=self.SKILL))
+        evals = PluginFakeEvals(Script(fires=self._low_fire()))
+        evals.plugin_eval = mock.Mock(side_effect=RuntimeError('boom'))
+        out = io.StringIO()
+        deps = trun._deps(fake, 'mac', cli_run=trun.FakeCli(), evals=evals, out=out)
+        job = runmod.Run('mac', deps, root=ROOT)
+        self.assertTrue(job.execute(), job.errors)
+        self.assertIn('plugin-eval: stopped: RuntimeError', out.getvalue())
+        self.assertIn('freshness: eval-regression: %s:claude' % self.SKILL, trun._opened_titles(fake))
+
     def test_dry_run_starts_no_plugin_eval(self):
         fake = trun.FakeGitHub(_baseline_state(only=self.SKILL))
         _ok, _job, evals, _out = self._plugin_run(fake, Script(), dry_run=True)
