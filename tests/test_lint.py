@@ -23,6 +23,9 @@ class TestFrontmatterLinter(unittest.TestCase):
         """Set up test fixtures."""
         self.temp_dir = tempfile.TemporaryDirectory()
         self.repo_root = _repo_root
+        # EVL-1 is covered by TestEvalsJson; these synthetic skills have no evals.json.
+        self.addCleanup(setattr, _lint, 'EVALS_REQUIRED', _lint.EVALS_REQUIRED)
+        _lint.EVALS_REQUIRED = False
 
     def tearDown(self):
         """Clean up test fixtures."""
@@ -481,6 +484,9 @@ class TestHiddenTextAndPrivilegedKeys(unittest.TestCase):
     def setUp(self):
         self.temp_dir = tempfile.TemporaryDirectory()
         self.schema = _lint.load_schema()
+        # EVL-1 is covered by TestEvalsJson; these synthetic skills have no evals.json.
+        self.addCleanup(setattr, _lint, 'EVALS_REQUIRED', _lint.EVALS_REQUIRED)
+        _lint.EVALS_REQUIRED = False
 
     def tearDown(self):
         self.temp_dir.cleanup()

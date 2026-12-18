@@ -71,7 +71,8 @@ class TestCatalog(unittest.TestCase):
             self.assertEqual(list(entry), KEYS, entry['name'])
         ears = self._entry(doc, 'ears-notation')
         self.assertEqual(sorted(ears['files']),
-                         ['SKILL.md', 'examples/good-requirements.md', 'references/patterns.md'])
+                         ['SKILL.md', 'evals.json', 'evals/draft-criteria/requirements.md',
+                          'examples/good-requirements.md', 'references/patterns.md'])
         for rel, digest in ears['files'].items():
             with open(os.path.join(_repo_root, ears['path'], rel), 'rb') as handle:
                 self.assertEqual(hashlib.sha256(handle.read()).hexdigest(), digest, rel)

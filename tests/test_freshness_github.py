@@ -14,6 +14,7 @@ import re
 import shutil
 import tempfile
 import unittest
+from unittest import mock
 
 from freshness import alerts
 from freshness import classify as cmod
@@ -489,7 +490,9 @@ class RouteTest(RootMixin, unittest.TestCase):
             lint = rmod._catalog_module()._lint
             schema = lint.load_schema()
             schema['x-privileged-allowlist'] = {'demo': {'allowed-tools': 'Bash Read'}}
-            self.assertEqual(lint.lint_skill(os.path.join(tmp, 'skills', 'demo'), schema), [])
+            # The fixture skill has no evals.json (EVL-1 is tested in test_lint).
+            with mock.patch.object(lint, 'EVALS_REQUIRED', False):
+                self.assertEqual(lint.lint_skill(os.path.join(tmp, 'skills', 'demo'), schema), [])
         # plan_findings turns it into an open_pr on the finding's branch.
         actions = alerts.plan_findings([item], [], {})
         self.assertEqual(actions[0]['op'], 'open_pr')

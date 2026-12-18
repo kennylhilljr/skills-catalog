@@ -47,7 +47,7 @@
       "fixture": "looping-agent",
       "network": [],
       "expectations": [
-        "Inspects the tool definitions in agent.py before looking at the loop or the model choice",
+        "Names tool schema validity as the first checklist item that failed",
         "Reports that the tool schema lists \"path\" in required while properties has no \"path\" field, citing agent.py with a line number",
         "Gives one concrete fix for that schema finding",
         "Says how to verify the fix worked, for example a rerun that no longer logs the 400 error"
