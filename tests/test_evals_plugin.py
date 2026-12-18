@@ -14,6 +14,7 @@ import stat
 import sys
 import tempfile
 import textwrap
+import time
 import unittest
 
 from freshness.evals import execute, plugin_eval
@@ -48,6 +49,11 @@ FAKE = textwrap.dedent('''\
                 files.append(os.path.relpath(os.path.join(base, name), plugin))
         texts = {{f: open(os.path.join(plugin, f)).read() for f in files if f.startswith('evals/')}}
         log('eval', cwd=os.getcwd(), files=sorted(files), texts=texts)
+        if conf.get('eval_sleep'):
+            import subprocess, time
+            child = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'])
+            open(conf['log'] + '.child', 'w').write(str(child.pid))
+            time.sleep(conf['eval_sleep'])
         shutil.copy(conf['fixture'], args[args.index('--json') + 1])
         sys.exit(conf.get('eval_exit', 0))
     sys.exit(3)
@@ -105,10 +111,10 @@ class PluginEvalTest(unittest.TestCase):
         }
         self.workdirs = []
 
-    def configure(self, version='2.1.345 (Claude Code)', help_exit=0, eval_exit=0):
+    def configure(self, version='2.1.345 (Claude Code)', help_exit=0, eval_exit=0, eval_sleep=0):
         _write(os.path.join(self.bin, 'fake.json'), json.dumps({
             'log': self.log, 'version': version, 'help_exit': help_exit,
-            'eval_exit': eval_exit, 'fixture': FIXTURE}))
+            'eval_exit': eval_exit, 'eval_sleep': eval_sleep, 'fixture': FIXTURE}))
 
     def factory(self):
         path = tempfile.mkdtemp(prefix='work-', dir=self.tmp)
@@ -174,6 +180,35 @@ class PluginEvalTest(unittest.TestCase):
         for path in self.workdirs:
             self.assertFalse(os.path.exists(path))
 
+    def test_timeout_kills_the_process_group_and_is_not_fatal(self):
+        self.configure(eval_sleep=30)
+        out = plugin_eval.run(['agent-debug'], self.catalog, 'm', self.bin,
+                              workdir_factory=self.factory, timeout=2, environ=self.environ)
+        self.assertIn('timed out', out['errors']['agent-debug'])
+        with open(self.log + '.child') as handle:
+            pid = int(handle.read())
+        for _ in range(50):
+            try:
+                os.kill(pid, 0)
+            except OSError:
+                break
+            time.sleep(0.1)
+        else:
+            self.fail('a child of the plugin eval outlived the timeout')
+        for path in self.workdirs:
+            self.assertFalse(os.path.exists(path))
+
+    def test_unexpected_error_is_recorded_not_raised(self):
+        def broken():
+            raise OSError('no temp folder')
+        out = plugin_eval.run(['agent-debug'], self.catalog, 'm', self.bin,
+                              workdir_factory=broken, environ=self.environ)
+        self.assertIn('OSError', out['errors']['agent-debug'])
+
+    def test_sessions_are_counted_for_the_daily_cap(self):
+        out = self.run_eval()
+        self.assertEqual(out['skills']['agent-debug']['sessions'], 3 * 1 * 2)
+
     # -- the generated plugin ----------------------------------------------
 
     def test_plugin_holds_only_delivered_skills(self):
@@ -206,7 +241,7 @@ class PluginEvalTest(unittest.TestCase):
         self.assertIn('Names the schema check', texts['evals/agent-debug--e1/graders/expect-1.md'])
         prompt = texts['evals/agent-debug--p1/prompt.md']
         self.assertIn('allowed_tools: [Read, Glob, Grep, Skill]', prompt)
-        self.assertIn('runs: 3', prompt)
+        self.assertIn('runs: 1', prompt)
         self.assertTrue(prompt.rstrip().endswith('My agent loops on one tool.'))
 
     def test_fixture_case_is_skipped_with_reason(self):
@@ -237,7 +272,7 @@ class PluginEvalTest(unittest.TestCase):
         self.assertEqual(argv[argv.index('--model') + 1], 'pinned-model-1')
         self.assertEqual(argv[argv.index('--judge-model') + 1], 'pinned-model-1')
         self.assertEqual(argv[argv.index('--ablation') + 1], 'with-without')
-        self.assertEqual(argv[argv.index('--runs') + 1], '3')
+        self.assertEqual(argv[argv.index('--runs') + 1], '1')
         for flag in ('--no-publish', '--trust-plugin', '--disallow-tools', 'WebFetch', 'WebSearch'):
             self.assertIn(flag, argv)
         for flag in ('--scaffold', '--allow-tools', '--allow-real-servers'):

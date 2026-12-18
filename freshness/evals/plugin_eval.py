@@ -58,6 +58,22 @@ Sandbox (part 4's rules: EVL-11, EVL-14, EVL-16)
   and `WebSearch` are disallowed in every case, so no case reaches the
   network, which is within what any case declares.
 - `--threshold 0` so the exit status reflects a broken run, not a low score.
+- The CLI leads its own process group, killed on exit or timeout
+  (`execute._run_session`).
+
+Limits and the caller's part
+----------------------------
+
+- The caller (part 6's Mac half step) owns EVL-13 and EVL-15: it calls
+  `run` only when `schedule.may_start` allows a session and the daily cap
+  has room, and adds each skill's `sessions` (cases x runs x 2 arms) to the
+  claude tally. `DEFAULT_RUNS` is 1 per arm to keep this second signal
+  small; 3 is the most EVL-13 allows.
+- `claude plugin eval` has no flag matching part 4's `--setting-sources
+  project` or `--strict-mcp-config`, so user-level settings may reach its
+  child sessions. That noise is equal in both arms, which is one reason the
+  signal is advisory only.
+- `fired` counts any Skill call, not only the skill under test.
 
 Records
 -------
@@ -90,7 +106,7 @@ MIN_VERSION = (2, 1, 269)
 NOTE_PREFIX = 'plugin-eval'
 PLUGIN_NAME = 'skills-catalog'
 STATE_KEY = 'plugin_eval'
-DEFAULT_RUNS = 3          # per arm, the EVL-13 per-trigger cap
+DEFAULT_RUNS = 1          # per arm; EVL-13 allows at most 3 per case per trigger
 DEFAULT_TIMEOUT = 3600
 HELP_TIMEOUT = 60
 MAX_TURNS = 10
@@ -326,7 +342,12 @@ def _new_workdir(workdir_factory, skills_root):
 
 def run_skill(skill, skills_root, binary, env, model, cli_version, runs=DEFAULT_RUNS,
               workdir_factory=tempfile.mkdtemp, timeout=DEFAULT_TIMEOUT):
-    """Run one skill's cases; return `{"cases": {case_id: record}, "skipped": {...}}`."""
+    """Run one skill's cases.
+
+    Returns `{"cases": {case_id: record}, "skipped": {case_id: reason},
+    "sessions": int}`, where `sessions` counts the agent sessions started
+    (cases x runs x 2 arms) for the caller's EVL-13 tally.
+    """
     skills_root = os.path.abspath(skills_root)
     workdir = _new_workdir(workdir_factory, skills_root)
     try:
@@ -334,22 +355,22 @@ def run_skill(skill, skills_root, binary, env, model, cli_version, runs=DEFAULT_
         built = build_plugin(plugin_dir, skills_root, skill, runs)
         skipped = {'%s/%s' % (skill, k): v for k, v in built['skipped'].items()}
         if not built['cases']:
-            return {'cases': {}, 'skipped': skipped}
+            return {'cases': {}, 'skipped': skipped, 'sessions': 0}
+        sessions = len(built['cases']) * runs * 2
         out_dir = os.path.join(workdir, 'out')
         os.makedirs(out_dir)
         json_path = os.path.join(out_dir, 'result.json')
         argv = command(binary, plugin_dir, model, runs, json_path, out_dir)
-        try:
-            proc = subprocess.run(argv, cwd=workdir, env=env, stdin=subprocess.DEVNULL,
-                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                                  timeout=timeout, check=False, start_new_session=True)
-        except subprocess.TimeoutExpired:
+        # Part 4's session runner: the CLI leads its own process group, which is
+        # killed when it ends or times out, so no per-run claude child outlives
+        # the workdir.
+        code, _ = execute._run_session(argv, '', workdir, env, timeout)
+        if code == 124:
             raise PluginEvalError('plugin eval timed out for %s' % skill)
-        except OSError as exc:
-            raise PluginEvalError('cannot run claude plugin eval: ' + type(exc).__name__)
-        if proc.returncode != 0:
-            raise PluginEvalError('plugin eval exited %d for %s' % (proc.returncode, skill))
-        return {'cases': load_result(json_path, skill, cli_version, model), 'skipped': skipped}
+        if code != 0:
+            raise PluginEvalError('plugin eval exited %d for %s' % (code, skill))
+        return {'cases': load_result(json_path, skill, cli_version, model), 'skipped': skipped,
+                'sessions': sessions}
     finally:
         shutil.rmtree(workdir, ignore_errors=True)
 
@@ -382,6 +403,7 @@ def run(skills, skills_root, model, path, runs=DEFAULT_RUNS, workdir_factory=tem
     try:
         execute.check_claude_login(binary, env, cwd)
     except execute.ExecuteError as exc:
+        out['available'] = False
         out['notes'].append('%s: %s' % (NOTE_PREFIX, exc))
         return out
     for skill in skills:
@@ -392,6 +414,8 @@ def run(skills, skills_root, model, path, runs=DEFAULT_RUNS, workdir_factory=tem
                                              runs, workdir_factory, timeout)
         except (PluginEvalError, execute.ExecuteError) as exc:
             out['errors'][skill] = str(exc)
+        except (OSError, ValueError, TypeError) as exc:  # never fails the freshness run
+            out['errors'][skill] = 'plugin eval failed for %s: %s' % (skill, type(exc).__name__)
     return out
 
 
