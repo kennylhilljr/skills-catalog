@@ -177,6 +177,7 @@ class PluginEvalTest(unittest.TestCase):
         out = self.run_eval()
         self.assertIn('exited 2', out['errors']['agent-debug'])
         self.assertEqual(out['skills'], {})
+        self.assertEqual(out['sessions'], 6)  # a failed run still counts against the cap
         for path in self.workdirs:
             self.assertFalse(os.path.exists(path))
 
@@ -208,6 +209,7 @@ class PluginEvalTest(unittest.TestCase):
     def test_sessions_are_counted_for_the_daily_cap(self):
         out = self.run_eval()
         self.assertEqual(out['skills']['agent-debug']['sessions'], 3 * 1 * 2)
+        self.assertEqual(out['sessions'], 6)
 
     # -- the generated plugin ----------------------------------------------
 

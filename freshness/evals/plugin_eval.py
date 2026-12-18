@@ -66,8 +66,9 @@ Limits and the caller's part
 
 - The caller (part 6's Mac half step) owns EVL-13 and EVL-15: it calls
   `run` only when `schedule.may_start` allows a session and the daily cap
-  has room, and adds each skill's `sessions` (cases x runs x 2 arms) to the
-  claude tally. `DEFAULT_RUNS` is 1 per arm to keep this second signal
+  has room, and adds the outcome's `sessions` (cases x runs x 2 arms per
+  skill, failed runs included) to the claude tally. LLM grader calls are
+  judge calls, not agent sessions, and are not counted. `DEFAULT_RUNS` is 1 per arm to keep this second signal
   small; 3 is the most EVL-13 allows.
 - `claude plugin eval` has no flag matching part 4's `--setting-sources
   project` or `--strict-mcp-config`, so user-level settings may reach its
@@ -119,7 +120,14 @@ _VERSION_NUMBERS = re.compile(r'^(\d+)\.(\d+)\.(\d+)')
 
 
 class PluginEvalError(Exception):
-    """The plugin eval could not run. Holds no secret. Never fails the freshness run."""
+    """The plugin eval could not run. Holds no secret. Never fails the freshness run.
+
+    `sessions` is how many agent sessions the failed command may have started.
+    """
+
+    def __init__(self, message, sessions=0):
+        super().__init__(message)
+        self.sessions = sessions
 
 
 # ---------------------------------------------------------------------------
@@ -366,11 +374,14 @@ def run_skill(skill, skills_root, binary, env, model, cli_version, runs=DEFAULT_
         # the workdir.
         code, _ = execute._run_session(argv, '', workdir, env, timeout)
         if code == 124:
-            raise PluginEvalError('plugin eval timed out for %s' % skill)
+            raise PluginEvalError('plugin eval timed out or exited 124 for %s' % skill, sessions)
         if code != 0:
-            raise PluginEvalError('plugin eval exited %d for %s' % (code, skill))
-        return {'cases': load_result(json_path, skill, cli_version, model), 'skipped': skipped,
-                'sessions': sessions}
+            raise PluginEvalError('plugin eval exited %d for %s' % (code, skill), sessions)
+        try:
+            cases = load_result(json_path, skill, cli_version, model)
+        except PluginEvalError as exc:
+            raise PluginEvalError(str(exc), sessions)
+        return {'cases': cases, 'skipped': skipped, 'sessions': sessions}
     finally:
         shutil.rmtree(workdir, ignore_errors=True)
 
@@ -380,10 +391,11 @@ def run(skills, skills_root, model, path, runs=DEFAULT_RUNS, workdir_factory=tem
     """Run the plugin eval for the due `skills`. Never raises for a CLI or result problem.
 
     Returns `{"available", "cli_version", "notes": [str], "skills": {skill: result},
-    "errors": {skill: str}}`. When unavailable, `notes` holds the one
+    "errors": {skill: str}, "sessions": int}`. `sessions` adds up the agent
+    sessions of every skill, failed ones included, for the EVL-13 tally. When unavailable, `notes` holds the one
     `plugin-eval: unavailable (<version>)` line and nothing ran.
     """
-    out = {'available': False, 'cli_version': None, 'notes': [], 'skills': {}, 'errors': {}}
+    out = {'available': False, 'cli_version': None, 'notes': [], 'skills': {}, 'errors': {}, 'sessions': 0}
     skills_root = os.path.abspath(skills_root)
     try:
         binary = execute.resolve_binary('claude', path)
@@ -410,9 +422,14 @@ def run(skills, skills_root, model, path, runs=DEFAULT_RUNS, workdir_factory=tem
         if skill == execute.CANARY:
             continue
         try:
-            out['skills'][skill] = run_skill(skill, skills_root, binary, env, model, gate['cli_version'],
-                                             runs, workdir_factory, timeout)
-        except (PluginEvalError, execute.ExecuteError) as exc:
+            result = run_skill(skill, skills_root, binary, env, model, gate['cli_version'],
+                               runs, workdir_factory, timeout)
+            out['skills'][skill] = result
+            out['sessions'] += result['sessions']
+        except PluginEvalError as exc:
+            out['errors'][skill] = str(exc)
+            out['sessions'] += exc.sessions
+        except execute.ExecuteError as exc:
             out['errors'][skill] = str(exc)
         except (OSError, ValueError, TypeError) as exc:  # never fails the freshness run
             out['errors'][skill] = 'plugin eval failed for %s: %s' % (skill, type(exc).__name__)
