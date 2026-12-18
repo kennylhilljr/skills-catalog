@@ -275,13 +275,13 @@ class Rollback:
 
     def _restore(self):
         root, sub = self.root, self.sub
-        # Check out the starting branch (or commit) unconditionally, so a HEAD
-        # moved anywhere, even to an unborn branch, comes back.
+        # A HEAD moved to another branch, even an unborn one, comes back;
+        # `reset --hard` then repairs a moved starting branch.
         commit, ref = self.start
-        if ref:
+        if ref and head_state(root)[1] != ref:
             git(root, 'checkout', '-q', '--force', ref[len('refs/heads/'):],
                 check=False)
-        else:
+        elif not ref:
             git(root, 'checkout', '-q', '--force', '--detach', commit,
                 check=False)
         git(root, 'reset', '-q', '--hard', commit, check=False)
