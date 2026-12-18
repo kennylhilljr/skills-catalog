@@ -90,13 +90,14 @@ other session's temp folder.
   `:minimal` would allow it; the repo's grant is more specific and wins.
 - claude: the sandbox settings add `filesystem.denyRead` for the home folder,
   `/tmp/*` (and `/private/tmp/*`) and the shared temp folder
-  (`tempfile.gettempdir()`, which holds the session folder), and `filesystem.allowRead` (which wins over `denyRead`) for
-  the session folder and `/tmp/claude-<uid>`. That last folder is the Bash
-  sandbox's own `TMPDIR`, which Claude Code sets whatever the environment
-  says; denying it breaks every command (the shell's cwd tracking and
-  heredocs), so it stays readable and is the one shared folder a session can
-  read. `/tmp` itself cannot be denied whole for the same reason; the glob
-  covers what is inside it. The Read, Glob and Grep tools stay in the repo
+  (`tempfile.gettempdir()`, which holds the session folder), and
+  `filesystem.allowRead` (which wins over `denyRead`) for the session folder
+  only. The Bash sandbox's own `TMPDIR` is `$CLAUDE_CODE_TMPDIR/claude-<uid>`,
+  so with `CLAUDE_CODE_TMPDIR` set to the session's `tmp/` it lies inside the
+  session folder (checked on Claude Code 2.1.352: cwd tracking, heredocs and
+  temp files work). The shared `/tmp/claude-<uid>`, which holds other
+  sessions' temp files, stays denied. The glob denies what is inside `/tmp`
+  but not `/tmp` itself. The Read, Glob and Grep tools stay in the repo
   by Claude Code's own rule: a read outside the working folder needs a
   permission prompt, and print mode has nobody to answer it.
 
@@ -483,11 +484,11 @@ def build_codex_home(home, environ=None):
     return codex_home
 
 
-def claude_read_limits(workdir, home, uid=None):
+def claude_read_limits(workdir, home):
     """`sandbox.filesystem` for one session: no reads under `home`, `/tmp` or the
-    shared temp folder, except the session folder and the Bash sandbox's own
-    `/tmp/claude-<uid>`, which every command needs."""
-    uid = os.getuid() if uid is None else uid
+    shared temp folder, except the session folder. The Bash sandbox's temp
+    folder lies in the session's `tmp/` (`CLAUDE_CODE_TMPDIR`), so the shared
+    `/tmp/claude-<uid>` stays denied."""
     workdir = os.path.realpath(workdir)
     home = os.path.realpath(home)
     deny = [home] + [tmp + '/*' for tmp in SLASH_TMP]
@@ -496,11 +497,11 @@ def claude_read_limits(workdir, home, uid=None):
     shared = os.path.realpath(tempfile.gettempdir())
     if shared != os.sep and not _inside(shared, home) and not any(_inside(shared, t) for t in SLASH_TMP):
         deny.append(shared)
-    allow = [workdir] + ['%s/claude-%d' % (tmp, uid) for tmp in SLASH_TMP]
+    allow = [workdir]
     return {'denyRead': deny, 'allowRead': allow}
 
 
-def claude_settings(hosts, workdir, home, uid=None):
+def claude_settings(hosts, workdir, home):
     allow = ['Skill'] + ['WebFetch(domain:%s)' % host for host in hosts]
     deny = ['WebSearch'] + ([] if hosts else ['WebFetch'])
     return {
@@ -508,7 +509,7 @@ def claude_settings(hosts, workdir, home, uid=None):
         'permissions': {'allow': allow, 'deny': deny},
         'sandbox': {'enabled': True, 'autoAllowBashIfSandboxed': True, 'allowUnsandboxedCommands': False,
                     'network': {'allowedDomains': list(hosts)},
-                    'filesystem': claude_read_limits(workdir, home, uid)},
+                    'filesystem': claude_read_limits(workdir, home)},
     }
 
 

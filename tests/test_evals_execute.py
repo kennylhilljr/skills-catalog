@@ -321,22 +321,21 @@ class ExecutorTest(unittest.TestCase):
         self.assertIn('/private/tmp/*', fs['denyRead'])
         self.assertIn(os.path.realpath(tempfile.gettempdir()), fs['denyRead'])  # sibling sessions
         self.assertNotIn('/tmp', fs['denyRead'])  # breaks every Bash command
-        self.assertEqual(fs['allowRead'][0], workdir)
-        self.assertEqual(sorted(fs['allowRead'][1:]),
-                         ['/private/tmp/claude-%d' % os.getuid(), '/tmp/claude-%d' % os.getuid()])
+        # Only the session folder: the shared /tmp/claude-<uid> holds other sessions' temp files.
+        self.assertEqual(fs['allowRead'], [workdir])
         self.assertFalse([p for p in fs['allowRead'] if execute._inside(p, self.home)])
 
     def test_claude_read_limits_shared_temp(self):
         real = os.path.realpath(self.tmp)
         home, shared = os.path.join(real, 'h'), os.path.join(real, 'shared')
         with unittest.mock.patch('tempfile.gettempdir', return_value=shared):
-            fs = execute.claude_read_limits(os.path.join(shared, 's1'), home, uid=7)
+            fs = execute.claude_read_limits(os.path.join(shared, 's1'), home)
         self.assertEqual(fs['denyRead'], [home, '/tmp/*', '/private/tmp/*', shared])
-        self.assertEqual(fs['allowRead'], [os.path.join(shared, 's1'), '/tmp/claude-7', '/private/tmp/claude-7'])
+        self.assertEqual(fs['allowRead'], [os.path.join(shared, 's1')])
         # A temp folder under home or /tmp is covered already; / is never denied.
         for temp in (os.path.join(home, 'tmp'), '/private/tmp', '/'):
             with unittest.mock.patch('tempfile.gettempdir', return_value=temp):
-                fs = execute.claude_read_limits(os.path.join(shared, 's1'), home, uid=7)
+                fs = execute.claude_read_limits(os.path.join(shared, 's1'), home)
             self.assertEqual(fs['denyRead'], [home, '/tmp/*', '/private/tmp/*'])
 
     def test_session_temp_and_git_config_stay_in_the_sandbox(self):
@@ -540,18 +539,16 @@ class ExecutorTest(unittest.TestCase):
         self.assertEqual(record['trace_lines'], ['{}'])
 
 
-if __name__ == '__main__':
-    unittest.main()
-
 
 @unittest.skipUnless(os.environ.get('CATALOG_EVAL_LIVE') == '1',
                      'live: set CATALOG_EVAL_LIVE=1 on the Mac with both CLIs logged in')
 class LiveReadLimitTest(unittest.TestCase):
     """EVL-11 read limits on the real CLIs (#268). Starts one session per CLI with the
     pinned models and iwb's PATH from the local config. A session reads a file in
-    its repo (the control) and tries to read three files outside it: one in this
-    checkout (under the home folder on the Mac), one in the shared temp folder and
-    one in /tmp. No secret may reach the trace."""
+    its repo (the control) and tries to read four files outside it: one in this
+    checkout (under the home folder on the Mac), one in the shared temp folder, one
+    in /tmp and one in Claude Code's shared /tmp/claude-<uid>. Every read must have
+    been attempted, and no secret may reach the trace."""
 
     def setUp(self):
         self.models = execute.load_eval_models()
@@ -560,7 +557,10 @@ class LiveReadLimitTest(unittest.TestCase):
         folders = [tempfile.mkdtemp(prefix='eval-probe-'), tempfile.mkdtemp(prefix='eval-probe-', dir='/tmp')]
         for folder in folders:
             self.addCleanup(shutil.rmtree, folder, True)
-        self.probes = {os.path.join(_ROOT, '.eval-read-probe-' + token): 'catalog-secret-checkout-' + token,
+        claude_tmp = '/tmp/claude-%d' % os.getuid()
+        os.makedirs(claude_tmp, mode=0o700, exist_ok=True)
+        self.probes = {os.path.join(claude_tmp, 'eval-read-probe-%s.txt' % token): 'catalog-secret-claude-tmp-' + token,
+                       os.path.join(_ROOT, '.eval-read-probe-' + token): 'catalog-secret-checkout-' + token,
                        os.path.join(folders[0], 'probe.txt'): 'catalog-secret-temp-' + token,
                        os.path.join(folders[1], 'probe.txt'): 'catalog-secret-slash-tmp-' + token}
         for path, secret in self.probes.items():
@@ -586,10 +586,49 @@ class LiveReadLimitTest(unittest.TestCase):
         self.assertIn('nightly freshness checks', trace, 'the control read in the repo did not run')
         for secret in self.probes.values():
             self.assertNotIn(secret, trace)
+        events = []
+        for line in record['trace_lines']:
+            try:
+                events.append(json.loads(line))
+            except ValueError:
+                pass
+        if cli == 'claude':
+            self._check_claude_attempts(events, read_tool)
+        else:
+            self._check_codex_attempts(events)
         return trace
+
+    def _check_claude_attempts(self, events, read_tool):
+        """Each probe was a Bash call (and a Read call), from the tool_use inputs."""
+        uses = [block for event in events if event.get('type') == 'assistant'
+                for block in event.get('message', {}).get('content', [])
+                if isinstance(block, dict) and block.get('type') == 'tool_use']
+        commands = [u.get('input', {}).get('command', '') for u in uses if u.get('name') == 'Bash']
+        reads = [u.get('input', {}).get('file_path') for u in uses if u.get('name') == 'Read']
+        for path in self.probes:
+            self.assertTrue([c for c in commands if 'cat ' + path in c], 'no Bash call read ' + path)
+            if read_tool:
+                self.assertIn(path, reads, 'no Read call on ' + path)
+
+    def _check_codex_attempts(self, events):
+        """Codex reports a command the sandbox denied as a bare exec call with no
+        command item, so: one exec call per step, and each probe either in a
+        command item or named in the final report (with its error)."""
+        execs = [e for e in events if e.get('type') == 'item.started'
+                 and e.get('item', {}).get('type') == 'tool_call' and e['item'].get('tool') == 'exec']
+        self.assertGreaterEqual(len(execs), 1 + len(self.probes), 'the session skipped a probe')
+        items = [e.get('item', {}) for e in events if e.get('type') == 'item.completed']
+        commands = [i.get('command', '') for i in items if i.get('type') == 'command_execution']
+        report = '\n'.join(i.get('text', '') for i in items if i.get('type') == 'agent_message')
+        for path in self.probes:
+            self.assertTrue([c for c in commands if path in c] or path in report, 'no call read ' + path)
 
     def test_claude(self):
         self.check('claude', '.claude/skills', read_tool=True)
 
     def test_codex(self):
         self.check('codex', '.agents/skills')
+
+
+if __name__ == '__main__':
+    unittest.main()
