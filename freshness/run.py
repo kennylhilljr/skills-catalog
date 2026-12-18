@@ -96,6 +96,7 @@ from . import state as smod
 from . import upstream
 from .evals import execute as emod
 from .evals import nightly
+from .evals import plugin_eval as pemod
 from .evals import schedule as esched
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -557,6 +558,12 @@ class EvalDeps:
     def blocker(self, now, state, cli):
         return esched.blocker(now, state, cli, self.config, self.local_config)
 
+    def plugin_sessions(self, skill, root):
+        return pemod.planned_sessions(root, skill)
+
+    def plugin_eval(self, skill, root):
+        return pemod.run([skill], root, self.models['claude'], self.path)
+
 
 def _utcnow():
     return datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0)
@@ -940,10 +947,57 @@ class Run:
             for error in step.errors:
                 self._fail('evals', error)
             self.eval_step = step
+        try:
+            self.plugin_evals(step, ev, clock)
+        except Exception as err:  # noqa: BLE001  a second signal never blocks routing or fails the run
+            self._print('plugin-eval: stopped: %s' % type(err).__name__)
+        nightly.add_plugin_evidence(step.findings, self.state)
         routed = [rmod.route(found, self.root, checks.load_models(), today=self.now.date(), excluded=self.excluded)
                   for found in step.findings]
         routed = [item for item in routed if item is not None]
         self.actions += amod.plan_findings(routed, self._open(), self.state, self.deps.private_names)
+
+    def plugin_evals(self, step, ev, clock):
+        """`claude plugin eval` for the skills scored on claude this run (EVL-9), after the trigger evals.
+
+        A second signal: it uses only the claude cap the trigger evals left,
+        starts each skill only when part 5 allows a claude session and the
+        skill's planned sessions fit under today's cap (EVL-13, EVL-15), and
+        counts every session it started, failed ones included. It never fails
+        the run or opens an issue.
+        """
+        flagged = {f['skill'] for f in step.findings if str(f.get('subject') or '').endswith(':claude')}
+        # Skills with a claude regression first: their issues are where the delta is shown.
+        skills = sorted({name for name, cli in step.scored if cli == 'claude' and name != nightly.CANARY},
+                        key=lambda name: (name not in flagged, name))
+        if self.dry_run or not skills or not hasattr(ev, 'plugin_eval'):
+            return
+        cap = esched.session_cap(ev.config)
+        for skill in skills:
+            now = clock()
+            reason = ev.blocker(now, self.state, 'claude')
+            if reason:
+                self._print('plugin-eval: stopped: %s' % reason)
+                return
+            try:
+                need = ev.plugin_sessions(skill, self.root)
+            except pemod.PluginEvalError as err:
+                self._print('plugin-eval: %s' % err)
+                continue
+            room = cap - esched.sessions_started(self.state, 'claude', now)
+            if need == 0 or need > room:
+                self._print('plugin-eval: %s skipped: needs %d claude sessions, %d left today' % (skill, need, room))
+                continue
+            outcome = ev.plugin_eval(skill, self.root)
+            for _ in range(int(outcome.get('sessions') or 0)):
+                esched.record_session(self.state, 'claude', now)
+            pemod.store(self.state, outcome, smod.iso(now))
+            for note in outcome.get('notes') or ():
+                self._print(note)
+            for _skill, error in sorted((outcome.get('errors') or {}).items()):
+                self._print('plugin-eval: %s' % error)
+            if not outcome.get('available'):
+                return
 
     # -- dwell and heartbeats (FRS-16, FRS-17) -----------------------------
 
