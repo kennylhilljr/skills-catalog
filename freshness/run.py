@@ -927,10 +927,12 @@ class Run:
                 record = None
             hours = (self.now - smod.parse_iso(since)).total_seconds() / 3600
             if record is None and hours > row['max_hours']:
+                # Recorded in `_acknowledge_stage_comments` once the comment landed,
+                # so a failed comment is planned again on the next run.
                 self.actions.append({
                     'op': 'comment', 'fingerprint': item['fingerprint'], 'number': item['number'],
-                    'body': 'freshness: no iwb stage progress since %s (PIP-3)' % since[:10]})
-                watched[key] = {'since': since, 'commented_at': smod.iso(self.now)}
+                    'body': 'freshness: no iwb stage progress since %s (PIP-3)' % since[:10],
+                    'stage_since': since})
         for key in list(watched):
             if key not in keep:
                 del watched[key]
@@ -1083,7 +1085,7 @@ class Run:
     # -- alerts, apply, announce --------------------------------------------
 
     def issue_cap(self):
-        """New issues allowed a day: `issues_per_day`, or 3 until `pipeline_proven` (PIP-4)."""
+        """New issues allowed a day in total: `issues_per_day`, or at most 3 until `pipeline_proven` (PIP-4)."""
         if self.config.get('pipeline_proven', False):
             return amod.ISSUES_PER_DAY
         return min(UNPROVEN_ISSUES_PER_DAY, amod.ISSUES_PER_DAY)
@@ -1116,7 +1118,7 @@ class Run:
 
     def plan_alerts(self):
         cap = self.issue_cap()
-        fold = [] if self.config.get('pipeline_proven', False) else self.cap_finding_issues(cap)
+        fold = self.cap_finding_issues(cap)
         previous = amod.ISSUES_PER_DAY
         amod.ISSUES_PER_DAY = cap
         try:
@@ -1155,7 +1157,20 @@ class Run:
             if not result.get('ok') and result.get('op') != 'send_ops':
                 self._fail('apply', '%s %s' % (result.get('op'), result.get('error') or 'failed'))
         self._acknowledge_evidence(actions, results)
+        self._acknowledge_stage_comments(actions, results)
         return results
+
+    def _acknowledge_stage_comments(self, actions, results):
+        """Record a PIP-3 comment once it landed, so it is posted once per stuck stage."""
+        watched = self.state.setdefault(STAGE_KEY, {})
+        for action, result in zip(actions, results):
+            since = action.get('stage_since') if isinstance(action, dict) else None
+            if not since or action.get('op') != 'comment':
+                continue
+            if result.get('op') != 'comment' or result.get('number') != action.get('number') \
+                    or result.get('ok') is not True:
+                continue
+            watched[str(action['number'])] = {'since': since, 'commented_at': smod.iso(self.now)}
 
     def _acknowledge_evidence(self, actions, results):
         """Record a finding's new evidence hash once its comment landed (FRS-13).

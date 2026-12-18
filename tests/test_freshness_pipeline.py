@@ -33,6 +33,7 @@ class EventsGitHub(FakeGitHub):
         super().__init__(state, items)
         self.events = events or {}
         self.event_reads = []
+        self.fail_comments = False
 
     def __call__(self, method, path, body):
         rel = path[len('/repos/' + REPO):]
@@ -41,6 +42,9 @@ class EventsGitHub(FakeGitHub):
             self.requests.append((method, path, body))
             self.event_reads.append(number)
             return 200, (self.events.get(number, []) if 'page=1' in rel else [])
+        if method == 'POST' and rel.endswith('/comments') and self.fail_comments:
+            self.requests.append((method, path, body))
+            return 500, {'message': 'boom'}
         return super().__call__(method, path, body)
 
 
@@ -83,6 +87,7 @@ class StageWatchTests(unittest.TestCase):
         job, fake = _job(items=[issue], events=events)
         job.stage_watch()
         job.plan_alerts()
+        job._apply(job.actions)
         self.assertEqual(fake.event_reads, [70])
         self.assertEqual([a['subject'] for a in job.alerts], ['freshness-issue-unpicked:70'])
         self.assertEqual(job.alerts[0]['kind'], 'dwell')
@@ -143,20 +148,42 @@ class StageWatchTests(unittest.TestCase):
         job, _ = _job(items=[issue], events=first)
         job.stage_watch()
         self.assertEqual(len(_pip3_comments(job.actions)), 1)
+        job._apply(job.actions)
         second = {60: first[60] + [_label_event('bot:approved', _ago(days=4))]}
         job2, _ = _job(state=job.state, items=[issue], events=second)
         job2.stage_watch()
         self.assertEqual(len(_pip3_comments(job2.actions)), 1)
+        self.assertNotIn('60', job2.state[runmod.STAGE_KEY], 'the old record is dropped')
+        job2._apply(job2.actions)
         self.assertEqual(job2.state[runmod.STAGE_KEY]['60']['since'], _ago(days=4))
 
     def test_closed_issue_drops_its_record(self):
         issue = _issue(61, ['freshness'], _ago(days=5))
         job, _ = _job(items=[issue])
         job.stage_watch()
+        job._apply(job.actions)
         self.assertIn('61', job.state[runmod.STAGE_KEY])
         job2, _ = _job(state=job.state, items=[])
         job2.stage_watch()
         self.assertEqual(job2.state[runmod.STAGE_KEY], {})
+
+    def test_failed_comment_is_planned_again(self):
+        """PIP-3: a PIP-3 comment that did not land is not recorded, so the next run posts it."""
+        issue = _issue(63, ['freshness'], _ago(days=5))
+        job, fake = _job(items=[issue])
+        fake.fail_comments = True
+        job.stage_watch()
+        job._apply(job.actions)
+        self.assertEqual(job.state[runmod.STAGE_KEY], {})
+        self.assertTrue(job.failed)
+        job2, _ = _job(state=job.state, items=[issue])
+        job2.stage_watch()
+        self.assertEqual(len(_pip3_comments(job2.actions)), 1)
+        job2._apply(job2.actions)
+        self.assertEqual(job2.state[runmod.STAGE_KEY]['63']['since'], issue['created_at'])
+        job3, _ = _job(state=job2.state, items=[issue])
+        job3.stage_watch()
+        self.assertEqual(_pip3_comments(job3.actions), [])
 
     def test_before_m5_nothing_is_read(self):
         job, fake = _job(items=[_issue(62, ['freshness'], _ago(days=5))], milestone='M4')
@@ -224,20 +251,19 @@ class IssueCapTests(unittest.TestCase):
         self.assertEqual(len(job.actions), 5)
 
     def test_proven_uses_issues_per_day(self):
-        """PIP-4: with `pipeline_proven` true the cap is `issues_per_day` for alert issues."""
+        """PIP-4: with `pipeline_proven` true the shared daily cap is `issues_per_day`."""
         job, _ = _job(pipeline_proven=True)
         job.actions = [self._finding_issue(n) for n in range(4)]
-        job.alerts = [{'kind': 'dwell', 'subject': 're-review:s%d' % n, 'evidence': 'e'}
-                      for n in range(amod.ISSUES_PER_DAY)]
         job.plan_alerts()
-        self.assertEqual(len([a for a in _opened(job.actions) if a['title'].startswith('fix cap-')]), 4)
-        alerts = [a for a in _opened(job.actions) if a['title'].startswith('freshness-alert: dwell')]
-        self.assertEqual(len(alerts), amod.ISSUES_PER_DAY)
+        self.assertEqual(len(_opened(job.actions)), 4, 'a 4th issue opens once the pipeline is proven')
         self.assertEqual(self._storm(job.actions), [])
-        job.alerts.append({'kind': 'dwell', 'subject': 're-review:extra', 'evidence': 'e'})
+
         job2, _ = _job(pipeline_proven=True)
-        job2.alerts = list(job.alerts)
+        job2.actions = [self._finding_issue(n) for n in range(4)]
+        job2.alerts = [{'kind': 'dwell', 'subject': 're-review:s%d' % n, 'evidence': 'e'} for n in range(2)]
         job2.plan_alerts()
+        regular = [a for a in _opened(job2.actions) if not a['title'].startswith('freshness-alert: storm')]
+        self.assertEqual(len(regular), amod.ISSUES_PER_DAY)
         self.assertEqual(len(self._storm(job2.actions)), 1)
 
 
