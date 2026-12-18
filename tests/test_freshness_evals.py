@@ -303,6 +303,15 @@ class StepTests(unittest.TestCase):
         self.assertEqual(sorted(f['subject'] for f in step.findings), ['demo:claude', 'demo:codex'])
         self.assertIn('below-pass-bar', step.findings[0]['evidence'])
 
+    def test_a_score_below_the_pass_bar_after_a_pass_is_flagged(self):
+        # 5 of 12 positive runs fire (42) after a pass of 60: an 18-point drop, but below the bar.
+        fires = lambda cli, skill, cid, n: (cid in ('p1', 'p2') and n < 2) or (cid == 'p3' and n == 0)  # noqa: E731
+        state = self._passed_state(60)
+        step = self._step(Script(fires=fires), state)
+        self.assertEqual(state['evals']['results']['demo']['claude']['fire_rate'], 42)
+        self.assertEqual(len(step.findings), 2)
+        self.assertTrue(all('Flags: below-pass-bar' in f['evidence'] for f in step.findings))
+
     def test_a_cap_on_one_cli_leaves_the_other_running(self):
         script = Script()
         state = smod.empty_state()

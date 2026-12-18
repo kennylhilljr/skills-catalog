@@ -15,9 +15,12 @@ One eval run (`EvalStep.run`)
    why; with nothing due no session starts.
 2. The canary (EVL-10): the `zz-canary` positive case runs once on each CLI
    first. A CLI whose canary did not fire is not used for the run, the run
-   fails, and one `eval-canary` alert per CLI is raised. A canary session
-   that hit a usage limit backs that CLI off (part 5) and is not a canary
-   failure.
+   fails, and one `eval-canary` alert per CLI is raised; so does a canary
+   session the executor refused or could not run. A canary session that hit
+   a usage limit backs that CLI off (part 5) and is not a canary failure:
+   the CLI is unused for the run and records no score, and the run stays
+   ok. The `eval-canary` alert closes only after runs where the canary fired
+   on both CLIs.
 3. Each due skill runs every case of its `evals.json` up to
    `CASE_RUNS_PER_TRIGGER` times per CLI through part 4 (`run_case`), and
    part 3 parses each trace and grades the completed execution traces.
@@ -50,9 +53,11 @@ graded; an expectation the grader could not judge fails the run.
 Regression rule (EVL-5), against the last passing score of the same skill
 and CLI: the positive fire rate dropped by more than `REGRESSION_DROP`
 points, a negative case fired in more than `NEGATIVE_MAX_FIRES` run, or an
-execution case failed in `EXECUTION_FAIL_RUNS` or more runs. A skill with
-no passing score yet is also flagged when its fire rate is below
-`PASS_MIN_FIRE_RATE`, so a skill that can never be verified says why. Each flagged
+execution case failed in `EXECUTION_FAIL_RUNS` or more runs. A fire rate
+below `PASS_MIN_FIRE_RATE` is flagged too (`below-pass-bar`, the "skill
+stopped triggering" row of DESIGN 7.5), so a skill whose evals cannot pass,
+with or without an earlier pass, gets an issue that says why it is not
+verified. Each flagged
 score gives one `eval-regression` finding with subject `<skill>:<cli>`, so
 `freshness.route` opens one `freshness` issue per skill and CLI and
 `alerts.plan_findings` comments on it when a later run flags it again.
@@ -157,9 +162,6 @@ def score(cases, outcomes, cli_version, model, content_hash, now):
         if section == 'negative':
             out['negative_fires'][cid] = 0
         for run in runs:
-            if run.get('usage_limit'):
-                unscored += 1
-                continue
             if section == 'execution':
                 if run.get('grade') is None:
                     unscored += 1
@@ -189,8 +191,8 @@ def flags(current, baseline):
     if baseline and baseline.get('fire_rate') is not None and current.get('fire_rate') is not None \
             and baseline['fire_rate'] - current['fire_rate'] > REGRESSION_DROP:
         found.append('fire-rate')
-    if not baseline and current.get('fire_rate') is not None and current['fire_rate'] < PASS_MIN_FIRE_RATE:
-        found.append('below-pass-bar')  # never passed: say why it cannot be verified (FRS-9)
+    if current.get('fire_rate') is not None and current['fire_rate'] < PASS_MIN_FIRE_RATE:
+        found.append('below-pass-bar')  # the skill stopped triggering (DESIGN 7.5): say why it is not verified
     for cid, fires in sorted((current.get('negative_fires') or {}).items()):
         if fires > NEGATIVE_MAX_FIRES:
             found.append('negative:' + cid)
@@ -375,7 +377,7 @@ class EvalStep:
         return record, parsed, limited
 
     def _start_failed(self, cli, err):
-        self.errors.append('%s session could not start: %s' % (cli, err))
+        self.errors.append('%s session failed: %s' % (cli, err))
         if cli in self.active:
             self.active.remove(cli)
 
@@ -396,7 +398,7 @@ class EvalStep:
                 # The harness could not even start the canary: as broken as a canary that did not fire.
                 self._start_failed(cli, err)
                 self.canary[cli] = False
-                self.alerts.append(canary_alert(cli, self.run_id, 'the session could not start: %s' % err))
+                self.alerts.append(canary_alert(cli, self.run_id, 'the session failed: %s' % err))
                 continue
             if limited:
                 self.out('evals: %s hit its usage limit on the canary; backing off (EVL-15)' % cli)
