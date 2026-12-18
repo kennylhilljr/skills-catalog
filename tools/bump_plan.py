@@ -48,6 +48,7 @@ Python 3.9+, standard library only. Importing has no side effects.
 """
 
 import argparse
+import datetime
 import importlib.util
 import json
 import os
@@ -63,9 +64,13 @@ DEFAULT_EXCLUDE_FILE = os.path.join('~', '.config', 'skills-catalog', 'exclude.t
 # the start of a word, followed by a path character. URLs (`https://`) and
 # repo-relative paths (`skills/x`) do not match; `~/` paths are allowed, as
 # in AGENTS.md.
-_ABSOLUTE_PATH = re.compile(r'(?<![A-Za-z0-9_.:/~\\-])(?:[A-Za-z]:[/\\]|\\\\|/)[A-Za-z0-9._$-]')
+_ABSOLUTE_PATH = re.compile(
+    r'(?<![A-Za-z0-9_.:/~\\-])(?:[A-Za-z]:[/\\]|\\\\|/)[A-Za-z0-9._$-]'
+    r'|:/(?!/)[A-Za-z0-9._$-]'      # `path:/x`; `https://` does not match
+    r'|(?i:file):/',                # any file URL
+)
 # A heartbeat time as freshness/state.py writes it (UTC ISO 8601).
-_ISO_TIME = re.compile(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$')
+_ISO_TIME = re.compile(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})')
 _HTTPS_URL = re.compile(r'^https://[A-Za-z0-9.-]+(?:/[^\s<>()|]*)?$')
 
 _SEMVER = re.compile(r'^v?(\d+)\.(\d+)\.(\d+)$')
@@ -142,10 +147,10 @@ def new_changelog_rows(old_text, new_text, old_version, new_version):
         if row in old_rows:
             continue
         version = _semver(row[0])
-        if version is not None and low is not None and version <= low:
-            continue
-        if version is not None and high is not None and version > high:
-            continue
+        if low is not None and high is not None:
+            # Both ends are semver: keep only rows in (old, new].
+            if version is None or not low < version <= high:
+                continue
         picked.append(row)
     return picked
 
@@ -225,7 +230,13 @@ def _heartbeat_line(half, beat):
 
 def _time(value):
     """value when it is an ISO 8601 time, else None, so the body never echoes other text."""
-    return value if isinstance(value, str) and _ISO_TIME.match(value) else None
+    if not isinstance(value, str) or not _ISO_TIME.fullmatch(value):
+        return None
+    try:
+        datetime.datetime.fromisoformat(value.replace('Z', '+00:00'))
+    except ValueError:
+        return None
+    return value
 
 
 def _changed_item(name, old_entry, new_entry, old_changelogs, new_changelogs, needles):
@@ -330,18 +341,25 @@ def plan(old_catalog, new_catalog, old_changelogs, new_changelogs, freshness, ta
     }
 
 
-def _read_changelogs(catalog, base):
+def _read_changelogs(catalog, base, excluded):
+    """{name: SKILL.md text} for entries whose folder is inside `base`; others and unreadable files are skipped."""
+    needles = [str(name).strip().lower() for name in excluded if str(name).strip()]
+    root = os.path.realpath(base)
     texts = {}
     for key in ('skills', 'held'):
         for entry in catalog.get(key) or []:
             rel = entry.get('path')
             name = entry.get('name')
-            if not isinstance(rel, str) or not isinstance(name, str) or os.path.isabs(rel):
+            if not isinstance(rel, str) or not isinstance(name, str) or _mentions(name, needles):
                 continue
-            path = os.path.join(base, rel, 'SKILL.md')
-            if os.path.isfile(path):
+            path = os.path.realpath(os.path.join(root, rel, 'SKILL.md'))
+            if os.path.commonpath([root, path]) != root or not os.path.isfile(path):
+                continue
+            try:
                 with open(path, encoding='utf-8') as handle:
                     texts[name] = handle.read()
+            except (OSError, UnicodeDecodeError):
+                continue
     return texts
 
 
@@ -380,7 +398,7 @@ def main(argv=None):
     except (OSError, ValueError) as err:
         print('bump_plan: cannot read catalog: %s' % err.__class__.__name__, file=sys.stderr)
         return 2
-    changelogs = [_read_changelogs(cat, os.path.dirname(os.path.abspath(path)))
+    changelogs = [_read_changelogs(cat, os.path.dirname(os.path.abspath(path)), excluded)
                   for cat, path in zip(catalogs, args.plan)]
     result = plan(catalogs[0], catalogs[1], changelogs[0], changelogs[1], None, args.tag, excluded)
     sys.stdout.write(result['body'])

@@ -142,7 +142,8 @@ class BumpPlanTest(unittest.TestCase):
 
     def test_absolute_path_forms_are_withheld(self):
         back = chr(92)
-        for text in ('in ' + SLASH + 'tmp', 'C:' + back + 'secret', 'D:' + SLASH + 'x', back * 2 + 'host' + back + 'share'):
+        for text in ('in ' + SLASH + 'tmp', 'C:' + back + 'secret', 'D:' + SLASH + 'x', back * 2 + 'host' + back + 'share',
+                     'file:' + SLASH * 3 + 'tmp', 'path:' + SLASH + 'tmp'):
             self.assertEqual(bump_plan._safe(text, []), bump_plan.WITHHELD, repr(text))
         for text in ('skills' + SLASH + 'x', 'and' + SLASH + 'or', 'https:' + SLASH * 2 + 'github.com' + SLASH + 'a', 'a ' + back + '| b'):
             self.assertEqual(bump_plan._safe(text, []), text, repr(text))
@@ -155,6 +156,32 @@ class BumpPlanTest(unittest.TestCase):
         result = bump_plan.plan(_catalog('old'), cat, _changelogs('old'), new, None, TAG, excluded=('secretskill',))
         self.assertNotIn('secretskill', result['body'].lower())
         self.assertEqual(result['changed'][0]['changelog'][0], bump_plan.WITHHELD)
+
+    def test_unparseable_changelog_version_is_skipped(self):
+        new = _changelogs('new')
+        new['alpha'] = new['alpha'].replace('| 1.0.1 |', '| next |')
+        result = bump_plan.plan(_catalog('old'), _catalog('new'), _changelogs('old'), new, None, TAG)
+        self.assertEqual([line.split(':')[0] for line in result['changed'][0]['changelog']], ['1.1.0'])
+
+    def test_impossible_heartbeat_time_is_unknown(self):
+        for when in ('2026-99-99T99:99:99+99:99', '2026-12-17T08:00:00+00:00' + chr(10)):
+            lines = _section(_plan({'actions': _beat('ok', when), 'mac': None, 'open': []})['body'], 'Freshness of ' + TAG)
+            self.assertEqual(lines[0], '- actions: unknown', repr(when))
+
+    def test_cli_skips_changelog_outside_catalog_folder(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            inner = os.path.join(tmp, 'inner')
+            os.makedirs(os.path.join(tmp, 'outside'))
+            os.makedirs(inner)
+            with open(os.path.join(tmp, 'outside', 'SKILL.md'), 'w', encoding='utf-8') as handle:
+                handle.write(_read('new', 'skills', 'alpha', 'SKILL.md'))
+            cat = _catalog('new')
+            cat['skills'][0]['path'] = '..' + SLASH + 'outside'
+            for side, data in (('old', _catalog('old')), ('new', cat)):
+                with open(os.path.join(inner, side + '.json'), 'w', encoding='utf-8') as handle:
+                    json.dump(data, handle)
+            texts = bump_plan._read_changelogs(cat, inner, [])
+            self.assertNotIn('alpha', texts)
 
     def test_heartbeat_with_unsafe_time_is_unknown(self):
         home = SLASH + 'Users' + SLASH + 'someone' + SLASH
