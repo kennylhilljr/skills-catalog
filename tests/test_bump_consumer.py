@@ -353,6 +353,19 @@ class UpdateTests(BumpConsumerTestCase):
         self.assertEqual(git(self.consumer, 'rev-parse', 'HEAD'), head)
         self.assertEqual(self.state(), before)
 
+    def test_orphan_branch_by_tag_tool_is_undone(self):
+        head = git(self.consumer, 'rev-parse', 'HEAD')
+        before = self.state()
+        self.assertEqual(
+            self.run_with_side_effect(
+                T_CONTENT,
+                lambda root: git(root, 'checkout', '-q', '--orphan', 'x')),
+            'bump change set too wide: consumer HEAD moved')
+        self.assertEqual(git(self.consumer, 'rev-parse', 'HEAD'), head)
+        self.assertEqual(git(self.consumer, 'symbolic-ref', 'HEAD'),
+                         'refs/heads/main\n')
+        self.assertEqual(self.state(), before)
+
     def test_dirty_submodule_after_tool_is_too_wide(self):
         def litter_submodule(root):
             with open(os.path.join(root, SHARED, 'extra.txt'), 'w') as handle:

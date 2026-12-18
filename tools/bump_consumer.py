@@ -168,8 +168,9 @@ def staged_entries(root):
 
 
 def head_state(cwd):
-    """(commit, symbolic ref or None) of HEAD."""
-    commit = git(cwd, 'rev-parse', '--verify', '-q', 'HEAD').stdout.strip()
+    """(commit or '' when unborn, symbolic ref or None) of HEAD."""
+    commit = git(cwd, 'rev-parse', '--verify', '-q', 'HEAD',
+                 check=False).stdout.strip()
     ref = git(cwd, 'symbolic-ref', '-q', 'HEAD', check=False)
     return commit, (ref.stdout.strip() if ref.returncode == 0 else None)
 
@@ -274,11 +275,13 @@ class Rollback:
 
     def _restore(self):
         root, sub = self.root, self.sub
+        # Check out the starting branch (or commit) unconditionally, so a HEAD
+        # moved anywhere, even to an unborn branch, comes back.
         commit, ref = self.start
-        if ref and head_state(root)[1] != ref:
+        if ref:
             git(root, 'checkout', '-q', '--force', ref[len('refs/heads/'):],
                 check=False)
-        elif not ref:
+        else:
             git(root, 'checkout', '-q', '--force', '--detach', commit,
                 check=False)
         git(root, 'reset', '-q', '--hard', commit, check=False)
@@ -287,6 +290,7 @@ class Rollback:
         if sub_ref:
             git(sub, 'checkout', '-q', '--force', sub_ref[len('refs/heads/'):],
                 check=False)
+            git(sub, 'reset', '-q', '--hard', self.old_commit, check=False)
         else:
             git(sub, 'checkout', '-q', '--force', '--detach',
                 self.old_commit, check=False)
@@ -316,6 +320,8 @@ def update(consumer_dir, tag, catalog_url=CATALOG_URL, dry_run=False,
     if top.returncode != 0 or os.path.realpath(top.stdout.strip()) != root:
         raise BumpError('not the root of a git checkout: ' + consumer_dir)
     old_commit = submodule_check(root, catalog_url)
+    if not head_state(root)[0]:
+        raise BumpError('consumer has no commit')
     dirty = changed_paths(root)
     if dirty:
         raise BumpError('bump change set too wide: ' + dirty[0])
@@ -355,7 +361,8 @@ def update(consumer_dir, tag, catalog_url=CATALOG_URL, dry_run=False,
                                    or type(error).__name__)
         raise BumpError(message + ('' if restored else ROLLBACK_FAILED))
     except BaseException:
-        rollback()
+        if not rollback():
+            print(PROG + ': interrupted' + ROLLBACK_FAILED, file=sys.stderr)
         raise
     if dry_run and not rollback():
         raise BumpError('dry run done' + ROLLBACK_FAILED)
