@@ -5,6 +5,11 @@
       "repo": "kennylhilljr/pr-review-bots",
       "path": ".agents/skills/shared",
       "stage": "canary"
+    },
+    {
+      "repo": "kennylhilljr/ecc-customization",
+      "path": ".agents/skills/shared",
+      "stage": "live"
     }
   ]
 }
