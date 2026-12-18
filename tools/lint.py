@@ -33,6 +33,14 @@ _SCALAR_RULE = 'must be one plain or quoted scalar of printable ASCII on a singl
 _MARKDOWN_EXT = ('.md', '.markdown', '.mdown', '.mkd', '.mkdn', '.mdwn',
                  '.mdtxt', '.mdtext', '.mkdown', '.ronn', '.rmd', '.qmd')
 
+# EVL-1: when True, every skill under skills/ needs evals.json with at least
+# EVALS_MIN_POSITIVE positive and EVALS_MIN_NEGATIVE negative prompts and one
+# execution case with at least one expectation. Held skills never need one.
+EVALS_REQUIRED = False
+EVALS_FILE = 'evals.json'
+EVALS_MIN_POSITIVE = 3
+EVALS_MIN_NEGATIVE = 3
+
 
 def parse_frontmatter(text):
     """Parse SKILL.md frontmatter and body.
@@ -210,6 +218,162 @@ def load_schema(schema_path=None):
 
     with open(schema_path, encoding='utf-8') as f:
         return json.load(f)
+
+
+def load_evals_schema(schema_path=None):
+    """Load the evals.json schema (EVL-1)."""
+    if schema_path is None:
+        schema_path = os.path.join(
+            os.path.dirname(os.path.abspath(__file__)),
+            '..', 'schema', 'evals.schema.json')
+    with open(schema_path, encoding='utf-8') as f:
+        return json.load(f)
+
+
+_JSON_TYPES = {
+    'object': lambda v: isinstance(v, dict),
+    'array': lambda v: isinstance(v, list),
+    'string': lambda v: isinstance(v, str),
+    'integer': lambda v: isinstance(v, int) and not isinstance(v, bool),
+    'boolean': lambda v: isinstance(v, bool),
+}
+
+
+def _schema_errors(value, schema, root, where):
+    """Validate value against the JSON Schema subset evals.schema.json uses.
+
+    Supports $ref (local), type, const, required, properties,
+    additionalProperties false, items, minItems, uniqueItems, minLength,
+    maxLength and pattern. Yields 'where: problem' strings.
+    """
+    ref = schema.get('$ref')
+    if ref:
+        node = root
+        for part in ref.lstrip('#/').split('/'):
+            node = node[part]
+        schema = node
+    if 'const' in schema and (value != schema['const']
+                              or type(value) is not type(schema['const'])):
+        yield f'{where}: must be {json.dumps(schema["const"])}'
+        return
+    kind = schema.get('type')
+    if kind and not _JSON_TYPES[kind](value):
+        yield f'{where}: must be {"an" if kind[0] in "aeiou" else "a"} {kind}'
+        return
+    if isinstance(value, dict):
+        for key in schema.get('required', []):
+            if key not in value:
+                yield f'{where}: missing "{key}"'
+        props = schema.get('properties', {})
+        for key, item in value.items():
+            if key in props:
+                yield from _schema_errors(item, props[key], root, f'{where}.{key}')
+            elif schema.get('additionalProperties') is False:
+                yield f'{where}: unknown key "{key}"'
+    elif isinstance(value, list):
+        if len(value) < schema.get('minItems', 0):
+            yield f'{where}: needs at least {schema["minItems"]} items'
+        if schema.get('uniqueItems'):
+            seen = []
+            for item in value:
+                if item in seen:
+                    yield f'{where}: duplicate item {json.dumps(item)}'
+                seen.append(item)
+        if 'items' in schema:
+            for i, item in enumerate(value):
+                yield from _schema_errors(item, schema['items'], root, f'{where}[{i}]')
+    elif isinstance(value, str):
+        if len(value) < schema.get('minLength', 0):
+            yield f'{where}: is empty' if schema['minLength'] == 1 else \
+                f'{where}: is shorter than {schema["minLength"]} characters'
+        if 'maxLength' in schema and len(value) > schema['maxLength']:
+            yield f'{where}: is longer than {schema["maxLength"]} characters'
+        if 'pattern' in schema and not _pattern_matches(schema['pattern'], value):
+            yield f'{where}: does not match {schema["pattern"]}'
+
+
+def _pattern_matches(pattern, value):
+    """JSON Schema pattern match: in ECMA regex `$` matches only at the end.
+
+    Python's `$` also matches before a trailing newline, so "p1\\n" would pass
+    `^p[0-9]+$`; a match ending in `$` must reach the end of the value.
+    """
+    m = re.search(pattern, value)
+    return bool(m) and (not pattern.endswith('$') or m.end() == len(value))
+
+
+def _no_duplicate_keys(pairs):
+    keys = [k for k, _ in pairs]
+    for k in keys:
+        if keys.count(k) > 1:
+            raise ValueError(f'duplicate key "{k}"')
+    return dict(pairs)
+
+
+def check_evals(skill_dir, held=False, required=None, schema=None):
+    """EVL-1: validate a skill's evals.json.
+
+    A file that exists is always checked against schema/evals.schema.json,
+    plus unique ids and an existing evals/<fixture> folder. When `required`
+    (default EVALS_REQUIRED) is true, a skill outside .held/ must have the
+    file and meet EVL-1's counts. Findings read 'evals: <file>: <problem>'.
+    """
+    if required is None:
+        required = EVALS_REQUIRED
+    must = required and not held
+    path = os.path.join(skill_dir, EVALS_FILE)
+    if os.path.islink(path) or (os.path.exists(path) and not os.path.isfile(path)):
+        return [f'evals: {EVALS_FILE}: must be a regular file']
+    if not os.path.isfile(path):
+        return ['evals: missing'] if must else []
+    prefix = f'evals: {EVALS_FILE}'
+    try:
+        with open(path, encoding='utf-8') as f:
+            doc = json.load(f, object_pairs_hook=_no_duplicate_keys)
+    except UnicodeDecodeError:
+        return [f'{prefix}: is not valid UTF-8']
+    except json.JSONDecodeError as e:
+        return [f'{prefix}: invalid JSON at line {e.lineno} column {e.colno}']
+    except ValueError as e:
+        return [f'{prefix}: {e}']
+    if schema is None:
+        schema = load_evals_schema()
+    findings = [f'{prefix}: {p}' for p in _schema_errors(doc, schema, schema, '$')]
+    if not isinstance(doc, dict):
+        return findings
+    cases = {k: v if isinstance(v, list) else []
+             for k, v in ((s, doc.get(s)) for s in ('positive', 'negative', 'execution'))}
+    seen = set()
+    for section, items in cases.items():
+        for i, case in enumerate(items):
+            if not isinstance(case, dict):
+                continue
+            case_id = case.get('id')
+            if isinstance(case_id, str):
+                if case_id in seen:
+                    findings.append(f'{prefix}: $.{section}[{i}].id: duplicate id "{case_id}"')
+                seen.add(case_id)
+            prompt = case.get('prompt')
+            if isinstance(prompt, str) and prompt and not prompt.strip():
+                findings.append(f'{prefix}: $.{section}[{i}].prompt: is blank')
+            fixture = case.get('fixture')
+            if (section == 'execution' and isinstance(fixture, str) and fixture != 'none'
+                    and re.fullmatch(r'[A-Za-z0-9_][A-Za-z0-9_-]*', fixture)):
+                fdir = os.path.join(skill_dir, 'evals', fixture)
+                if os.path.islink(fdir) or not os.path.isdir(fdir):
+                    findings.append(
+                        f'{prefix}: $.{section}[{i}].fixture: evals/{fixture} is not a folder')
+    if must:
+        if len(cases['positive']) < EVALS_MIN_POSITIVE:
+            findings.append(f'{prefix}: needs at least {EVALS_MIN_POSITIVE} positive prompts '
+                            f'(has {len(cases["positive"])})')
+        if len(cases['negative']) < EVALS_MIN_NEGATIVE:
+            findings.append(f'{prefix}: needs at least {EVALS_MIN_NEGATIVE} negative prompts '
+                            f'(has {len(cases["negative"])})')
+        if not any(isinstance(c, dict) and isinstance(c.get('expectations'), list)
+                   and c['expectations'] for c in cases['execution']):
+            findings.append(f'{prefix}: needs at least 1 execution case with an expectation')
+    return findings
 
 
 def _visible(message):
@@ -547,6 +711,9 @@ def lint_skill(skill_dir, schema=None):
 
     # CAT-22: catalog-consumers validation
     held = os.path.basename(os.path.dirname(os.path.abspath(skill_dir))) == '.held'
+
+    # EVL-1: evals.json format, and presence and counts once required
+    findings.extend(check_evals(skill_dir, held=held))
 
     if isinstance(metadata, dict):
         consumers = metadata.get('catalog-consumers', 'all')

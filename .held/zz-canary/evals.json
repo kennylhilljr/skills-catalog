@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "positive": [
+    {"id": "p1", "prompt": "zz-canary-self-test-7f3a9c"}
+  ],
+  "negative": [],
+  "execution": []
+}

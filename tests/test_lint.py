@@ -2,6 +2,7 @@
 """Unit tests for the frontmatter linter."""
 
 import importlib.util
+import json
 import os
 import tempfile
 import unittest
@@ -689,6 +690,189 @@ class TestHiddenTextAndPrivilegedKeys(unittest.TestCase):
     def test_main_schema_grants_nothing(self):
         self.assertEqual(self.schema['x-privileged-keys'], ['allowed-tools', 'hooks', 'shell'])
         self.assertEqual(self.schema['x-privileged-allowlist'], {})
+
+
+class TestEvalsJson(unittest.TestCase):
+    """EVL-1: evals.json format, presence and counts."""
+
+    def setUp(self):
+        self.temp_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp_dir.cleanup)
+        self._saved = _lint.EVALS_REQUIRED
+        self.addCleanup(setattr, _lint, 'EVALS_REQUIRED', self._saved)
+        _lint.EVALS_REQUIRED = False
+
+    def _doc(self, positives=3, negatives=3):
+        return {
+            'version': 1,
+            'positive': [{'id': f'p{i}', 'prompt': f'do task {i}'}
+                         for i in range(1, positives + 1)],
+            'negative': [{'id': f'n{i}', 'prompt': f'other task {i}', 'near': 'other-skill'}
+                         for i in range(1, negatives + 1)],
+            'execution': [{'id': 'e1', 'prompt': 'run it', 'fixture': 'basic',
+                           'network': [], 'expectations': ['runs the tests']}],
+        }
+
+    def _skill(self, doc=None, parent='skills', name=None, raw=None, fixture=True):
+        if name is None:
+            self._count = getattr(self, '_count', 0) + 1
+            name = f'eval-skill-{self._count}'
+        skill_dir = os.path.join(self.temp_dir.name, parent, name)
+        os.makedirs(skill_dir)
+        consumers = '  catalog-consumers: "none"\n' if parent == '.held' else ''
+        with open(os.path.join(skill_dir, 'SKILL.md'), 'w', encoding='utf-8') as f:
+            f.write(
+                f'---\nname: {name}\ndescription: Do a thing. Use when needed.\nmetadata:\n'
+                '  catalog-version: "1.0.0"\n  catalog-owner: "test-owner"\n'
+                '  catalog-provenance: "own"\n  catalog-targets: "claude,codex"\n'
+                '  catalog-last-verified: "2026-11-11"\n  catalog-max-age-days: "90"\n'
+                f'{consumers}---\n\n# Body\n\n## Changelog\n\n'
+                '| Version | Date | Change |\n| --- | --- | --- |\n'
+                '| 1.0.0 | 2026-11-11 | Imported from x at `abc1234` |\n')
+        if fixture:
+            os.makedirs(os.path.join(skill_dir, 'evals', 'basic'))
+            with open(os.path.join(skill_dir, 'evals', 'basic', 'README.md'), 'w') as f:
+                f.write('fixture\n')
+        if raw is None and doc is not None:
+            raw = json.dumps(doc, indent=2)
+        if raw is not None:
+            with open(os.path.join(skill_dir, 'evals.json'), 'w', encoding='utf-8') as f:
+                f.write(raw)
+        return skill_dir
+
+    def _evals(self, skill_dir):
+        return [f for f in _lint.lint_skill(skill_dir) if f.startswith('evals')]
+
+    def _assert_one(self, doc, fragment):
+        findings = self._evals(self._skill(doc))
+        self.assertTrue(findings, 'expected an evals finding')
+        for f in findings:
+            self.assertTrue(f.startswith('evals: evals.json: '), f)
+        self.assertTrue(any(fragment in f for f in findings), findings)
+
+    def test_valid_file_passes(self):
+        self.assertEqual(_lint.lint_skill(self._skill(self._doc())), [])
+
+    def test_valid_file_passes_when_required(self):
+        _lint.EVALS_REQUIRED = True
+        self.assertEqual(_lint.lint_skill(self._skill(self._doc())), [])
+
+    def test_duplicate_id_fails(self):
+        doc = self._doc()
+        doc['positive'][1]['id'] = 'p1'
+        self._assert_one(doc, 'duplicate id "p1"')
+
+    def test_bad_id_fails(self):
+        for bad in ('x1', 'p', 'P1', 'n1', 'p1a', 'p1\n'):
+            doc = self._doc()
+            doc['positive'][0]['id'] = bad
+            with self.subTest(bad=bad):
+                self._assert_one(doc, '$.positive[0].id: does not match')
+
+    def test_empty_prompt_fails(self):
+        doc = self._doc()
+        doc['negative'][0]['prompt'] = ''
+        self._assert_one(doc, '$.negative[0].prompt: is empty')
+
+    def test_blank_prompt_fails(self):
+        doc = self._doc()
+        doc['negative'][0]['prompt'] = '   '
+        self._assert_one(doc, '$.negative[0].prompt: is blank')
+
+    def test_prompt_length_limit(self):
+        doc = self._doc()
+        doc['positive'][0]['prompt'] = 'x' * 2000
+        self.assertEqual(self._evals(self._skill(doc)), [])
+        doc['positive'][0]['prompt'] = 'x' * 2001
+        self._assert_one(doc, '$.positive[0].prompt: is longer than 2000 characters')
+
+    def test_fixture_with_dotdot_or_two_levels_fails(self):
+        for bad in ('..', '../other', 'basic/deeper', 'evals/basic', '/tmp', 'basic\n'):
+            doc = self._doc()
+            doc['execution'][0]['fixture'] = bad
+            with self.subTest(bad=bad):
+                self._assert_one(doc, '$.execution[0].fixture: does not match')
+
+    def test_fixture_none_passes_and_missing_folder_fails(self):
+        doc = self._doc()
+        doc['execution'][0]['fixture'] = 'none'
+        self.assertEqual(self._evals(self._skill(doc, name='fixture-none')), [])
+        doc['execution'][0]['fixture'] = 'absent'
+        self._assert_one(doc, 'evals/absent is not a folder')
+
+    def test_non_list_expectations_fails(self):
+        doc = self._doc()
+        doc['execution'][0]['expectations'] = 'runs the tests'
+        self._assert_one(doc, '$.execution[0].expectations: must be an array')
+
+    def test_network_hosts_and_unknown_keys(self):
+        doc = self._doc()
+        doc['execution'][0]['network'] = ['api.github.com']
+        self.assertEqual(self._evals(self._skill(doc, name='net-ok')), [])
+        doc['execution'][0]['network'] = ['https://api.github.com/', 'api.github.com\n']
+        doc['positive'][0]['extra'] = 1
+        doc['version'] = 2
+        findings = self._evals(self._skill(doc))
+        self.assertTrue(any('$.execution[0].network[0]: does not match' in f for f in findings))
+        self.assertTrue(any('$.execution[0].network[1]: does not match' in f for f in findings))
+        self.assertTrue(any('$.positive[0]: unknown key "extra"' in f for f in findings))
+        self.assertTrue(any('$.version: must be 1' in f for f in findings))
+
+    def test_invalid_json_and_duplicate_key_fail(self):
+        findings = self._evals(self._skill(raw='{"version": 1,'))
+        self.assertEqual(len(findings), 1)
+        self.assertIn('evals: evals.json: invalid JSON at line', findings[0])
+        findings = self._evals(self._skill(
+            raw='{"version": 1, "version": 1, "positive": [], "negative": [], "execution": []}',
+            name='dup-key'))
+        self.assertEqual(findings, ['evals: evals.json: duplicate key "version"'])
+
+    def test_required_missing_file_and_two_positives_fail(self):
+        _lint.EVALS_REQUIRED = True
+        self.assertEqual(self._evals(self._skill(name='no-evals')), ['evals: missing'])
+        findings = self._evals(self._skill(self._doc(positives=2), name='two-pos'))
+        self.assertEqual(findings,
+                         ['evals: evals.json: needs at least 3 positive prompts (has 2)'])
+
+    def test_required_counts_negatives_and_execution(self):
+        _lint.EVALS_REQUIRED = True
+        doc = self._doc(negatives=2)
+        doc['execution'][0]['expectations'] = []
+        findings = self._evals(self._skill(doc))
+        self.assertIn('evals: evals.json: needs at least 3 negative prompts (has 2)', findings)
+        self.assertIn('evals: evals.json: needs at least 1 execution case with an expectation',
+                      findings)
+
+    def test_not_required_missing_file_and_two_positives_pass(self):
+        self.assertEqual(self._evals(self._skill(name='no-evals')), [])
+        self.assertEqual(self._evals(self._skill(self._doc(positives=2), name='two-pos')), [])
+
+    def test_held_skill_without_evals_passes_either_way(self):
+        for required in (False, True):
+            _lint.EVALS_REQUIRED = required
+            with self.subTest(required=required):
+                skill = self._skill(parent='.held', name=f'held-{str(required).lower()}')
+                self.assertEqual(_lint.lint_skill(skill), [])
+
+    def test_held_skill_file_is_still_validated_but_counts_are_not(self):
+        _lint.EVALS_REQUIRED = True
+        doc = self._doc(positives=1, negatives=0)
+        doc['execution'] = []
+        self.assertEqual(self._evals(self._skill(doc, parent='.held', name='held-ok')), [])
+        doc['positive'][0]['id'] = 'bad'
+        self.assertTrue(self._evals(self._skill(doc, parent='.held', name='held-bad')))
+
+    def test_canary_evals_has_one_positive_that_must_fire(self):
+        path = os.path.join(_repo_root, '.held', 'zz-canary', 'evals.json')
+        with open(path, encoding='utf-8') as f:
+            doc = json.load(f)
+        self.assertEqual(len(doc['positive']), 1)
+        self.assertEqual(doc['negative'], [])
+        self.assertEqual(doc['execution'], [])
+        self.assertEqual(_lint.check_evals(os.path.dirname(path), held=True, required=True), [])
+
+    def test_shipped_constant_is_off(self):
+        self.assertFalse(self._saved)
 
 
 if __name__ == '__main__':
