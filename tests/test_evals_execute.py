@@ -324,15 +324,17 @@ class ExecutorTest(unittest.TestCase):
         self.assertIn(os.path.realpath(self.home), fs['denyRead'])
         self.assertIn('/tmp/*', fs['denyRead'])
         self.assertIn('/private/tmp/*', fs['denyRead'])
-        self.assertIn(os.path.realpath(tempfile.gettempdir()), fs['denyRead'])  # sibling sessions
+        shared = os.path.realpath(tempfile.gettempdir())  # sibling sessions
+        if not any(execute._inside(shared, t) for t in execute.SLASH_TMP):  # else /tmp/* covers it
+            self.assertIn(shared, fs['denyRead'])
         self.assertNotIn('/tmp', fs['denyRead'])  # breaks every Bash command
         # Only the session folder: the shared /tmp/claude-<uid> holds other sessions' temp files.
         self.assertEqual(fs['allowRead'], [workdir])
         self.assertFalse([p for p in fs['allowRead'] if execute._inside(p, self.home)])
 
     def test_claude_read_limits_shared_temp(self):
-        real = os.path.realpath(self.tmp)
-        home, shared = os.path.join(real, 'h'), os.path.join(real, 'shared')
+        # Paths need not exist; neither lies under /tmp (as on Linux runners).
+        home, shared = '/srv/eval-test-home', '/srv/eval-test-folders/T'
         with unittest.mock.patch('tempfile.gettempdir', return_value=shared):
             fs = execute.claude_read_limits(os.path.join(shared, 's1'), home)
         self.assertEqual(fs['denyRead'], [home, '/tmp/*', '/private/tmp/*', shared])
