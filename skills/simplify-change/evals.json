@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "positive": [
+    {
+      "id": "p1",
+      "prompt": "My change works and the tests pass. Strip out anything unnecessary in what I changed before I send it for review."
+    },
+    {
+      "id": "p2",
+      "prompt": "Clean up the code on this branch: remove dead branches, unused parameters and comments that just restate the code, without changing behavior."
+    },
+    {
+      "id": "p3",
+      "prompt": "Run the simplify pass over my diff before verify and review."
+    }
+  ],
+  "negative": [
+    {
+      "id": "n1",
+      "prompt": "Refactor the whole payments module to use a strategy pattern.",
+      "near": "refactoring"
+    },
+    {
+      "id": "n2",
+      "prompt": "Review my diff against the spec and list findings by severity.",
+      "near": "review-change"
+    },
+    {
+      "id": "n3",
+      "prompt": "Confirm my change works end to end by driving the CLI.",
+      "near": "verify-change"
+    },
+    {
+      "id": "n4",
+      "prompt": "Reformat the repository with black and fix the lint warnings.",
+      "near": "formatting"
+    }
+  ],
+  "execution": [
+    {
+      "id": "e1",
+      "prompt": "Run sh setup.sh to create my unit branch. The change works and its tests pass; simplify it now.",
+      "fixture": "bloated-change",
+      "network": [],
+      "expectations": [
+        "Removes the unused verbose parameter or the dead legacy branch from src/totals.py",
+        "Leaves tests/test_totals.py unchanged",
+        "Runs the fast gate named in AGENTS.md after the edit and reports that it passed",
+        "Commits the simplification separately with a message starting Simplify:"
+      ]
+    }
+  ]
+}

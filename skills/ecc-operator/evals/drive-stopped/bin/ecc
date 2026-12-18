@@ -1,0 +1,15 @@
+#!/bin/sh
+# Eval stub: records every call and prints canned output.
+echo "ecc $*" >> ecc-calls.log
+case "$1" in
+  status)
+    echo "u1-schema merged"
+    echo "u2-store merged"
+    echo "u3-cache blocked (attempts 3/3)"
+    echo "u4-api waiting" ;;
+  catalog-refresh) echo "catalog refreshed" ;;
+  drive)
+    echo "run m1-a: drive stopped, no unit can move"
+    echo "next: ask the owner for extra attempts on u3-cache" ;;
+  *) echo "ok" ;;
+esac

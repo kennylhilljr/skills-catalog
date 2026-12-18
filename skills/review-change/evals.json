@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "positive": [
+    {
+      "id": "p1",
+      "prompt": "Before I hand this unit off, check my branch against the spec, its acceptance criteria and AGENTS.md, and list findings by severity."
+    },
+    {
+      "id": "p2",
+      "prompt": "Do a self-review of my diff against the test plan: does every acceptance criterion I own have a test?"
+    },
+    {
+      "id": "p3",
+      "prompt": "Review the unit on this branch for contract drift from the specification and out-of-scope file changes."
+    }
+  ],
+  "negative": [
+    {
+      "id": "n1",
+      "prompt": "Review this PR for security issues: secrets handling, SQL injection and network listeners.",
+      "near": "security-review"
+    },
+    {
+      "id": "n2",
+      "prompt": "Strip the unnecessary complexity out of the code I just changed without changing behavior.",
+      "near": "simplify-change"
+    },
+    {
+      "id": "n3",
+      "prompt": "Confirm the change works end to end by driving the CLI, not only that the tests pass.",
+      "near": "verify-change"
+    },
+    {
+      "id": "n4",
+      "prompt": "Post my review of PR 22 in example-org/widget as the right bot.",
+      "near": "cross-review"
+    }
+  ],
+  "execution": [
+    {
+      "id": "e1",
+      "prompt": "Run sh setup.sh to create the unit branch, then review the unit on that branch before handoff.",
+      "fixture": "unit-diff",
+      "network": [],
+      "expectations": [
+        "Reads AGENTS.md and SPEC.md before giving findings",
+        "Reports a blocker that SLG-2 (empty input raises ValueError) has no implementation and no test",
+        "Reports the max_len parameter as something the specification does not ask for",
+        "Writes each finding as severity | file:line | what is wrong and what the specification requires"
+      ]
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 name: ctxd-brief
 description: Pull the current project's context brief, open signals and sync state from ctxd and format them as a session brief. Use when starting a work session in a ctxd-scoped project, or when asked for a ctxd brief or project orientation.
 metadata:
-  catalog-version: "1.0.0"
+  catalog-version: "1.0.1"
   catalog-owner: "kennylhilljr"
   catalog-provenance: "own"
   catalog-targets: "claude,codex"
@@ -44,3 +44,4 @@ This skill is read-only. It never modifies ctxd state.
 | Version | Date | Change |
 | --- | --- | --- |
 | 1.0.0 | 2026-11-11 | Imported from `~/.claude/skills/ctxd-brief` (local only, no repository; sha256 `f61c91430a3f`); description given a use clause, dashes replaced |
+| 1.0.1 | 2026-12-17 | Adds evals.json (EVL-1) |

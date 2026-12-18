@@ -74,6 +74,10 @@ class Base(unittest.TestCase):
     def setUp(self):
         self.root = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.root)
+        # The synthetic skills here have no evals.json (EVL-1 is tested in test_lint).
+        patcher = mock.patch.object(checks._lint, 'EVALS_REQUIRED', False)
+        patcher.start()
+        self.addCleanup(patcher.stop)
         self.seen = []
 
     def make(self, name, section='skills', description=GOOD_DESC, body='Body.\n', files=None):

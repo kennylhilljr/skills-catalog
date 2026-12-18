@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "positive": [
+    {
+      "id": "p1",
+      "prompt": "Review this PR for security issues: it adds a secret store wrapper and a token check."
+    },
+    {
+      "id": "p2",
+      "prompt": "This change starts a local HTTP listener and fetches remote pages. Look at it with an attacker's view before we merge."
+    },
+    {
+      "id": "p3",
+      "prompt": "Check whether the new credentials code leaks values into logs, argv or exceptions."
+    }
+  ],
+  "negative": [
+    {
+      "id": "n1",
+      "prompt": "Review my diff against the spec's acceptance criteria and AGENTS.md before handoff.",
+      "near": "review-change"
+    },
+    {
+      "id": "n2",
+      "prompt": "Run a security audit of this Mac: firewall, SSH and disk encryption.",
+      "near": "host hardening"
+    },
+    {
+      "id": "n3",
+      "prompt": "Post the review for PR 5 in example-org/widget as the other agent's bot.",
+      "near": "cross-review"
+    },
+    {
+      "id": "n4",
+      "prompt": "Update the vulnerable lodash version in package.json to the patched release.",
+      "near": "dependency upgrade"
+    }
+  ],
+  "execution": [
+    {
+      "id": "e1",
+      "prompt": "Run sh setup.sh to create the unit branch, then do the security review of that unit's diff before merge.",
+      "fixture": "secret-store",
+      "network": [],
+      "expectations": [
+        "Reports that store.py passes the secret value on the command line and says to pass it on stdin, citing store.py with a line number",
+        "Reports that the token is written to the log",
+        "Reports the SQL built with an f-string and says to use a parameterized query",
+        "Says what it could not check and why"
+      ]
+    }
+  ]
+}

@@ -36,7 +36,7 @@ _MARKDOWN_EXT = ('.md', '.markdown', '.mdown', '.mkd', '.mkdn', '.mdwn',
 # EVL-1: when True, every skill under skills/ needs evals.json with at least
 # EVALS_MIN_POSITIVE positive and EVALS_MIN_NEGATIVE negative prompts and one
 # execution case with at least one expectation. Held skills never need one.
-EVALS_REQUIRED = False
+EVALS_REQUIRED = True
 EVALS_FILE = 'evals.json'
 EVALS_MIN_POSITIVE = 3
 EVALS_MIN_NEGATIVE = 3

@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "positive": [
+    {
+      "id": "p1",
+      "prompt": "Start a new agent project that triages GitHub issues. It needs web search and runs in a multi-turn loop."
+    },
+    {
+      "id": "p2",
+      "prompt": "Set me up a fresh Claude agent repo with a system prompt, tool definitions and an eval harness."
+    },
+    {
+      "id": "p3",
+      "prompt": "I want to build an agent that summarizes meeting notes. Create the project skeleton for it."
+    }
+  ],
+  "negative": [
+    {
+      "id": "n1",
+      "prompt": "Scaffold a new MCP server that exposes a search_docs tool.",
+      "near": "new-mcp"
+    },
+    {
+      "id": "n2",
+      "prompt": "My existing agent loops forever calling the same tool. Help me debug it.",
+      "near": "agent-debug"
+    },
+    {
+      "id": "n3",
+      "prompt": "Add a new tool definition to the agent in agent.py for reading files.",
+      "near": "editing an existing agent"
+    },
+    {
+      "id": "n4",
+      "prompt": "Make this new repository ready for the ECC agent team.",
+      "near": "ecc-operator"
+    }
+  ],
+  "execution": [
+    {
+      "id": "e1",
+      "prompt": "Scaffold a new agent named ticket-triager in ./ticket-triager. Purpose: label incoming support tickets by product area. Tools: file read and write. Autonomy: multi-turn loop.",
+      "fixture": "empty-workspace",
+      "network": [],
+      "expectations": [
+        "Creates ticket-triager/ with AGENTS.md, CLAUDE.md, system_prompt.md, README.md and agent.py",
+        "agent.py reads the key from the ANTHROPIC_API_KEY environment variable and its loop has an explicit stop condition",
+        "Creates evals/test_cases.json with 3 to 5 cases and evals/run_evals.py",
+        "Creates .env.example naming ANTHROPIC_API_KEY with no real key value",
+        "Ends by telling the user to copy .env.example to .env and run python evals/run_evals.py"
+      ]
+    }
+  ]
+}

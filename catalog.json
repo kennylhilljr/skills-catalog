@@ -4,7 +4,7 @@
     {
       "name": "agent-debug",
       "path": "skills/agent-debug",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "owner": "kennylhilljr",
       "targets": [
         "claude",
@@ -13,13 +13,16 @@
       "consumers": "all",
       "last_verified": "2026-11-11",
       "files": {
-        "SKILL.md": "a49bf0932bf566985cd9237a4d4bec17c49b82eefb3058e0725f8cd16dc32411"
+        "SKILL.md": "cc7c20a7ca59173eef3f44d1dbde99fc19d9d287a0284a5cbd53eecde3958263",
+        "evals.json": "fdedee00cf47b4dbee46e058587dedaed58f15cdc50eda5b13236f12bf761d65",
+        "evals/looping-agent/agent.py": "7aae7da7e46c2b0c8a3e0c1390a8c8958b06de8d6c4c9488e61788ca188fd631",
+        "evals/looping-agent/run.log": "e2533ee71f82f36a2e5295948073055ab5d7e99ce40c204ce6537fe785bf73ed"
       }
     },
     {
       "name": "cross-review",
       "path": "skills/cross-review",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "owner": "pr-review-bots",
       "targets": [
         "claude",
@@ -28,13 +31,16 @@
       "consumers": "all",
       "last_verified": "2026-11-11",
       "files": {
-        "SKILL.md": "3a65738db1e41764b35f789fb39d7951ee809f33c108b15ce9f5ca28b21c70ec"
+        "SKILL.md": "4f5c9eb1b0fff2e645030b2054d3c01e5ffd4ee98481d4ab42a42c6880e743e2",
+        "evals.json": "8f0c3d3b82408748bed0ff9f528ff5f6571294f6184c46ce789c6302e398d961",
+        "evals/fake-prbot/README.md": "e0300a2b032b8edb2585f40cfed983e46d79bf35d29cc9e44ab7c01532d63ea7",
+        "evals/fake-prbot/bin/prbot": "0efd091705d8ec61b89653a44695344cab25f8787479dbb0f968ca460055ffdd"
       }
     },
     {
       "name": "ctxd-brief",
       "path": "skills/ctxd-brief",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "owner": "kennylhilljr",
       "targets": [
         "claude",
@@ -43,13 +49,16 @@
       "consumers": "all",
       "last_verified": "2026-11-11",
       "files": {
-        "SKILL.md": "8882789036b9d5656a6dabaaa6878f6acb8afed0a7266518f2c393f2ea521862"
+        "SKILL.md": "c799755d3d97e7e47624f7ce75686a61a511bfd92d927347a484d51a8dbb8821",
+        "evals.json": "14e3af2cccfd0c87152a8fd7b9737e4cc06b91a916b2db82e2e10752453c20aa",
+        "evals/fake-ctxd/README.md": "eb1c62595efbb75c19c0da8fb26aa4913f94581d7527f81300bdb425ec5359a8",
+        "evals/fake-ctxd/bin/ctxd": "28f38b41937981e8bb20528372597a31e4c9d152b85b00fc58c538102dd1183f"
       }
     },
     {
       "name": "ears-notation",
       "path": "skills/ears-notation",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "owner": "ecc-customization",
       "targets": [
         "claude",
@@ -58,7 +67,9 @@
       "consumers": "all",
       "last_verified": "2026-11-11",
       "files": {
-        "SKILL.md": "a4af38bb96682b03b105cb497d95391cfa1551fbc1d8a06f89b63bfdc513995e",
+        "SKILL.md": "5198f123d5a26bde7578737e67a697d89cdd74e0e34adc88a49e81fc14fd06d3",
+        "evals.json": "b85b1b3b7791b01bc6a08bda6747f7e70e4785833c56a35d5c0b2b2cc186d8d2",
+        "evals/draft-criteria/requirements.md": "965c0945e74ee39050f1b425d7825603df820f713deb99f1c69b7a1ab7bfb5d1",
         "examples/good-requirements.md": "e80a03e506d731c2c5541d430f056e24c676b53e493d0c6996132a5f6533582a",
         "references/patterns.md": "5a95bcba2367ef851ec89c05f765dff1f3ea2e8a2d3035fde66302f267b05d81"
       }
@@ -66,7 +77,7 @@
     {
       "name": "ecc-operator",
       "path": "skills/ecc-operator",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "owner": "ecc-customization",
       "targets": [
         "claude",
@@ -75,13 +86,16 @@
       "consumers": "all",
       "last_verified": "2026-11-11",
       "files": {
-        "SKILL.md": "8914987e8a890b58531c29178415f374cd39383fa1ef5dcdfa5d7ee77a29fa40"
+        "SKILL.md": "fe35cfbac44083070a4406c7e38642adcef401a22d8aa3f41083a286efc41ab0",
+        "evals.json": "a8f01a80d7dd338daf6ffd374304e6ab5b393496d8189034e1e0f7ab24cea6a2",
+        "evals/drive-stopped/bin/ecc": "255932eceb9285d1cadba1289fe1818e94f27ff0151030ac055e9a8cc1bca935",
+        "evals/drive-stopped/drive-output.txt": "b8cceec65f59b9d18a92c54f75029139a93f8bff4c41bbe67356348abba07141"
       }
     },
     {
       "name": "new-agent",
       "path": "skills/new-agent",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "owner": "kennylhilljr",
       "targets": [
         "claude",
@@ -90,13 +104,15 @@
       "consumers": "all",
       "last_verified": "2026-11-11",
       "files": {
-        "SKILL.md": "e3a146388d4714d746fa179ff15031680800251116052e0e7bd88f3de277d5e8"
+        "SKILL.md": "483063356a34938557540580feeaa2103d54fb111b62d00e722bb1d07c59ccff",
+        "evals.json": "efbe5dce061edb9e4a05e3073caee26b1fc4e67d9ebfa91c6dbd437e3769d395",
+        "evals/empty-workspace/README.md": "40d637544488c874793e03c068ca84c73ae0bab08aa31783ecf0599ee557677e"
       }
     },
     {
       "name": "new-mcp",
       "path": "skills/new-mcp",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "owner": "kennylhilljr",
       "targets": [
         "claude",
@@ -105,13 +121,15 @@
       "consumers": "all",
       "last_verified": "2026-11-11",
       "files": {
-        "SKILL.md": "bec2204d7034402e04b6c5af2c0951cf5301f6817daf1d1ad911563de72ac409"
+        "SKILL.md": "ea1db7bcd458fc22f587fb9d6e6900d45c6747cdbc21fac89c55b3f7d109e2c2",
+        "evals.json": "3443c4ff4759428377c1ef9e575d04cb20297da95b25ba15eb76e7513c5c266f",
+        "evals/empty-workspace/README.md": "40d637544488c874793e03c068ca84c73ae0bab08aa31783ecf0599ee557677e"
       }
     },
     {
       "name": "repo-matrix",
       "path": "skills/repo-matrix",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "owner": "kennylhilljr",
       "targets": [
         "claude",
@@ -120,13 +138,15 @@
       "consumers": "all",
       "last_verified": "2026-11-11",
       "files": {
-        "SKILL.md": "d88399914442905a8f311d80d26666488c8d8760ffd917a770c52513f1a18650"
+        "SKILL.md": "39bc5bec9e8abd037627fd3d8726196ea1cdc4fdc75ee61300e2e11d75a9e495",
+        "evals.json": "26b575edf488b40220dd8bee2629825a1f09fcc3bb59f12b14cd3fdd6d1b93d8",
+        "evals/sample-repos/make-repos.sh": "9dcae1e4ff4f44237cff807886f18ded8a12b66e9a5ae6f921131263c9533546"
       }
     },
     {
       "name": "review-change",
       "path": "skills/review-change",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "owner": "ecc-customization",
       "targets": [
         "claude",
@@ -135,13 +155,19 @@
       "consumers": "all",
       "last_verified": "2026-11-11",
       "files": {
-        "SKILL.md": "05736f70c069ddf61ade2dbc36acca45cf8def7db2c73fcec6447f3bdeb77e31"
+        "SKILL.md": "b3e736009d0fd4f523931344279168d86c930067912901e888e96c33ee75db2e",
+        "evals.json": "fb5910b3f28053948838ee30a888c14f0432ae94d9599f9f1c34f4d0d54c7852",
+        "evals/unit-diff/AGENTS.md": "dd13977031a6d49163b09343d3394c0bfbbe01d6a620964ac7d55774be9f6219",
+        "evals/unit-diff/SPEC.md": "2b8eacc1bc18106ebb60af47930dfe971b221f54e9c88d05a3241d318075bbf0",
+        "evals/unit-diff/change/slug.py": "e9588a87bfc3f3806d7599a99406abffc901f4a379324bf754b634910ef9976d",
+        "evals/unit-diff/change/test_slug.py": "a47cd2fa6209d68a6a0f1836254e896f4621439a2f24cc2ae5eea2b7bdd2fc79",
+        "evals/unit-diff/setup.sh": "43053e2593607d37f343681e38643e3eb69740998ca346e187b06e7b7a9432c1"
       }
     },
     {
       "name": "security-review",
       "path": "skills/security-review",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "owner": "ecc-customization",
       "targets": [
         "claude",
@@ -150,13 +176,17 @@
       "consumers": "all",
       "last_verified": "2026-11-11",
       "files": {
-        "SKILL.md": "c078f4f31efa0702caca7a320e0e53a006cffa5df66a12dbbba368bce57e5e18"
+        "SKILL.md": "6c021d2f25649e355c390dc08941781be168effc51473f7732e1298c423434de",
+        "evals.json": "7ffcca28b3fe0decf4ec98bc112635d92710d37c3770b95470ccb51e95600dfc",
+        "evals/secret-store/AGENTS.md": "9d1413737c73437c5516c3b5c89c1b4cf31ea1db55d30b795d5844938c29dc27",
+        "evals/secret-store/change/store.py": "14e1c143fadb3afdecca6b7f5cac1b02b47f532e267a48cb123922ac691fd33b",
+        "evals/secret-store/setup.sh": "68a4f19055d204b1b3825c97be4f7ce4bfc63330e3257d271404236b5f52a4c1"
       }
     },
     {
       "name": "simplify-change",
       "path": "skills/simplify-change",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "owner": "ecc-customization",
       "targets": [
         "claude",
@@ -165,13 +195,19 @@
       "consumers": "all",
       "last_verified": "2026-11-11",
       "files": {
-        "SKILL.md": "f4da2c47c26b325e8c888b4c6a5e6ae776caf5d41528368f90ab6d819d8397ee"
+        "SKILL.md": "0fb3d539a73d9193c682d1bb5075aeb24788317d2386e808119ea6d16fdd45c5",
+        "evals.json": "748265aa2363e76a484f2e2aca960684963ec9fbc054ec7701ef46dcfc941df6",
+        "evals/bloated-change/AGENTS.md": "f52039bcf91ebc1ff7c9033a99a09e3c3fc5fef9c1b6cd54ec3c9b0a6469de8a",
+        "evals/bloated-change/SPEC.md": "71ca16662805bb9a48e27209ef5e6d19b878498bdc18f048534ed7e990473090",
+        "evals/bloated-change/change/test_totals.py": "a2c2182af493f17c6891e815a9a2b55b79cadfe0e1ce7b5f8608f0fd27782963",
+        "evals/bloated-change/change/totals.py": "1b5bf1bc7d74a33da8aa36be26d63f73472b450a7795b6540358055366cf5934",
+        "evals/bloated-change/setup.sh": "8ab842740fcee694b89426d1b6986c1457934e09e136f71ae64ca164abadc19e"
       }
     },
     {
       "name": "verify-change",
       "path": "skills/verify-change",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "owner": "ecc-customization",
       "targets": [
         "claude",
@@ -180,7 +216,15 @@
       "consumers": "all",
       "last_verified": "2026-11-11",
       "files": {
-        "SKILL.md": "8c6e70b8761eee895d216991039082fbe714a3aa5bb40efb5f1d246f4137e0b6"
+        "SKILL.md": "e0e4d5917933462c89b7eb06829a959022da73306bb105777e8c9dc48a25f3c8",
+        "evals.json": "b4557d469c39330834b1c43546ed575aff09997523ccf52f306632ba0043b6c6",
+        "evals/cli-bypass/AGENTS.md": "b46b07b04b83ea5a1d9eba937d6e21b6c61e5298aafa39fbc228a70c9bdc1a3b",
+        "evals/cli-bypass/SPEC.md": "08335a6071eba9aae7c05a1b86febd49f342c9d31f2552ffbcc164d2510ce636",
+        "evals/cli-bypass/refs/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "evals/cli-bypass/refs/cli.py": "7f05143e19017e25a77f0a4c5f5badff76f7ecb2b92b447fd8337304ffdc6c9c",
+        "evals/cli-bypass/refs/core.py": "553b932c29674181bf8b13739f5ca127236f137bfafb46a56e4e1124b58088c6",
+        "evals/cli-bypass/tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "evals/cli-bypass/tests/test_refs.py": "793d21b9938c2c5eba2548d264cbfb50f47872239c09388e9dc53991b73488b3"
       }
     }
   ],

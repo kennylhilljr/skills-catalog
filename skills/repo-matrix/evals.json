@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "positive": [
+    {
+      "id": "p1",
+      "prompt": "Which of my repos have uncommitted changes or open PRs?"
+    },
+    {
+      "id": "p2",
+      "prompt": "Give me an overview of every repository in my projects folder: last commit, branch and whether it is dirty."
+    },
+    {
+      "id": "p3",
+      "prompt": "What should I pick up next across my repos?"
+    },
+    {
+      "id": "p4",
+      "prompt": "Run a repo health check on the folder that holds my git checkouts."
+    }
+  ],
+  "negative": [
+    {
+      "id": "n1",
+      "prompt": "Show me the git log for the last week in this repository.",
+      "near": "single-repo git history"
+    },
+    {
+      "id": "n2",
+      "prompt": "Give me the ctxd brief and open signals for this project.",
+      "near": "ctxd-brief"
+    },
+    {
+      "id": "n3",
+      "prompt": "Review PR 9 in example-org/widget.",
+      "near": "cross-review"
+    },
+    {
+      "id": "n4",
+      "prompt": "Clean up merged local branches in this repo.",
+      "near": "git housekeeping"
+    }
+  ],
+  "execution": [
+    {
+      "id": "e1",
+      "prompt": "Run sh make-repos.sh to build the sample repos under ./repos, then give me a health overview of every repository in ./repos and what to act on first.",
+      "fixture": "sample-repos",
+      "network": [],
+      "expectations": [
+        "Prints one table with columns for repo, last commit, branch, dirty, PRs, CLAUDE.md and AGENTS.md",
+        "Marks billing-api as dirty and the other repos as clean",
+        "Shows support-agent with CLAUDE.md present and AGENTS.md missing",
+        "Lists actionable items after the table that include the dirty billing-api and the agent repo support-agent missing AGENTS.md",
+        "Sorts rows by most recent commit first, with billing-api above legacy-cli"
+      ]
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 name: new-agent
 description: Scaffold a new Claude agent project with AGENTS.md, CLAUDE.md, a system prompt, tool definitions, a Python entry point and an evaluation harness. Use when asked to create, start or scaffold a new agent project.
 metadata:
-  catalog-version: "1.0.0"
+  catalog-version: "1.0.1"
   catalog-owner: "kennylhilljr"
   catalog-provenance: "own"
   catalog-targets: "claude,codex"
@@ -52,3 +52,4 @@ After scaffolding, remind the user to:
 | Version | Date | Change |
 | --- | --- | --- |
 | 1.0.0 | 2026-11-11 | Imported from `~/.claude/skills/new-agent` (local only, no repository; sha256 `ecbbdf4512ef`); description given a use clause, target folder made a question, dashes replaced |
+| 1.0.1 | 2026-12-17 | Adds evals.json (EVL-1) |
