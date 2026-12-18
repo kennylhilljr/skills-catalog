@@ -890,12 +890,29 @@ class EvidenceCommentTests(unittest.TestCase):
         fp = fmod.finding_fingerprint(found)
         job = runmod.Run('actions', _deps(FakeGitHub(), 'actions'))
         job.state = self._state(found)
+        job.now = datetime.datetime(2026, 11, 18, 12, 0, tzinfo=datetime.timezone.utc)
         action = {'op': 'comment', 'fingerprint': fp, 'number': 1, 'body': 'b'}
         job._acknowledge_evidence([action], [{'op': 'comment', 'fingerprint': fp, 'ok': True}])
         self.assertEqual(self._sha(job.state, found), fmod.evidence_sha(self.OLD))
         action['finding_evidence_sha'] = fmod.evidence_sha(self.NEW)
         job._acknowledge_evidence([action], [{'op': 'comment', 'fingerprint': fp, 'ok': True}])
         self.assertEqual(self._sha(job.state, found), fmod.evidence_sha(self.NEW))
+
+    def test_an_alert_comment_moves_the_alert_hash_only_once_it_landed(self):
+        # FRS-25: a failed storm or "Evidence changed" comment is planned again.
+        fp = fmod.fingerprint('storm', '2026-11-18')
+        job = runmod.Run('actions', _deps(FakeGitHub(), 'actions'))
+        job.state = smod.empty_state()
+        job.now = datetime.datetime(2026, 11, 18, 12, 0, tzinfo=datetime.timezone.utc)
+        job.state['alerts'][fp] = {'kind': 'storm', 'evidence_sha': 'old', 'last_comment_at': None}
+        action = {'op': 'comment', 'fingerprint': fp, 'number': 20, 'body': 'b', 'alert_evidence_sha': 'new'}
+        job._acknowledge_evidence([action], [{'op': 'comment', 'fingerprint': fp, 'number': 20, 'ok': False}])
+        self.assertEqual(job.state['alerts'][fp]['evidence_sha'], 'old')
+        self.assertIsNone(job.state['alerts'][fp]['last_comment_at'])
+        job._acknowledge_evidence([action], [{'op': 'comment', 'fingerprint': fp, 'number': 20, 'ok': True}])
+        self.assertEqual(job.state['alerts'][fp]['evidence_sha'], 'new')
+        self.assertEqual(job.state['alerts'][fp]['last_comment_at'], smod.iso(job.now))
+        self.assertEqual(fmod.validate_action(action), [])
 
     def test_skipped_apply_and_dry_run_keep_the_old_hash(self):
         found = _evidence_finding('skipped', self.NEW)

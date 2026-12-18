@@ -50,6 +50,14 @@ def of(actions, op):
     return [a for a in actions if a['op'] == op]
 
 
+def delivered(state, actions, now, ok=True):
+    """Acknowledge `actions` as `GitHub.apply` would after every action returned `ok`."""
+    results = [{'op': a['op'], 'fingerprint': a.get('fingerprint'), 'number': a.get('number'), 'ok': ok}
+               for a in actions]
+    A.acknowledge_alert_evidence(state, actions, results, now)
+    return state
+
+
 def opened(state, a, number):
     """The open issue list GitHub would return after `a` was opened as `number`."""
     return [{'number': number, 'fingerprint': fp_of(a), 'closed_at': None}]
@@ -132,18 +140,49 @@ class DedupTests(unittest.TestCase):
         comments = of(actions, 'comment')
         self.assertEqual(len(comments), 1)
         self.assertEqual(comments[0]['number'], 7)
+        delivered(state, actions, NOW + 25 * HOUR)
         actions, _ = A.plan_alerts([changed], self.open, [], state, 'r3', NOW + 60 * HOUR)
         self.assertEqual(of(actions, 'comment'), [])
 
     def test_at_most_one_comment_per_24_hours(self):
         actions, state = A.plan_alerts([alert(evidence='v2')], self.open, [], self.state, 'r2', NOW + 2 * HOUR)
         self.assertEqual(len(of(actions, 'comment')), 1)  # opening is not a comment
+        delivered(state, actions, NOW + 2 * HOUR)
         actions, state = A.plan_alerts([alert(evidence='v3')], self.open, [], state, 'r3', NOW + 20 * HOUR)
         self.assertEqual(of(actions, 'comment'), [])
         actions, state = A.plan_alerts([alert(evidence='v3')], self.open, [], state, 'r4', NOW + 26 * HOUR)
         self.assertEqual(len(of(actions, 'comment')), 1)
+        delivered(state, actions, NOW + 26 * HOUR)
         actions, _ = A.plan_alerts([alert(evidence='v4')], self.open, [], state, 'r5', NOW + 30 * HOUR)
         self.assertEqual(of(actions, 'comment'), [])
+
+    def test_failed_evidence_comment_is_planned_again(self):
+        changed = alert(evidence='run 2: worse')
+        actions, state = A.plan_alerts([changed], self.open, [], self.state, 'r2', NOW + 25 * HOUR)
+        self.assertEqual([c['number'] for c in of(actions, 'comment')], [7])
+        delivered(state, actions, NOW + 25 * HOUR, ok=False)
+        actions, state = A.plan_alerts([changed], self.open, [], state, 'r3', NOW + 26 * HOUR)
+        comments = of(actions, 'comment')
+        self.assertEqual([c['number'] for c in comments], [7], 'the failed comment is planned again')
+        self.assertEqual(comments[0]['alert_evidence_sha'], F.evidence_sha('run 2: worse'))
+        delivered(state, actions, NOW + 26 * HOUR)
+        self.assertEqual(state['alerts'][fp_of(changed)]['evidence_sha'], F.evidence_sha('run 2: worse'))
+        self.assertEqual(state['alerts'][fp_of(changed)]['last_comment_at'], S.iso(NOW + 26 * HOUR))
+        actions, _ = A.plan_alerts([changed], self.open, [], state, 'r4', NOW + 60 * HOUR)
+        self.assertEqual(of(actions, 'comment'), [])
+
+    def test_mismatched_results_keep_the_old_hash(self):
+        changed = alert(evidence='run 2: worse')
+        actions, state = A.plan_alerts([changed], self.open, [], self.state, 'r2', NOW + 25 * HOUR)
+        comment = of(actions, 'comment')[0]
+        old = state['alerts'][fp_of(changed)]['evidence_sha']
+        for result in ({'op': 'comment', 'fingerprint': 'f' * 64, 'ok': True},
+                       {'op': 'reopen', 'fingerprint': comment['fingerprint'], 'ok': True},
+                       {'op': 'comment', 'fingerprint': comment['fingerprint'], 'ok': 1}):
+            A.acknowledge_alert_evidence(state, [comment], [result], NOW + 25 * HOUR)
+            self.assertEqual(state['alerts'][fp_of(changed)]['evidence_sha'], old, result)
+        A.acknowledge_alert_evidence(state, [comment], [], NOW + 25 * HOUR)
+        self.assertEqual(state['alerts'][fp_of(changed)]['evidence_sha'], old)
 
     def test_reopen_within_7_days(self):
         closed = [{'number': 7, 'fingerprint': fp_of(self.a), 'closed_at': S.iso(NOW + DAY)}]
@@ -207,7 +246,25 @@ class CapTests(unittest.TestCase):
         self.assertEqual([c['number'] for c in comments], [20])
         self.assertIn('dwell: t1', comments[0]['body'])
         self.assertEqual(state['issues']['storm_issue'], 20)
+        delivered(state, actions, NOW + HOUR)
         actions, _ = A.plan_alerts(more, open_now, [], state, 'r3', NOW + 2 * HOUR)
+        self.assertEqual(of(actions, 'comment'), [])
+
+    def test_failed_storm_comment_is_planned_again(self):
+        actions, state = A.plan_alerts([alert('s' + str(i)) for i in range(6)], [], [], S.empty_state(), 'r1', NOW)
+        storm_fp = F.fingerprint('storm', '2026-11-18')
+        open_now = [{'number': 20, 'fingerprint': storm_fp, 'closed_at': None}]
+        more = [alert('t' + str(i)) for i in range(2)]
+        actions, state = A.plan_alerts(more, open_now, [], state, 'r2', NOW + HOUR)
+        self.assertEqual([c['number'] for c in of(actions, 'comment')], [20])
+        delivered(state, actions, NOW + HOUR, ok=False)
+        actions, state = A.plan_alerts(more, open_now, [], state, 'r3', NOW + 2 * HOUR)
+        comments = of(actions, 'comment')
+        self.assertEqual([c['number'] for c in comments], [20], 'the failed storm comment is planned again')
+        self.assertIn('dwell: t0', comments[0]['body'])
+        self.assertIn('dwell: t1', comments[0]['body'])
+        delivered(state, actions, NOW + 2 * HOUR)
+        actions, _ = A.plan_alerts(more, open_now, [], state, 'r4', NOW + 3 * HOUR)
         self.assertEqual(of(actions, 'comment'), [])
 
     def test_seventh_ops_message_goes_into_one_digest(self):
