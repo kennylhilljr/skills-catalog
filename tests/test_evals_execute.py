@@ -15,6 +15,7 @@ import sys
 import tempfile
 import textwrap
 import unittest
+import unittest.mock
 
 from freshness.evals import execute
 
@@ -25,6 +26,9 @@ FAKE = textwrap.dedent('''\
     import json, os, sys
     if sys.argv[1:] == ['--version']:
         print({version!r})
+        sys.exit(0)
+    if sys.argv[1:] == ['auth', 'status', '--json']:
+        print(os.environ.get('FAKE_AUTH') or json.dumps({{'loggedIn': True, 'authMethod': 'claude.ai'}}))
         sys.exit(0)
     seen = []
     for base, dirs, files in os.walk('.'):
@@ -92,7 +96,7 @@ class ExecutorTest(unittest.TestCase):
         _skill(self.home, os.path.join('.claude', 'skills'), 'user-claude-skill')
         _skill(self.home, os.path.join('.agents', 'skills'), 'user-agents-skill')
         _skill(self.home, os.path.join('.codex', 'skills'), 'user-codex-skill')
-        _write(os.path.join(self.home, '.codex', 'auth.json'), '{"tokens": "subscription"}\n')
+        _write(os.path.join(self.home, '.codex', 'auth.json'), '{"auth_mode": "chatgpt", "tokens": {}}\n')
         self.environ = {
             'HOME': self.home, 'USER': 'tester', 'LANG': 'C', 'PATH': self.decoy + os.pathsep + os.environ['PATH'],
             'ANTHROPIC_API_KEY': 'k1', 'OPENAI_API_KEY': 'k2', 'CODEX_API_KEY': 'k3',
@@ -233,6 +237,8 @@ class ExecutorTest(unittest.TestCase):
         self.assertIn('network_access = false', call['config'])
         self.assertIn('web_search = "disabled"', call['config'])
         self.assertNotIn('domains', call['config'])
+        for feature in ('apps', 'plugins', 'remote_plugin', 'browser_use', 'computer_use'):
+            self.assertIn('\n%s = false\n' % feature, call['config'])
 
     def test_codex_network_host_allows_only_that_host(self):
         self.run_case('codex', {'skill': 'alpha', 'id': 'e1', 'prompt': 'x', 'fixture': 'none',
@@ -255,8 +261,8 @@ class ExecutorTest(unittest.TestCase):
         err = io.StringIO()
         old, sys.stderr = sys.stderr, err
         try:
-            code = execute.main(['--cli', 'claude', '--skill', 'zz-canary', '--case', 'p1', '--dry',
-                                 '--config', path, '--path', self.bin])
+            code = execute.main(['--cli', 'claude', '--skill', 'zz-canary', '--case', 'p1', '--dry'],
+                                config_path=path, path=self.bin)
         finally:
             sys.stderr = old
         self.assertEqual(code, 2)
@@ -327,14 +333,58 @@ class ExecutorTest(unittest.TestCase):
         self.assertIn('repo/.claude/skills/zz-canary/SKILL.md', tree)
         self.assertFalse(any(entry.startswith('repo/.claude/skills/sdd-') for entry in tree))
 
+    def test_api_key_logins_are_refused(self):
+        console = json.dumps({'loggedIn': True, 'authMethod': 'console'})
+        fake = os.path.join(self.bin, 'claude')
+        with open(fake, encoding='utf-8') as handle:
+            text = handle.read()
+        with open(fake, 'w', encoding='utf-8') as handle:
+            handle.write(text.replace("os.environ.get('FAKE_AUTH')", repr(console)))
+        with self.assertRaises(execute.ExecuteError):
+            self.run_case('claude')
+        for body in ('{"auth_mode": "apikey", "OPENAI_API_KEY": "x"}', '{"auth_mode": "chatgpt", "OPENAI_API_KEY": "x"}', 'not json'):
+            _write(os.path.join(self.home, '.codex', 'auth.json'), body)
+            with self.assertRaises(execute.ExecuteError):
+                self.run_case('codex')
+        os.remove(os.path.join(self.home, '.codex', 'auth.json'))
+        with self.assertRaises(execute.ExecuteError):
+            self.run_case('codex')
+        self.assertFalse(os.path.exists(self.log))
+        for path in self.workdirs:
+            self.assertFalse(os.path.exists(path))
+
+    def test_unreadable_version_refuses(self):
+        fake = os.path.join(self.bin, 'codex')
+        with open(fake, encoding='utf-8') as handle:
+            text = handle.read()
+        with open(fake, 'w', encoding='utf-8') as handle:
+            handle.write(text.replace("print('9.8.7 (codex-cli)')", "print('no version here')"))
+        with self.assertRaises(execute.ExecuteError):
+            self.run_case('codex')
+        self.assertFalse(os.path.exists(self.log))
+
+    def test_fixture_with_cli_folders_is_refused(self):
+        for reserved in ('.claude', '.agents', '.git'):
+            fixture = 'bad' + reserved.strip('.')
+            _write(os.path.join(self.catalog, 'skills', 'alpha', 'evals', fixture, reserved, 'skills', 'x', 'SKILL.md'),
+                   'x\n')
+            with self.assertRaises(execute.ExecuteError):
+                self.run_case('claude', {'skill': 'alpha', 'id': 'e1', 'prompt': 'x', 'fixture': fixture,
+                                         'network': []})
+        self.assertFalse(os.path.exists(self.log))
+
     def test_timeout_is_exit_124(self):
         slow = os.path.join(self.tmp, 'slow-bin')
         path = os.path.join(slow, 'claude')
         _write(path, '#!%s\nimport sys, time\nif sys.argv[1:] == ["--version"]:\n    print("1.2.3")\n'
-                     '    sys.exit(0)\nprint("{}", flush=True)\ntime.sleep(30)\n' % sys.executable)
+                     '    sys.exit(0)\nimport subprocess\nsubprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"])\n'
+                     'print("{}", flush=True)\ntime.sleep(30)\n' % sys.executable)
         os.chmod(path, 0o755)
-        record = execute.run_case('claude', {'skill': 'alpha', 'id': 'p1', 'prompt': 'x'}, self.catalog, 'm',
-                                  slow, self.factory, timeout=1, environ=self.environ)
+        start = __import__('time').monotonic()
+        with unittest.mock.patch.object(execute, 'check_claude_login'):
+            record = execute.run_case('claude', {'skill': 'alpha', 'id': 'p1', 'prompt': 'x'}, self.catalog, 'm',
+                                      slow, self.factory, timeout=1, environ=self.environ)
+        self.assertLess(__import__('time').monotonic() - start, 20)
         self.assertEqual(record['exit'], 124)
         self.assertEqual(record['trace_lines'], ['{}'])
 

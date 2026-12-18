@@ -27,7 +27,8 @@ outside the catalog checkout). Inside it:
 
 The whole folder is deleted afterwards, whatever happened. The executor
 never runs in, or reads, a consumer checkout or this repository's working
-tree beyond the skill folders it copies.
+tree beyond the skill folders it copies. A fixture may not hold `.git`,
+`.claude`, `.agents` or `.codex`.
 
 User-level skills (checked on Claude Code 2.1.345 and codex-cli 0.178.0)
 -------------------------------------------------------------------------
@@ -61,8 +62,10 @@ Commands and network (EVL-11)
   hosts (`WebFetch` is denied when there are none).
 - codex: `codex exec --json --ephemeral -m <model> -s workspace-write -`,
   prompt on stdin. The scratch `config.toml` sets `approval_policy = "never"`,
-  `web_search = "disabled"` and `sandbox_workspace_write.network_access =
-  false`. A case that lists hosts instead runs under a permission profile
+  `web_search = "disabled"`, `sandbox_workspace_write.network_access =
+  false`, and turns off the features that reach the network outside the
+  command sandbox (apps, plugins, browser and computer use, image
+  generation; `CODEX_FEATURES_OFF`). A case that lists hosts instead runs under a permission profile
   that extends `:workspace` with Codex's network proxy allowing exactly
   those hosts (`[permissions.catalog-eval.network.domains]`); `-s` is left
   out there because it would replace the profile.
@@ -77,7 +80,10 @@ environment is built from an allowlist (home, user, locale, temp folder,
 terminal) and then scrubbed of every API key variable, so only the
 subscription login can work. Every record holds the `--version` of the
 binary that ran and the pinned model from `freshness/config.json`
-(`eval_models`); without that key the runner refuses to start.
+(`eval_models`); without that key, or when the version cannot be read, the
+runner refuses to start. It also refuses unless `claude auth status --json`
+reports `authMethod: claude.ai`, and unless the Codex `auth.json` has
+`auth_mode: chatgpt` and no stored API key.
 
 Usage (from the repo root):
 
@@ -93,6 +99,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -109,6 +116,13 @@ VERSION_TIMEOUT = 60
 CODEX_PROFILE = 'catalog-eval'
 CLAUDE_PERMISSION_MODE = 'acceptEdits'
 SKILL_DIRS = (os.path.join('.claude', 'skills'), os.path.join('.agents', 'skills'))
+# A fixture may not bring its own CLI folders (they would add skills) or git data.
+FIXTURE_RESERVED = ('.git', '.claude', '.agents', '.codex')
+# Codex features that reach the network outside the command sandbox, or add
+# tools the bots' evals do not need. Off in every eval session.
+CODEX_FEATURES_OFF = ('apps', 'plugins', 'remote_plugin', 'plugin_sharing', 'browser_use',
+                      'browser_use_external', 'computer_use', 'image_generation', 'in_app_browser',
+                      'skill_mcp_dependency_install', 'memories')
 # Left out of every skill copy: the agent must not see what it is graded on.
 COPY_IGNORE = ('evals.json', 'evals')
 
@@ -224,15 +238,43 @@ def real_codex_home(environ=None):
     return environ.get('CODEX_HOME') or os.path.join(real_home(environ), '.codex')
 
 
-def cli_version(binary, env, cwd, timeout=VERSION_TIMEOUT):
+def _capture(argv, env, cwd, timeout=VERSION_TIMEOUT):
     try:
-        proc = subprocess.run([binary, '--version'], cwd=cwd, env=env, stdin=subprocess.DEVNULL,
+        proc = subprocess.run(argv, cwd=cwd, env=env, stdin=subprocess.DEVNULL,
                               stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                               universal_newlines=True, timeout=timeout, check=False)
     except (OSError, subprocess.SubprocessError):
-        return 'unknown'
-    match = _VERSION.search(proc.stdout or '')
-    return match.group(0) if match else 'unknown'
+        return None
+    return proc.stdout if proc.returncode == 0 else None
+
+
+def cli_version(binary, env, cwd, timeout=VERSION_TIMEOUT):
+    """The binary's version; refuses when it cannot be read (EVL-16)."""
+    match = _VERSION.search(_capture([binary, '--version'], env, cwd, timeout) or '')
+    if not match:
+        raise ExecuteError('cannot read the version of %s; evals will not start' % os.path.basename(binary))
+    return match.group(0)
+
+
+def check_claude_login(binary, env, cwd, timeout=VERSION_TIMEOUT):
+    """Refuse unless `claude auth status` reports a claude.ai subscription login (EVL-14)."""
+    try:
+        status = json.loads(_capture([binary, 'auth', 'status', '--json'], env, cwd, timeout) or '')
+    except ValueError:
+        status = None
+    if not isinstance(status, dict) or status.get('loggedIn') is not True or status.get('authMethod') != 'claude.ai':
+        raise ExecuteError('claude is not on a subscription login; evals will not start (EVL-14)')
+
+
+def check_codex_login(auth_path):
+    """Refuse unless the Codex login is a ChatGPT (subscription) login, not an API key (EVL-14)."""
+    try:
+        with open(auth_path, encoding='utf-8') as handle:
+            auth = json.load(handle)
+    except (OSError, ValueError):
+        auth = None
+    if not isinstance(auth, dict) or auth.get('auth_mode') != 'chatgpt' or auth.get('OPENAI_API_KEY'):
+        raise ExecuteError('codex is not on a ChatGPT subscription login; evals will not start (EVL-14)')
 
 
 # ---------------------------------------------------------------------------
@@ -307,8 +349,8 @@ def build_repo(repo, skills_root, skill, fixture):
         if not os.path.isdir(source) or os.path.islink(source):
             raise ExecuteError('fixture evals/%s of %s is missing' % (fixture, skill))
         for entry in sorted(os.listdir(source)):
-            if entry == '.git':
-                raise ExecuteError('fixture evals/%s of %s holds a .git folder' % (fixture, skill))
+            if entry in FIXTURE_RESERVED:
+                raise ExecuteError('fixture evals/%s of %s holds %s' % (fixture, skill, entry))
             src, dst = os.path.join(source, entry), os.path.join(repo, entry)
             if os.path.isdir(src) and not os.path.islink(src):
                 shutil.copytree(src, dst, symlinks=True)
@@ -326,19 +368,21 @@ def build_repo(repo, skills_root, skill, fixture):
         raise ExecuteError('git is not installed')
     _git(git, ['init', '-q', '--template=', '-b', 'main', '.'], repo)
     _git(git, ['add', '-A'], repo)
-    _git(git, ['-c', 'user.name=catalog-eval', '-c', 'user.email=catalog-eval@localhost',
+    _git(git, ['-c', 'user.name=catalog-eval', '-c', 'user.email=catalog-eval',
                '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=' + os.devnull,
                'commit', '-q', '--no-verify', '-m', 'eval sandbox'], repo)
 
 
 def codex_config(hosts):
     """The scratch CODEX_HOME's config.toml for one case."""
-    lines = ['approval_policy = "never"', 'web_search = "disabled"', '']
+    lines = ['approval_policy = "never"', 'web_search = "disabled"']
+    if hosts:
+        lines.append('default_permissions = "%s"' % CODEX_PROFILE)
+    lines += ['', '[features]'] + ['%s = false' % name for name in CODEX_FEATURES_OFF]
     if not hosts:
-        lines += ['[sandbox_workspace_write]', 'network_access = false', '']
-        return '\n'.join(lines)
-    lines += ['default_permissions = "%s"' % CODEX_PROFILE, '',
-              '[features]', 'network_proxy = true', '',
+        lines += ['', '[sandbox_workspace_write]', 'network_access = false']
+        return '\n'.join(lines) + '\n'
+    lines += ['network_proxy = true', '',
               '[permissions.%s]' % CODEX_PROFILE, 'extends = ":workspace"', '',
               '[permissions.%s.network]' % CODEX_PROFILE, 'enabled = true', 'mode = "full"',
               'allow_local_binding = false', '',
@@ -348,12 +392,12 @@ def codex_config(hosts):
 
 
 def build_codex_home(home, environ=None):
-    """A scratch HOME with an empty skill list and the real Codex login."""
+    """A scratch HOME with an empty skill list and the real Codex subscription login."""
+    auth = os.path.join(real_codex_home(environ), 'auth.json')
+    check_codex_login(auth)
     codex_home = os.path.join(home, '.codex')
     os.makedirs(codex_home)
-    auth = os.path.join(real_codex_home(environ), 'auth.json')
-    if os.path.isfile(auth):
-        os.symlink(auth, os.path.join(codex_home, 'auth.json'))
+    os.symlink(auth, os.path.join(codex_home, 'auth.json'))
     return codex_home
 
 
@@ -442,7 +486,12 @@ def _run_session(argv, prompt, cwd, env, timeout):
         out, _ = proc.communicate(prompt, timeout=timeout)
         return proc.returncode, out or ''
     except subprocess.TimeoutExpired:
-        proc.kill()
+        # The CLI leads its own process group: end the tools it spawned too,
+        # so none keeps the pipe open or outlives the sandbox.
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except OSError:
+            proc.kill()
         out, _ = proc.communicate()
         return 124, out or ''
 
@@ -459,6 +508,8 @@ def run_case(cli, case, skills_root, model, path, workdir_factory=tempfile.mkdte
     box = Sandbox(cli, case, skills_root, model, path, workdir_factory, environ)
     try:
         version = cli_version(box.binary, box.env, box.repo)
+        if cli == 'claude':
+            check_claude_login(box.binary, box.env, box.repo)
         start = time.monotonic()
         code, out = _run_session(box.argv, box.prompt, box.repo, box.env, timeout)
         seconds = round(time.monotonic() - start, 3)
@@ -514,7 +565,9 @@ def find_case(skills_root, skill, case_id):
     raise ExecuteError('%s has no case %s' % (skill, case_id))
 
 
-def main(argv=None):
+def main(argv=None, config_path=CONFIG_PATH, path=None):
+    """Command line entry. The model comes from the tracked config and the PATH from
+    the local config only; `config_path` and `path` exist for tests."""
     parser = argparse.ArgumentParser(prog='freshness.evals.execute',
                                      description='Run one eval case in a sandbox (EVL-2, EVL-11, EVL-14, EVL-16).')
     parser.add_argument('--cli', required=True, choices=CLIS)
@@ -522,12 +575,10 @@ def main(argv=None):
     parser.add_argument('--case', required=True, dest='case_id')
     parser.add_argument('--dry', action='store_true', help='print argv and sandbox tree; run no CLI')
     parser.add_argument('--timeout', type=int, default=DEFAULT_TIMEOUT)
-    parser.add_argument('--config', default=CONFIG_PATH, help=argparse.SUPPRESS)
-    parser.add_argument('--path', default=None, help='override iwb\'s PATH (default: local config `path`)')
     args = parser.parse_args(argv)
     try:
-        model = load_eval_models(args.config)[args.cli]
-        path = args.path or load_local_path()
+        model = load_eval_models(config_path)[args.cli]
+        path = path or load_local_path()
         case = find_case(ROOT, args.skill, args.case_id)
         if args.dry:
             dry_run(args.cli, case, ROOT, model, path)
