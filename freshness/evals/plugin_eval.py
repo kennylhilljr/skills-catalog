@@ -35,8 +35,9 @@ the catalog checkout, like part 4's sandbox; deleted afterwards):
 - `plugin/evals/<skill>--<id>/`: one case per eval case of the skill being
   run, as `prompt.md` (frontmatter `max_turns`, `allowed_tools`, `runs`;
   the body is the prompt) and `graders/*.md`. A positive or negative case gets
-  the `tool_used: Skill` grader (`fired`), the "plugin fired" indicator. An execution case gets one `llm` grader per
-  expectation, which is what the with and without scores measure.
+  the `tool_used: Skill` grader (`fired`), the "plugin fired" indicator.
+  An execution case gets one `llm` grader per expectation, which is what
+  the with and without scores measure.
 
 A case with a fixture is left out and recorded as skipped: `claude plugin
 eval` stages a workspace only through a case's `scaffold_script`, which runs
@@ -68,8 +69,8 @@ Limits and the caller's part
   `run` only when `schedule.may_start` allows a session and the daily cap
   has room, and adds the outcome's `sessions` (cases x runs x 2 arms per
   skill, failed runs included) to the claude tally. LLM grader calls are
-  judge calls, not agent sessions, and are not counted. `DEFAULT_RUNS` is 1 per arm to keep this second signal
-  small; 3 is the most EVL-13 allows.
+  judge calls, not agent sessions, and are not counted. `DEFAULT_RUNS` is
+  1 per arm to keep this second signal small; 3 is the most EVL-13 allows.
 - `claude plugin eval` has no flag matching part 4's `--setting-sources
   project` or `--strict-mcp-config`, so user-level settings may reach its
   child sessions. That noise is equal in both arms, which is one reason the
@@ -392,7 +393,8 @@ def run(skills, skills_root, model, path, runs=DEFAULT_RUNS, workdir_factory=tem
 
     Returns `{"available", "cli_version", "notes": [str], "skills": {skill: result},
     "errors": {skill: str}, "sessions": int}`. `sessions` adds up the agent
-    sessions of every skill, failed ones included, for the EVL-13 tally. When unavailable, `notes` holds the one
+    sessions of every skill, failed ones included, for the EVL-13 tally.
+    When unavailable, `notes` holds the one
     `plugin-eval: unavailable (<version>)` line and nothing ran.
     """
     out = {'available': False, 'cli_version': None, 'notes': [], 'skills': {}, 'errors': {}, 'sessions': 0}

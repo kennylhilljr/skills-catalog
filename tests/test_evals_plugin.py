@@ -186,6 +186,7 @@ class PluginEvalTest(unittest.TestCase):
         out = plugin_eval.run(['agent-debug'], self.catalog, 'm', self.bin,
                               workdir_factory=self.factory, timeout=2, environ=self.environ)
         self.assertIn('timed out', out['errors']['agent-debug'])
+        self.assertEqual(out['sessions'], 6)
         with open(self.log + '.child') as handle:
             pid = int(handle.read())
         for _ in range(50):
