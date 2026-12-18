@@ -129,6 +129,8 @@ The freshness bot keeps the skills current (DESIGN 7). It runs in two halves, bo
 
 Both halves keep their state and a heartbeat in `freshness/state.json` on the `freshness-state` branch, which never gets a PR and is never merged. Each half raises a `freshness-alert` when the other has not succeeded for 26 hours. `--dry-run` prints the planned actions and writes nothing. Tracked defaults (caps, thresholds, dwell limits) are in `freshness/config.json`.
 
+**Evals (M6).** After its checks the Mac half runs the behavioral evals of every skill that is due (its content, a CLI version or a pinned model changed, or an upstream change named it), at most 3 runs per case on `claude` and `codex` and within the daily session cap, and never while an iwb pass or a prbot review is running (`freshness/evals/`). Each eval run starts with the `zz-canary` positive prompt on both CLIs; if it does not fire, the run fails and raises an `eval-canary` alert. Scores per skill and CLI (positive fire rate, negative fires, execution passes, model, CLI version) go to `state["evals"]`. A skill whose fire rate drops more than 25 points against its last passing run, that a negative prompt fires in 2 of 3 runs, or whose execution case fails 2 of 3 runs gets one `freshness` issue per CLI with both runs' numbers. From milestone M6, `catalog-last-verified` advances only when the skill's latest evals passed on the current CLIs. `--dry-run` lists the sessions it would start and starts none.
+
 The Mac half reads an untracked local config, `~/.config/skills-catalog/freshness.json`, with these keys: `slack_channel_id`, `prbot_path`, `path`, `held_sources`, `keychain_service`, `app_id` and `installation_id`.
 
 Setup (owner steps, see the M2 tracker):

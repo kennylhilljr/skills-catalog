@@ -282,7 +282,7 @@ class ConfigTests(unittest.TestCase):
 
     def test_tracked_milestone_and_proof_flag(self):
         config = runmod.load_config()
-        self.assertEqual(config['milestone'], 'M5')
+        self.assertEqual(config['milestone'], 'M6')
         self.assertIs(config['pipeline_proven'], False)
 
     def test_milestone_enables_both_late_rows(self):

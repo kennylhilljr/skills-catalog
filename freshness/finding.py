@@ -47,6 +47,7 @@ FINDING_KINDS = (
     'held-drift',
     'upstream-change',
     'past-max-age',
+    'eval-regression',
 )
 
 ALERT_KINDS = (
@@ -56,6 +57,8 @@ ALERT_KINDS = (
     'canary',
     'dwell',
     'storm',
+    'eval-canary',
+    'eval-queue',
 )
 
 ACTION_OPS = ('open_issue', 'comment', 'reopen', 'close', 'open_pr', 'update_pr', 'send_ops')
