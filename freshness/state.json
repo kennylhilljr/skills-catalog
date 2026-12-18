@@ -77,19 +77,19 @@
     }
   },
   "classifier": {
-    "calls": 5,
-    "day": "2026-12-17"
+    "calls": 3,
+    "day": "2026-12-18"
   },
   "cli": {
     "claude": {
-      "checked_at": "2026-12-17T11:30:07Z",
+      "checked_at": "2026-12-18T11:30:04Z",
       "installed": "2.1.345",
-      "latest": "2.1.351"
+      "latest": "2.1.352"
     },
     "codex": {
-      "checked_at": "2026-12-17T11:30:07Z",
+      "checked_at": "2026-12-18T11:30:04Z",
       "installed": "0.178.0",
-      "latest": "0.178.0"
+      "latest": "0.179.0"
     }
   },
   "dwell_pings": {},
@@ -101,7 +101,7 @@
       "evidence_sha": "069b523644d8c24dbe63fca9fb8581fb9d9d03b23044dc732103a018a0b0c33b"
     },
     "0598050ce88713d960333e4caaa1b99b5ea584dcdfd80838d2b4c7363504d81d": {
-      "evidence_sha": "d11d34cae2604c8b9355929da846e0da04f3cc15ab4d31e91f4805f8ccf2c408"
+      "evidence_sha": "314c47ee80949547ad67d4073089200672134cf03c00c8ad6794089b7a8a7d0c"
     },
     "066b83d6631ad090cbc3e1ab7a0c84981f1bda35e5de095fbc641e61690ab170": {
       "evidence_sha": "db7f4f86bfd03068d08ff7c1dd4076b8a89d2f4a248369b76a2c5bdf3160b920"
@@ -111,6 +111,9 @@
     },
     "07baedb1e10b13dbe2a9e69a7b26774f44061cde6119d35765eb724b77081705": {
       "evidence_sha": "05372cdabe71827d7b7a61cdd7c756539956ab15e958c948060c19e5e59c2522"
+    },
+    "0da10dfde819dabd1fdb9efbb4a36716be4793eb4e59e7725d34148c3ce00c26": {
+      "evidence_sha": "7ce40d6c9fbe72dbcdcf3fc6c243d1545962dfc91e2deafce0e50ed06d85c29d"
     },
     "19936dc259474f9788340087a8c5035fbe87d8f2686434ffb96ca53dd367cca4": {
       "evidence_sha": "61fe8c92d4b15dd84f8e2c934b8f2f91bdf89c5e1f65a3fa0fc78f09925d3988"
@@ -198,6 +201,9 @@
     },
     "55d36ef6201dfabc9d47fb1f4b9444751e673cb77a40a5cdd62978c0fbbe1c90": {
       "evidence_sha": "4b446e259a36ddb5bfa257bf9c92499fe12a4adeca2dc679ee065cae8eab4fbc"
+    },
+    "5721c22f70a499378086a30ff4ed58b9eec7056014a32e2f9945905555d0fa5e": {
+      "evidence_sha": "0668e168710792913888fe0d3be98fa320bd61dde0a6958e8a1ef9e0c8308d85"
     },
     "5f262bb1c6e97ace2ce68f6da5033292328b8066329aadebe1bf9ae61f303d2d": {
       "evidence_sha": "1b3e749b46cd359613a68c002642fdc24ad65f87fc3360db13afb1f129b0c08d"
@@ -298,6 +304,9 @@
     "b126222335629b2448b52c8b0f650b16d41cdf68994357845b3a9798664e380b": {
       "evidence_sha": "4456858c6f4fe83bba679cba44c82ce868ce2be97eb1e65cdf7aacb982766830"
     },
+    "b981dbc9a5c084c2dc81e907e0eb03cbeb897bc0baf48ec7ed59ad8b18c927c4": {
+      "evidence_sha": "312bc349393c3a5bec269100804e648eb14f52d993e30fc0979ade95eaf22067"
+    },
     "c89e305ef1e84fe659eaf5fe29ef0b552eccb8f03b7ef67e94b3ffa57596ba4b": {
       "evidence_sha": "166e4074849dd6e9ffacecdbf2cf69bde5cee89cda5d7f36f98202f4f4350944"
     },
@@ -372,16 +381,18 @@
       "start": "2026-12-17T17:09:07+00:00"
     },
     "mac": {
-      "counts": {},
-      "end": "2026-12-17T11:30:57+00:00",
-      "last_success": "2026-12-17T11:30:57+00:00",
+      "counts": {
+        "cli-lag": 1
+      },
+      "end": "2026-12-18T11:31:08+00:00",
+      "last_success": "2026-12-18T11:31:08+00:00",
       "result": "ok",
-      "run_id": "mac-20261217T113005Z",
-      "start": "2026-12-17T11:30:07+00:00"
+      "run_id": "mac-20261218T113003Z",
+      "start": "2026-12-18T11:30:04+00:00"
     }
   },
   "issues": {
-    "day": "2026-12-17",
+    "day": "2026-12-18",
     "opened": 0,
     "storm_issue": null
   },
@@ -394,7 +405,7 @@
     }
   },
   "ops": {
-    "day": "2026-12-17",
+    "day": "2026-12-18",
     "digest_sent": false,
     "dwell_groups": {},
     "failed": [],
@@ -410,208 +421,208 @@
       "actions_hash": "f1e81bb0d0f6f2a640b6eae3bb9340fdb3405a0a27370f2ad4d8559d38543da9",
       "actions_ok": true,
       "actions_run": "actions-50109937758",
-      "mac_at": "2026-12-17T11:30:07+00:00",
+      "mac_at": "2026-12-18T11:30:04+00:00",
       "mac_hash": "e77e037eddc5633810870b6419e2441b082d3ed253680ee6c759c5b33d44bbc5",
       "mac_ok": true,
-      "mac_run": "mac-20261217T113005Z"
+      "mac_run": "mac-20261218T113003Z"
     },
     "cross-review": {
       "actions_hash": "60e5bcc5010cafd0ee88c46e786f5c95c2b272ef4ea53fa2441592acd1ed6d20",
       "actions_ok": true,
       "actions_run": "actions-50109937758",
-      "mac_at": "2026-12-17T11:30:07+00:00",
+      "mac_at": "2026-12-18T11:30:04+00:00",
       "mac_hash": "60e5bcc5010cafd0ee88c46e786f5c95c2b272ef4ea53fa2441592acd1ed6d20",
       "mac_ok": true,
-      "mac_run": "mac-20261217T113005Z"
+      "mac_run": "mac-20261218T113003Z"
     },
     "ctxd-brief": {
       "actions_hash": "909ff18009858843f073f5c9dec2c4f1b9d78f1d58d9625144250039ca821763",
       "actions_ok": true,
       "actions_run": "actions-50109937758",
-      "mac_at": "2026-12-17T11:30:07+00:00",
+      "mac_at": "2026-12-18T11:30:04+00:00",
       "mac_hash": "909ff18009858843f073f5c9dec2c4f1b9d78f1d58d9625144250039ca821763",
       "mac_ok": true,
-      "mac_run": "mac-20261217T113005Z"
+      "mac_run": "mac-20261218T113003Z"
     },
     "ears-notation": {
       "actions_hash": "2e761887bab04bda3a8a5a667d5ce87507dae50586bcf1e29322e04a47a888ea",
       "actions_ok": true,
       "actions_run": "actions-50109937758",
-      "mac_at": "2026-12-17T11:30:07+00:00",
+      "mac_at": "2026-12-18T11:30:04+00:00",
       "mac_hash": "2e761887bab04bda3a8a5a667d5ce87507dae50586bcf1e29322e04a47a888ea",
       "mac_ok": true,
-      "mac_run": "mac-20261217T113005Z"
+      "mac_run": "mac-20261218T113003Z"
     },
     "ecc-operator": {
       "actions_hash": "d9c2470655a4cdfbf87df76f3a2c143b182f4ef7bf81ad77c758d5addc63078d",
       "actions_ok": true,
       "actions_run": "actions-50109937758",
-      "mac_at": "2026-12-17T11:30:07+00:00",
+      "mac_at": "2026-12-18T11:30:04+00:00",
       "mac_hash": "864d818b937ce12d5b7b7ecaa0f4120606d11feb314c5b088225c735bf335ecd",
       "mac_ok": true,
-      "mac_run": "mac-20261217T113005Z"
+      "mac_run": "mac-20261218T113003Z"
     },
     "new-agent": {
       "actions_hash": "622b91ae0330765bfc2d8ff12ca7ad989e74c1fc197e9105c076aff9d578dbd3",
       "actions_ok": true,
       "actions_run": "actions-50109937758",
-      "mac_at": "2026-12-17T11:30:07+00:00",
+      "mac_at": "2026-12-18T11:30:04+00:00",
       "mac_hash": "622b91ae0330765bfc2d8ff12ca7ad989e74c1fc197e9105c076aff9d578dbd3",
       "mac_ok": true,
-      "mac_run": "mac-20261217T113005Z"
+      "mac_run": "mac-20261218T113003Z"
     },
     "new-mcp": {
       "actions_hash": "15106a19ebdb99517b72d42519ff2f78ad353eb88f26b2727d10bc31009f5239",
       "actions_ok": true,
       "actions_run": "actions-50109937758",
-      "mac_at": "2026-12-17T11:30:07+00:00",
+      "mac_at": "2026-12-18T11:30:04+00:00",
       "mac_hash": "15106a19ebdb99517b72d42519ff2f78ad353eb88f26b2727d10bc31009f5239",
       "mac_ok": true,
-      "mac_run": "mac-20261217T113005Z"
+      "mac_run": "mac-20261218T113003Z"
     },
     "repo-matrix": {
       "actions_hash": "6efd6f7ff9cd35f46fadf58ca07eacf5e56b25e35d3b2b7e42755a9ae488c8ed",
       "actions_ok": true,
       "actions_run": "actions-50109937758",
-      "mac_at": "2026-12-17T11:30:07+00:00",
+      "mac_at": "2026-12-18T11:30:04+00:00",
       "mac_hash": "6efd6f7ff9cd35f46fadf58ca07eacf5e56b25e35d3b2b7e42755a9ae488c8ed",
       "mac_ok": true,
-      "mac_run": "mac-20261217T113005Z"
+      "mac_run": "mac-20261218T113003Z"
     },
     "review-change": {
       "actions_hash": "22349a52b06c4285db851ae827956d4ae3569889b77a55c5972a7c294949252f",
       "actions_ok": true,
       "actions_run": "actions-50109937758",
-      "mac_at": "2026-12-17T11:30:07+00:00",
+      "mac_at": "2026-12-18T11:30:04+00:00",
       "mac_hash": "22349a52b06c4285db851ae827956d4ae3569889b77a55c5972a7c294949252f",
       "mac_ok": true,
-      "mac_run": "mac-20261217T113005Z"
+      "mac_run": "mac-20261218T113003Z"
     },
     "sdd-adopt": {
       "actions_hash": "1284cef960a7b99e60b24fdb83560ca7dea1fb9265a406618e800306286fd3fe",
       "actions_ok": true,
       "actions_run": "actions-50109937758",
-      "mac_at": "2026-12-17T11:30:07+00:00",
+      "mac_at": "2026-12-18T11:30:04+00:00",
       "mac_hash": "5be8739fb9f40e303a1e667a93dfd4217446e2dd0038631273bec3a70350fee6",
       "mac_ok": true,
-      "mac_run": "mac-20261217T113005Z"
+      "mac_run": "mac-20261218T113003Z"
     },
     "sdd-clarify": {
       "actions_hash": "2218dea7d26d4f5506d00d368b08d69841c0e605f3d90ee2df26f4f5e6cb915c",
       "actions_ok": true,
       "actions_run": "actions-50109937758",
-      "mac_at": "2026-12-17T11:30:07+00:00",
+      "mac_at": "2026-12-18T11:30:04+00:00",
       "mac_hash": "2218dea7d26d4f5506d00d368b08d69841c0e605f3d90ee2df26f4f5e6cb915c",
       "mac_ok": true,
-      "mac_run": "mac-20261217T113005Z"
+      "mac_run": "mac-20261218T113003Z"
     },
     "sdd-hld": {
       "actions_hash": "3ee9b934792b3e92877d5a64506c115817b47e1c8014b7b560fae3a05e6ad287",
       "actions_ok": true,
       "actions_run": "actions-50109937758",
-      "mac_at": "2026-12-17T11:30:07+00:00",
+      "mac_at": "2026-12-18T11:30:04+00:00",
       "mac_hash": "3ee9b934792b3e92877d5a64506c115817b47e1c8014b7b560fae3a05e6ad287",
       "mac_ok": true,
-      "mac_run": "mac-20261217T113005Z"
+      "mac_run": "mac-20261218T113003Z"
     },
     "sdd-implement": {
       "actions_hash": "8332d5b94c05b1518bf9cfee4d6dfb774d0b906a235d03f12c12c0b1e91e8738",
       "actions_ok": true,
       "actions_run": "actions-50109937758",
-      "mac_at": "2026-12-17T11:30:07+00:00",
+      "mac_at": "2026-12-18T11:30:04+00:00",
       "mac_hash": "8332d5b94c05b1518bf9cfee4d6dfb774d0b906a235d03f12c12c0b1e91e8738",
       "mac_ok": true,
-      "mac_run": "mac-20261217T113005Z"
+      "mac_run": "mac-20261218T113003Z"
     },
     "sdd-intake": {
       "actions_hash": "78fa60cd5719fa34426d0a622141c3d5ba70656ecf7577dcaf6ab0b7313b8306",
       "actions_ok": true,
       "actions_run": "actions-50109937758",
-      "mac_at": "2026-12-17T11:30:07+00:00",
+      "mac_at": "2026-12-18T11:30:04+00:00",
       "mac_hash": "78fa60cd5719fa34426d0a622141c3d5ba70656ecf7577dcaf6ab0b7313b8306",
       "mac_ok": true,
-      "mac_run": "mac-20261217T113005Z"
+      "mac_run": "mac-20261218T113003Z"
     },
     "sdd-lld": {
       "actions_hash": "3cd43e6eb34c98b7da200e7c6c9a5487db822e6ef6d3f1a5dbad80802f8a1497",
       "actions_ok": true,
       "actions_run": "actions-50109937758",
-      "mac_at": "2026-12-17T11:30:07+00:00",
+      "mac_at": "2026-12-18T11:30:04+00:00",
       "mac_hash": "3cd43e6eb34c98b7da200e7c6c9a5487db822e6ef6d3f1a5dbad80802f8a1497",
       "mac_ok": true,
-      "mac_run": "mac-20261217T113005Z"
+      "mac_run": "mac-20261218T113003Z"
     },
     "sdd-spec": {
       "actions_hash": "b276bf73cf36482bf90db62c2013918677f9cd54cae574f8f23b0868e960f899",
       "actions_ok": true,
       "actions_run": "actions-50109937758",
-      "mac_at": "2026-12-17T11:30:07+00:00",
+      "mac_at": "2026-12-18T11:30:04+00:00",
       "mac_hash": "b276bf73cf36482bf90db62c2013918677f9cd54cae574f8f23b0868e960f899",
       "mac_ok": true,
-      "mac_run": "mac-20261217T113005Z"
+      "mac_run": "mac-20261218T113003Z"
     },
     "sdd-tasks": {
       "actions_hash": "64f53cf5a25ffed3bccc6c0b5d222a89a9538a3fef4694360b68ec809bf6d1f0",
       "actions_ok": true,
       "actions_run": "actions-50109937758",
-      "mac_at": "2026-12-17T11:30:07+00:00",
+      "mac_at": "2026-12-18T11:30:04+00:00",
       "mac_hash": "64f53cf5a25ffed3bccc6c0b5d222a89a9538a3fef4694360b68ec809bf6d1f0",
       "mac_ok": true,
-      "mac_run": "mac-20261217T113005Z"
+      "mac_run": "mac-20261218T113003Z"
     },
     "sdd-triage": {
       "actions_hash": "e1c86cdde374e4eccf05fcb444626a5d644c8b06502d1d9a15996ab6b0299f85",
       "actions_ok": true,
       "actions_run": "actions-50109937758",
-      "mac_at": "2026-12-17T11:30:07+00:00",
+      "mac_at": "2026-12-18T11:30:04+00:00",
       "mac_hash": "e1c86cdde374e4eccf05fcb444626a5d644c8b06502d1d9a15996ab6b0299f85",
       "mac_ok": true,
-      "mac_run": "mac-20261217T113005Z"
+      "mac_run": "mac-20261218T113003Z"
     },
     "sdd-verify": {
       "actions_hash": "55613d881aac7de8aea113e5480478c82d3e28cd0516174f9d2ec3e147103686",
       "actions_ok": true,
       "actions_run": "actions-50109937758",
-      "mac_at": "2026-12-17T11:30:07+00:00",
+      "mac_at": "2026-12-18T11:30:04+00:00",
       "mac_hash": "55613d881aac7de8aea113e5480478c82d3e28cd0516174f9d2ec3e147103686",
       "mac_ok": true,
-      "mac_run": "mac-20261217T113005Z"
+      "mac_run": "mac-20261218T113003Z"
     },
     "security-review": {
       "actions_hash": "a120b3dd10b4200e33d8245bffc1eeb11201e2b2b2787739125280aa8fb5a417",
       "actions_ok": true,
       "actions_run": "actions-50109937758",
-      "mac_at": "2026-12-17T11:30:07+00:00",
+      "mac_at": "2026-12-18T11:30:04+00:00",
       "mac_hash": "a120b3dd10b4200e33d8245bffc1eeb11201e2b2b2787739125280aa8fb5a417",
       "mac_ok": true,
-      "mac_run": "mac-20261217T113005Z"
+      "mac_run": "mac-20261218T113003Z"
     },
     "simplify-change": {
       "actions_hash": "58a084333165893dbe2ce5d7f2636f74f1c6a2c7861b6c9702da74a6302ca199",
       "actions_ok": true,
       "actions_run": "actions-50109937758",
-      "mac_at": "2026-12-17T11:30:07+00:00",
+      "mac_at": "2026-12-18T11:30:04+00:00",
       "mac_hash": "58a084333165893dbe2ce5d7f2636f74f1c6a2c7861b6c9702da74a6302ca199",
       "mac_ok": true,
-      "mac_run": "mac-20261217T113005Z"
+      "mac_run": "mac-20261218T113003Z"
     },
     "verify-change": {
       "actions_hash": "34322773ff96dd0b93f38d9c68d63543620bb5a3b5594b9bc37f5f1e0a5e83af",
       "actions_ok": true,
       "actions_run": "actions-50109937758",
-      "mac_at": "2026-12-17T11:30:07+00:00",
+      "mac_at": "2026-12-18T11:30:04+00:00",
       "mac_hash": "34322773ff96dd0b93f38d9c68d63543620bb5a3b5594b9bc37f5f1e0a5e83af",
       "mac_ok": true,
-      "mac_run": "mac-20261217T113005Z"
+      "mac_run": "mac-20261218T113003Z"
     },
     "zz-canary": {
       "actions_hash": "cd409b6f7228c8669fb8083dd8d81a18188cf3db3ab0f93d2931fd24dd5ef469",
       "actions_ok": false,
       "actions_run": "actions-50109937758",
-      "mac_at": "2026-12-17T11:30:07+00:00",
+      "mac_at": "2026-12-18T11:30:04+00:00",
       "mac_hash": "cd409b6f7228c8669fb8083dd8d81a18188cf3db3ab0f93d2931fd24dd5ef469",
       "mac_ok": true,
-      "mac_run": "mac-20261217T113005Z"
+      "mac_run": "mac-20261218T113003Z"
     }
   },
   "sources": {
@@ -768,33 +779,5 @@
       "sha256": "e5b557ca1a95205504972b0dcf25dcb8f48feadf8b4cfdcd790667bfd72fd220"
     }
   },
-  "upstream_pending": {
-    "0da10dfde819dabd1fdb9efbb4a36716be4793eb4e59e7725d34148c3ce00c26": {
-      "evidence": "--- openai-models-deprecations (stored)\n+++ openai-models-deprecations (fetched)\n@@ -39,4 +39,5 @@\n | Shutdown date | Affected model or feature | Listed replacement | Notice date |\n | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ------------ |\n+| **Dec 15, 2026** | Self-serve fine-tuning API and dashboard | [Use existing models and manage checkpoint access](#update-to-openais-self-serve-fine-tuning) | May 7, 2026 |\n[line withheld by scrub: high-entropy]\n | **Dec 11, 2026** | `gpt-5-mini`, `gpt-5-mini-2025-08-07` | `gpt-6.1-terra` | Jun 11, 2026 |",
-      "file": null,
-      "fix": null,
-      "kind": "upstream-change",
-      "line": null,
-      "skill": "openai-models-deprecations",
-      "subject": "openai-models-deprecations:e5b557ca1a95205504972b0dcf25dcb8f48feadf8b4cfdcd790667bfd72fd220"
-    },
-    "5721c22f70a499378086a30ff4ed58b9eec7056014a32e2f9945905555d0fa5e": {
-      "evidence": "--- claude-code-releases-npm (stored)\n+++ claude-code-releases-npm (fetched)\n@@ -1 +1 @@\n-latest: 2.1.350\n+latest: 2.1.351",
-      "file": null,
-      "fix": null,
-      "kind": "upstream-change",
-      "line": null,
-      "skill": "claude-code-releases-npm",
-      "subject": "claude-code-releases-npm:a71e6f03896f457367be9f9bea2921739c30dc5e0d5d9ef90cf7012b6d881abc"
-    },
-    "b981dbc9a5c084c2dc81e907e0eb03cbeb897bc0baf48ec7ed59ad8b18c927c4": {
-      "evidence": "--- claude-code-releases-github (stored)\n+++ claude-code-releases-github (fetched)\n@@ -1,2 +1,4 @@\n+v2.1.351 2026-12-16\n+\n v2.1.350 2026-12-16\n \n@@ -157,29 +159,2 @@\n   - Self-hosted runner: Changed how HTTP hooks are sent with `--proxy-authorization-*` and the Bash sandbox on; list each hook's host in `sandbox.network.allowedDomains`\n   - [VSCode] Fixed dictation tools and Shift+Insert inserting nothing into Claude Code in the integrated terminal on Windows\n-\n-v2.1.337 2026-12-04\n-  - Added `/plugin install <git address>` in the terminal: type or paste a `git@`, `https://` or `owner/repo` address to install a plugin and use it right away\n-  - Added \"Run in background\" for a running skill in Desktop, cloud and Remote Control sessions, except on third-party providers; `background: false` in its frontmatter keeps it in the conversation\n-  - Self-hosted runner: Fixed a resumed session getting no branch when git refuses its pushed branch under `--push-outcome-on-release`, unless the local branch has unpushed commits\n-  - Fixed launches stopping when `--allowedTools` or `--tools` held an old tool name or a bare `*`, and the resume command printed at exit being refused for some lists (regression in 2.1.333)\n-  - Fixed Claude Code refusing to send emails, messages and calendar invites through MCP tools when they included your email address and a link to the SEC's website\n-  - Fixed `/plugin help` closing without leaving its list of commands on screen\n-  - Fixed `/plugin tag` hanging on \"Preparing the tag…\" after an unexpected error, and drawing parts of its report as Markdown\n-  - Fixed Enable, Disable and Clear authentication in `/mcp` and `/plugin` going wrong when the MCP server had changed since the screen was drawn\n-  - Fixed `/desktop` exiting and losing the conversation when transcript saving is off; it also names the launch flags that Claude Desktop won't use\n-  - Fixed the `/plugin` usage page leaving out a plugin's skills: it now lists them and counts their context cost as the skill listing does\n-  - Fixed skills from MCP servers (beta) disappearing when the server rate-limited a second request for them at startup\n-  - Fixed the Artifact tool's login error behind an LLM gateway telling people to unset the credential their session needs\n-  - Fixed Ctrl+R starting a prompt history search behind an open slash-command screen while Claude is working, outside fullscreen mode\n-  - Fixed `--model default` failing on Amazon Bedrock (Mantle) in headless runs when the newest Opus model is not enabled\n-  - Fixed `/plugin` not telling you when turning off computer use could not be saved\n-  - Fixed removing a marketplace in `/plugin` turning off its plugins when the removal was refused, or uninstalling a plugin that the confirmation didn't list\n-  - Improved detection of streamed replies damaged on the way, so fewer tool calls run on incomplete input\n-  - Improved MCP tool calls after compaction on third-party providers or with telemetry or feature flags turned off: Claude now knows which tools it had loaded and can load them again\n-  - Improved plugins installed by `claude plugin install` in another terminal or by a SessionStart hook: an open session can now load them without `/reload-plugins`\n-  - Self-hosted runner: Changed a session re-opened with nothing to run to be released at `--release-idle-session-min` if that is sooner; a `ready_idle_sessions` metric counts such sessions\n-  - Changed `claude plugin configure`, `claude plugin install --config` and `/plugin install` to refuse options for a plugin that your organization blocks\n-  - [VSCode] Fixed many cases of permission cards, the message box, diff icons and dialogs such as MCP servers and Manage plugins ignoring a key or a click\n-  - [VSCode] Fixed parts of the panel missing in some sessions, mostly in the new look: tool rows, link tooltips, a stopped command's output and background agents' steps\n-  - [VSCode] Improved the new look: the sessions view follows VS Code's own lists with New session and New group in its title bar, and most tool text opens in an editor only from \"Open in editor\"\n-  - [VSCode] Changed plugin installs to ask only for required options that have no default, with no restart banner after saving them",
-      "file": null,
-      "fix": null,
-      "kind": "upstream-change",
-      "line": null,
-      "skill": "claude-code-releases-github",
-      "subject": "claude-code-releases-github:e65cd314b3ee772812cebcaeb089cb1949274681f4101740016673529b87d8d7"
-    }
-  }
+  "upstream_pending": {}
 }
