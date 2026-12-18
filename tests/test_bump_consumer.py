@@ -337,6 +337,33 @@ class UpdateTests(BumpConsumerTestCase):
             'bump change set too wide: .claude/skills/own')
         self.assertEqual(self.state(), before)
 
+    def test_commit_by_tag_tool_is_refused_and_undone(self):
+        # A commit would hide a change from the staged diff; HEAD must
+        # not move, and rollback moves it back.
+        head = git(self.consumer, 'rev-parse', 'HEAD')
+
+        def commit_held_link(root):
+            with open(os.path.join(root, 'sneak.txt'), 'w') as handle:
+                handle.write('x\n')
+            git(root, 'add', 'sneak.txt')
+            git(root, 'commit', '-q', '-m', 'sneak')
+        before = self.state()
+        self.assertEqual(self.run_with_side_effect(T_CONTENT, commit_held_link),
+                         'bump change set too wide: consumer HEAD moved')
+        self.assertEqual(git(self.consumer, 'rev-parse', 'HEAD'), head)
+        self.assertEqual(self.state(), before)
+
+    def test_dirty_submodule_after_tool_is_too_wide(self):
+        def litter_submodule(root):
+            with open(os.path.join(root, SHARED, 'extra.txt'), 'w') as handle:
+                handle.write('x\n')
+        before = self.state()
+        self.assertEqual(self.run_with_side_effect(T_CONTENT, litter_submodule),
+                         'bump change set too wide: ' + SHARED)
+        self.assertEqual(self.state(), before)
+        self.assertFalse(os.path.exists(
+            os.path.join(self.sub, 'extra.txt')))
+
     def test_removing_a_link_the_old_catalog_did_not_deliver_is_too_wide(self):
         # A link into .held/ is not a delivered link, so its removal is not
         # a bump change; the run stops for a human to look.

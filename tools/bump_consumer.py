@@ -167,8 +167,27 @@ def staged_entries(root):
     return entries
 
 
-def verify(root, new_commit, names, old_names):
-    """INV-8 change-set guard; returns the sorted staged paths."""
+def head_state(cwd):
+    """(commit, symbolic ref or None) of HEAD."""
+    commit = git(cwd, 'rev-parse', '--verify', '-q', 'HEAD').stdout.strip()
+    ref = git(cwd, 'symbolic-ref', '-q', 'HEAD', check=False)
+    return commit, (ref.stdout.strip() if ref.returncode == 0 else None)
+
+
+def verify(root, start, old_commit, new_commit, names, old_names):
+    """INV-8 change-set guard; returns the sorted staged paths.
+
+    `start` is the consumer's HEAD state before the run: the tag's tool may
+    not commit, switch branches or leave the submodule anywhere but clean
+    and detached at the tag's commit.
+    """
+    if head_state(root) != start:
+        raise BumpError('bump change set too wide: consumer HEAD moved')
+    sub = os.path.join(root, SHARED)
+    if (head_state(sub) != (new_commit, None)
+            or git(sub, 'status', '--porcelain', '--untracked-files=all',
+                   '--ignore-submodules=none').stdout):
+        raise BumpError('bump change set too wide: ' + SHARED)
     for path in changed_paths(root):
         if path != SHARED and not path.startswith(LINKS + '/'):
             raise BumpError('bump change set too wide: ' + path)
@@ -200,6 +219,8 @@ def verify(root, new_commit, names, old_names):
     for path in changed_paths(root):
         if path not in paths:
             raise BumpError('bump change set too wide: ' + path)
+    if new_commit != old_commit and SHARED not in paths:
+        raise BumpError('bump change set too wide: ' + SHARED)
     return sorted(paths)
 
 
@@ -229,41 +250,54 @@ class Rollback:
     """Puts the consumer back as the clean HEAD it was before the run.
 
     `update()` starts only from a tree with no staged, unstaged or untracked
-    change, so restoring the whole tree to HEAD and removing every untracked
-    file undoes anything the run (including the tag's tool) wrote, and
-    touches nothing the consumer had before. Ignored files are left alone.
+    change, so moving HEAD back to the starting commit and branch, restoring
+    the whole tree and removing every untracked file undoes anything the run
+    (including the tag's tool) wrote, and touches nothing the consumer had
+    before. Ignored files are left alone.
     """
 
     def __init__(self, root, old_commit):
         self.root = root
         self.sub = os.path.join(root, SHARED)
         self.old_commit = old_commit
-        head = git(self.sub, 'symbolic-ref', '-q', 'HEAD', check=False)
-        self.branch = head.stdout.strip() if head.returncode == 0 else None
+        self.start = head_state(root)
+        self.sub_start = head_state(self.sub)
 
     def __call__(self):
-        """Restore, then return True only if the consumer is clean at the
-        old gitlink commit with no leftover fetch ref."""
-        root = self.root
-        git(root, 'reset', '-q', '--hard', 'HEAD', check=False)
-        git(root, 'clean', '-fdq', check=False)
-        if self.branch:
-            git(self.sub, 'checkout', '-q', '--force',
-                self.branch[len('refs/heads/'):], check=False)
-        else:
-            git(self.sub, 'checkout', '-q', '--force', '--detach',
-                self.old_commit, check=False)
-        git(self.sub, 'clean', '-fdq', check=False)
-        git(self.sub, 'update-ref', '-d', 'refs/bump-consumer/tag',
-            check=False)
+        """Restore; True only if the consumer is clean at its starting HEAD,
+        the submodule at the old gitlink commit, with no leftover fetch ref.
+        Never raises."""
         try:
-            head = git(self.sub, 'rev-parse', 'HEAD').stdout.strip()
-            leftover = git(self.sub, 'for-each-ref',
-                           'refs/bump-consumer').stdout.strip()
-            return (head == self.old_commit and not leftover
-                    and not changed_paths(root))
-        except BumpError:
+            return self._restore()
+        except Exception:
             return False
+
+    def _restore(self):
+        root, sub = self.root, self.sub
+        commit, ref = self.start
+        if ref and head_state(root)[1] != ref:
+            git(root, 'checkout', '-q', '--force', ref[len('refs/heads/'):],
+                check=False)
+        elif not ref:
+            git(root, 'checkout', '-q', '--force', '--detach', commit,
+                check=False)
+        git(root, 'reset', '-q', '--hard', commit, check=False)
+        git(root, 'clean', '-fdq', check=False)
+        sub_ref = self.sub_start[1]
+        if sub_ref:
+            git(sub, 'checkout', '-q', '--force', sub_ref[len('refs/heads/'):],
+                check=False)
+        else:
+            git(sub, 'checkout', '-q', '--force', '--detach',
+                self.old_commit, check=False)
+        git(sub, 'clean', '-fdq', check=False)
+        git(sub, 'update-ref', '-d', 'refs/bump-consumer/tag', check=False)
+        leftover = git(sub, 'for-each-ref', 'refs/bump-consumer').stdout
+        return (head_state(root) == self.start
+                and head_state(sub) == self.sub_start
+                and self.sub_start[0] == self.old_commit
+                and not leftover.strip()
+                and not changed_paths(root))
 
 
 def update(consumer_dir, tag, catalog_url=CATALOG_URL, dry_run=False,
@@ -308,11 +342,18 @@ def update(consumer_dir, tag, catalog_url=CATALOG_URL, dry_run=False,
         run_link_consumer(root)
         run_link_consumer(root, '--check')
         git(root, 'add', '-A', '--', SHARED, LINKS)
-        paths = verify(root, new_commit, names, old_names)
-    except BumpError as error:
-        if not rollback():
-            raise BumpError(str(error) + ROLLBACK_FAILED)
-        raise
+        paths = verify(root, rollback.start, old_commit, new_commit, names,
+                       old_names)
+    except Exception as error:
+        restored = rollback()
+        if isinstance(error, BumpError):
+            if restored:
+                raise
+            message = str(error)
+        else:
+            message = 'error: ' + (getattr(error, 'strerror', None)
+                                   or type(error).__name__)
+        raise BumpError(message + ('' if restored else ROLLBACK_FAILED))
     except BaseException:
         rollback()
         raise
