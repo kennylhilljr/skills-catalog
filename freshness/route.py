@@ -74,6 +74,7 @@ _HINTS = {
     'cli-lag': 'update the host CLI',
     'held-drift': 'sync the held mirror from its source',
     'past-max-age': 're-review the skill and advance `catalog-last-verified`',
+    'eval-regression': 'find why the skill fires or behaves worse than at its last passing eval run',
 }
 
 
@@ -354,6 +355,29 @@ def _skill_issue(finding, root):
             'title': _title('freshness: %s: ' % kind, finding.get('subject') or '')}
 
 
+def _eval_issue(finding):
+    """An iwb-ready issue for one eval regression of one skill on one CLI (EVL-5, DESIGN 7.5)."""
+    skill = finding.get('skill') or ''
+    cli = (finding.get('subject') or '').rpartition(':')[2]
+    body = '\n\n'.join([
+        '## What happened\n\nThe evals of skill `%s` on `%s` regressed against its last passing run '
+        '(EVL-5): the positive fire rate dropped by more than 25 points, a negative prompt fired it in more '
+        'than 1 of 3 runs, or an execution case failed 2 of 3 runs; or it fires on fewer than half of its '
+        'positive prompt runs (flag `below-pass-bar`). Compare the CLI versions and models of '
+        'the two runs: a router change shows up as exactly this.' % (skill, cli),
+        '## Evidence\n\n' + (finding.get('evidence') or 'none'),
+        '## What to change\n\nIf the description or body of `%s` no longer matches what the prompts ask, '
+        'rewrite it (a description rewrite bumps the skill version). If a negative prompt fires it, narrow '
+        'the description against the nearby skill. If the CLI or model changed and the skill is right, a '
+        'no-code answer that says so is acceptable.' % skill,
+        '## Files\n\n- `skills/%s/SKILL.md`\n- `skills/%s/evals.json`' % (skill, skill),
+        '## Acceptance\n\nThe next Mac eval run of `%s` on `%s` records no flag. One case can be re-run with '
+        '`python3 -m freshness.evals.execute --cli %s --skill %s --case <id>`.' % (skill, cli, cli, skill),
+    ])
+    return {'finding': finding, 'as': 'issue', 'labels': [LABEL_FRESHNESS], 'files': {}, 'body': body,
+            'title': _title('freshness: eval-regression: ', finding.get('subject') or '')}
+
+
 def _upstream_issue(finding, classification, unclassified_reason):
     if classification is None:
         affected = ('Not classified: %s. Check the diff against the skills by hand.'
@@ -434,6 +458,8 @@ def _route(finding, root, models, classification, unclassified_reason, today):
     if finding['kind'] == 'upstream-change':
         item = _schema_pr(finding, root)
         return item or _upstream_issue(finding, classification, unclassified_reason)
+    if finding['kind'] == 'eval-regression':
+        return _eval_issue(finding)
     if not is_held(finding, root):
         built = _skill_pr(finding, root, models, _today(today))
         if built is not None:

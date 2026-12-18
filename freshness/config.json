@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "milestone": "M5",
+  "milestone": "M6",
   "pipeline_proven": false,
   "advance_policy": "at-max-age",
   "description_collision_threshold": 0.5,

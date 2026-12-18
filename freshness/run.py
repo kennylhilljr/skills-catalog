@@ -12,7 +12,14 @@ what), 4.1 (workflow rules) and 5 (bot credentials).
   canary verification (part 8). It only opens issues and PRs.
 - `--half mac` runs from launchd on the Mac: the CLI checks and held drift
   (part 4), the `claude -p` classifier for upstream changes the rules could
-  not place (part 5), the Actions heartbeat, and every ops message (part 7).
+  not place (part 5), the Actions heartbeat, every ops message (part 7) and,
+  after routing, the eval step (M6 part 6, `freshness/evals/nightly.py`):
+  the due skills' evals with the `zz-canary` first on both CLIs (EVL-10),
+  one `freshness` issue per skill and CLI that regressed (EVL-5), and the
+  scores in `state["evals"]`. From milestone M6 a skill advances
+  `catalog-last-verified` only when its latest evals passed on the current
+  CLIs (FRS-9): the Mac half records `results[skill]["evals_ok"]` and the
+  Actions half passes `evals_required=True` to `age.advance_actions`.
 - Both halves route their findings (part 5), plan alerts (part 1), apply
   the actions through part 5's writer, and write a heartbeat (FRS-16) to
   `state.heartbeats[half]` on the PR-less `freshness-state` branch. Each half
@@ -66,6 +73,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.parse
@@ -86,6 +94,9 @@ from . import notify
 from . import route as rmod
 from . import state as smod
 from . import upstream
+from .evals import execute as emod
+from .evals import nightly
+from .evals import schedule as esched
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONFIG_PATH = os.path.join(ROOT, 'freshness', 'config.json')
@@ -494,7 +505,7 @@ class Deps:
 
     def __init__(self, github, clock, fetch_link=None, fetch_text=None, fetch_npm=None, cli_run=None,
                  classifier=None, notify_run=None, attention_fn=None, local_config=None, excluded=(),
-                 private_names=None, out=None, run_id=None, sleep=None):
+                 private_names=None, out=None, run_id=None, sleep=None, evals=None):
         self.github = github
         self.clock = clock
         self.fetch_link = fetch_link
@@ -514,6 +525,37 @@ class Deps:
         self.run_id = run_id
         # Waits between state-write retries; None (tests) does not wait.
         self.sleep = sleep
+        # The Mac half's eval access (`EvalDeps`); None runs no eval step.
+        self.evals = evals
+
+
+class EvalDeps:
+    """The Mac half's real eval access: part 4's executor, part 5's blocker, the grader.
+
+    `versions()` reads `--version` of each CLI on iwb's PATH (EVL-16) and
+    starts no session; `run_case` starts one (part 4); `blocker(now, state,
+    cli)` is part 5's `blocker` with the tracked and local config.
+    """
+
+    def __init__(self, path, models, config, local_config, grade_call=None):
+        self.path = path
+        self.models = models
+        self.config = config
+        self.local_config = local_config
+        self.grade_call = grade_call
+
+    def versions(self):
+        out = {}
+        for cli in nightly.CLIS:
+            binary = emod.resolve_binary(cli, self.path)
+            out[cli] = emod.cli_version(binary, emod.child_env(self.path), tempfile.gettempdir())
+        return out
+
+    def run_case(self, cli, case, root):
+        return emod.run_case(cli, case, root, self.models[cli], self.path)
+
+    def blocker(self, now, state, cli):
+        return esched.blocker(now, state, cli, self.config, self.local_config)
 
 
 def _utcnow():
@@ -542,13 +584,18 @@ def default_deps(half, dry_run, environ=None, clock=_utcnow):
     else:
         run_id = 'mac-' + now.strftime('%Y%m%dT%H%M%SZ')
     path = local.get('path') or None
+    evals = None
+    if half == 'mac':
+        config = load_config()
+        evals = EvalDeps(path, emod.eval_models(config), config, local,
+                         grade_call=None if dry_run else make_classifier(path))
     return Deps(
         github=github, clock=clock, fetch_link=fetch_link, fetch_text=make_fetch_text(token),
         fetch_npm=fetch_npm, cli_run=cli_checks.make_run(path) if half == 'mac' else None,
         classifier=None if (dry_run or half != 'mac') else make_classifier(path),
         notify_run=make_notify_run(path), attention_fn=None, local_config=local, excluded=read_excluded(),
         private_names=private_names_from_env(environ) if half == 'actions' else read_private_names(),
-        run_id=run_id, sleep=time.sleep)
+        run_id=run_id, sleep=time.sleep, evals=evals)
 
 
 # ---------------------------------------------------------------------------
@@ -846,6 +893,58 @@ class Run:
         self.checked_skills = per_skill
         self.checked_hashes = hashes
 
+    # -- evals: Mac half (EVL-5, EVL-10, FRS-9) -----------------------------
+
+    def evals_required(self):
+        """True from milestone M6: `catalog-last-verified` also needs passing evals (FRS-9)."""
+        return dwell.MILESTONES.index(self.config['milestone']) >= dwell.MILESTONES.index('M6')
+
+    def _eval_skills(self):
+        """`{name: (folder, content hash)}` of the delivered skills with an evals.json."""
+        hashes = getattr(self, 'checked_hashes', {}) or {}
+        out = {}
+        for section, name, folder in self._skills():
+            if section != 'skills' or name in self.excluded:
+                continue
+            if os.path.isfile(os.path.join(folder, 'evals.json')):
+                out[name] = (folder, hashes.get(name))
+        return out
+
+    def mac_evals(self):
+        """Run the due skills' evals (part 4 and 5), score them and flag regressions (EVL-5, EVL-10).
+
+        Regressions are routed and planned like any finding; the canary and
+        queue alerts join this run's alerts. A dry run plans the sessions
+        and starts none.
+        """
+        ev = self.deps.evals
+        if ev is None:
+            self._print('evals: no eval access configured; no eval step')
+            return
+        self.calls.append('evals')
+        self.eval_models = emod.eval_models(self.config)
+        self.eval_versions = ev.versions()
+        clock = lambda: smod.require_utc(self.deps.clock())  # noqa: E731
+        step = nightly.EvalStep(
+            self.state, self._eval_skills(), self.eval_versions, self.eval_models,
+            run_case=lambda cli, case: ev.run_case(cli, case, self.root), grade_call=ev.grade_call,
+            blocker=lambda cli: ev.blocker(clock(), self.state, cli), clock=clock, run_id=self.deps.run_id,
+            canary_folder=os.path.join(self.root, '.held', nightly.CANARY),
+            upstream_hits=self.upstream_hits, dry_run=self.dry_run, out=self._print)
+        try:
+            step.run()
+        finally:
+            self.findings += step.findings
+            self.alerts += step.alerts
+            self.alerts += esched.queue_alerts(self.state, self.now)
+            for error in step.errors:
+                self._fail('evals', error)
+            self.eval_step = step
+        routed = [rmod.route(found, self.root, checks.load_models(), today=self.now.date(), excluded=self.excluded)
+                  for found in step.findings]
+        routed = [item for item in routed if item is not None]
+        self.actions += amod.plan_findings(routed, self._open(), self.state, self.deps.private_names)
+
     # -- dwell and heartbeats (FRS-16, FRS-17) -----------------------------
 
     def watch_other_half(self):
@@ -1028,6 +1127,8 @@ class Run:
             reason = None if verdict is not None else cmod.unclassified_reason(self.state, self.deps.classifier,
                                                                               today)
             out.append(rmod.route(found, self.root, models, verdict, reason, today, self.excluded))
+            for name in (verdict or {}).get('affects') or ():
+                self.upstream_hits.setdefault(name, []).append(fp)  # an eval trigger (EVL-12)
             if not self.dry_run:
                 del pending[fp]
         return out
@@ -1052,7 +1153,8 @@ class Run:
             for entry in results.values():
                 entry[prefix + 'ok'] = False
             return
-        failing = {f['skill'] for f in self.findings if f['kind'] != 'past-max-age'}
+        # An eval regression gates `evals_ok`, not the Mac half's static result.
+        failing = {f['skill'] for f in self.findings if f['kind'] not in ('past-max-age', nightly.KIND_REGRESSION)}
         names = set(self.checked_skills)
         hashes = getattr(self, 'checked_hashes', {})
         for name in list(results):
@@ -1066,6 +1168,11 @@ class Run:
             else:
                 entry.update(mac_run=self.deps.run_id, mac_ok=ok, mac_at=smod.iso(self.now),
                              mac_hash=hashes.get(name))
+                if self.evals_required():
+                    # FRS-9 from M6: the latest evals passed for this content on the current CLIs.
+                    versions = getattr(self, 'eval_versions', None) or {}
+                    entry['evals_ok'] = bool(versions) and nightly.evals_ok(
+                        self.state, name, hashes.get(name), versions, getattr(self, 'eval_models', None) or {})
 
     def age_actions(self):
         stale = age.read_stale(self.root)
@@ -1080,7 +1187,8 @@ class Run:
         # Applied only after every other action landed (FRS-9: a failed run advances nothing).
         self.advance = self.guard_prs(age.advance_actions(
             results, self.now.date(), self.config['advance_policy'], now=self.now, root=self.root,
-            skills=self.age_skills, open_items=self._open(), excluded=self.excluded))
+            skills=self.age_skills, open_items=self._open(), excluded=self.excluded,
+            evals_required=self.evals_required()))
 
     # -- alerts, apply, announce --------------------------------------------
 
@@ -1124,10 +1232,23 @@ class Run:
         try:
             planned, self.state = amod.plan_alerts(
                 self.alerts, self._open(prs=False), self._closed_issues(), self.state, self.deps.run_id,
-                self.now, scope=SCOPE[self.half], announce=(self.half == 'mac'), fold=fold)
+                self.now, scope=self.alert_scope(), announce=(self.half == 'mac'), fold=fold)
         finally:
             amod.ISSUES_PER_DAY = previous
         self.actions += planned
+
+    def alert_scope(self):
+        """The alert kinds this run checked, so only those can count as clean (FRS-27).
+
+        The Mac half checks the eval queue whenever its eval step ran, and the
+        eval canary only on a run where it ran and fired on both CLIs.
+        """
+        scope = SCOPE[self.half]
+        if self.half == 'mac' and self.eval_step is not None:
+            scope += (esched.ALERT_KIND,)
+            if self.eval_step.canary_clean():
+                scope += (nightly.KIND_CANARY,)
+        return scope
 
     def _plan_alerts_ok(self):
         self.plan_alerts()
@@ -1318,6 +1439,10 @@ class Run:
         self.rereview = []
         self.skip_writes = False
         self.advance = []
+        self.upstream_hits = {}
+        self.eval_step = None
+        self.eval_versions = {}
+        self.eval_models = {}
         if not self.deps.private_list_ok:
             # Once per run, PR or not, so a missing list is visible (FRS-30).
             self._print(PRIVATE_LIST_NOTICE[self.half])
@@ -1346,6 +1471,8 @@ class Run:
         before = len(self.errors)
         if not self.skip_writes:
             self._step('route', self.route_findings)
+            if self.half == 'mac':
+                self._step('evals', self.mac_evals)
             if self.half == 'actions' and not self.failed:
                 # FRS-9: a run that failed (a broken check, the canary) advances nothing.
                 self._step('age actions', self.age_actions)
