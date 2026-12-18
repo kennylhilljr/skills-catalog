@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "skills/<name>/evals.json (SPEC EVL-1, DESIGN 7.3)",
+  "description": "Behavioral eval cases for one skill. tools/lint.py validates this subset of JSON Schema (type, const, required, properties, additionalProperties, items, minItems, minLength, maxLength, pattern, uniqueItems) and adds two checks a schema cannot express: every id is unique within the file, and a fixture other than \"none\" is a folder that exists at evals/<fixture> in the skill folder.",
+  "type": "object",
+  "required": ["version", "positive", "negative", "execution"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "positive": {
+      "description": "Prompts the skill must fire on.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "prompt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "pattern": "^p[0-9]+$"},
+          "prompt": {"$ref": "#/$defs/prompt"}
+        }
+      }
+    },
+    "negative": {
+      "description": "Adjacent prompts the skill must not fire on.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "prompt", "near"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "pattern": "^n[0-9]+$"},
+          "prompt": {"$ref": "#/$defs/prompt"},
+          "near": {
+            "description": "The other skill or topic this prompt is close to.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        }
+      }
+    },
+    "execution": {
+      "description": "Cases run in a throwaway repo and graded from the transcript.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "prompt", "fixture", "network", "expectations"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "pattern": "^e[0-9]+$"},
+          "prompt": {"$ref": "#/$defs/prompt"},
+          "fixture": {
+            "description": "A folder name under evals/ in the skill folder (one level, no slashes), or none.",
+            "type": "string",
+            "pattern": "^(none|[A-Za-z0-9_][A-Za-z0-9_-]*)$"
+          },
+          "network": {
+            "description": "Hosts the case may reach (EVL-11). Empty means none.",
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "maxLength": 253,
+              "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$"
+            }
+          },
+          "expectations": {
+            "description": "Statements a grader checks against the transcript.",
+            "type": "array",
+            "items": {"type": "string", "minLength": 1, "maxLength": 2000}
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "prompt": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    }
+  }
+}
