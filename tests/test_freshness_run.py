@@ -1306,6 +1306,143 @@ class CredentialTests(unittest.TestCase):
         self.assertEqual(calls[1][2]['permissions'],
                          {'contents': 'write', 'issues': 'write', 'pull_requests': 'write'})
 
+    def test_mint_reports_the_token_expiry(self):
+        def api(method, path, bearer, body=None):
+            if path == '/app':
+                return 200, {'slug': 'skills-freshness'}
+            return 201, {'token': 'minted', 'expires_at': '2026-12-19T12:37:09Z'}
+        config = {'keychain_service': 'svc', 'app_id': '42', 'installation_id': '7'}
+        token, login, expires = runmod.mint_installation_token_expiring(
+            config, NOW, key_reader=lambda s: self.KEY, sign=lambda k, d: b'sig', api=api)
+        self.assertEqual((token, login), ('minted', BOT))
+        self.assertEqual(expires, datetime.datetime(2026, 12, 19, 12, 37, 9, tzinfo=datetime.timezone.utc))
+
+        def api_no_expiry(method, path, bearer, body=None):
+            return (200, {'slug': 'skills-freshness'}) if path == '/app' else (201, {'token': 'minted'})
+        _, _, expires = runmod.mint_installation_token_expiring(
+            config, NOW, key_reader=lambda s: self.KEY, sign=lambda k, d: b'sig', api=api_no_expiry)
+        self.assertEqual(expires, NOW + datetime.timedelta(seconds=runmod.TOKEN_FALLBACK_LIFETIME))
+
+    def _source(self, start, mint):
+        clock = {'now': start}
+        source = runmod.RenewingToken(mint, lambda: clock['now'], 'tok-1', start + datetime.timedelta(hours=1))
+        return source, clock
+
+    def test_a_run_longer_than_the_token_lifetime_still_writes_state(self):
+        """Regression: the first eval night ran two hours and its state write got 401 Bad credentials."""
+        start = NOW
+        minted = []
+
+        def mint(at):
+            minted.append(at)
+            return 'tok-%d' % (len(minted) + 1), at + datetime.timedelta(hours=1)
+        source, clock = self._source(start, mint)
+        github_side = {'valid': {'tok-1'}}
+        sent = []
+
+        def make(token_source):
+            def transport(method, path, body):
+                token = token_source()
+                sent.append(token)
+                return (200, {}) if token in github_side['valid'] else (401, None)
+            return transport
+        transport = runmod.renewing_transport(source, make=make)
+        self.assertEqual(transport('GET', '/x', None)[0], 200)
+        self.assertEqual(minted, [])
+        # Two hours later GitHub no longer accepts tok-1 (it expired after one).
+        clock['now'] = start + datetime.timedelta(hours=2)
+        github_side['valid'] = {'tok-2'}
+        self.assertEqual(transport('PATCH', '/git/refs/heads/freshness-state', {'sha': 'x'})[0], 200)
+        self.assertEqual(sent[-1], 'tok-2')
+        self.assertEqual(len(minted), 1)
+
+    def test_the_token_is_renewed_before_it_expires(self):
+        minted = []
+
+        def mint(at):
+            minted.append(at)
+            return 'tok-2', at + datetime.timedelta(hours=1)
+        source, clock = self._source(NOW, mint)
+        clock['now'] = NOW + datetime.timedelta(minutes=49)
+        self.assertEqual(source(), 'tok-1')
+        clock['now'] = NOW + datetime.timedelta(minutes=51)
+        self.assertEqual(source(), 'tok-2')
+        self.assertEqual(source(), 'tok-2')
+        self.assertEqual(len(minted), 1)
+        self.assertEqual(source.issued(), ['tok-1', 'tok-2'])
+
+    def test_a_401_is_retried_once_with_a_new_token(self):
+        source, _ = self._source(NOW, lambda at: ('tok-2', at + datetime.timedelta(hours=1)))
+        sent = []
+
+        def make(token_source):
+            def transport(method, path, body):
+                sent.append(token_source())
+                return 401, None
+            return transport
+        status, _ = runmod.renewing_transport(source, make=make)('GET', '/x', None)
+        self.assertEqual(status, 401)
+        self.assertEqual(sent, ['tok-1', 'tok-2'])
+
+    def test_a_failed_renewal_keeps_a_valid_token_and_raises_after_expiry(self):
+        def mint(at):
+            raise runmod.RunError('installation token request failed (status 502)')
+        source, clock = self._source(NOW, mint)
+        clock['now'] = NOW + datetime.timedelta(minutes=55)
+        self.assertEqual(source(), 'tok-1')
+        clock['now'] = NOW + datetime.timedelta(minutes=61)
+        with self.assertRaises(ghmod.GitHubError) as caught:
+            source()
+        self.assertNotIn('tok-1', str(caught.exception))
+
+    def test_the_live_mac_half_wires_the_renewing_token(self):
+        """`default_deps` gives the Mac half's GitHub a transport that re-mints, not one fixed token."""
+        clock = {'now': NOW}
+        mints = []
+
+        def mint(config, at):
+            mints.append(at)
+            return 'tok-%d' % len(mints), BOT, at + datetime.timedelta(hours=1)
+        sent = []
+
+        def urlopen(request, timeout):
+            sent.append(request.get_header('Authorization'))
+            if request.get_header('Authorization') != 'Bearer tok-%d' % len(mints):
+                raise runmod.urllib.error.HTTPError(request.full_url, 401, 'Bad credentials', {}, io.BytesIO(b''))
+            return contextlib.nullcontext(mock.Mock(status=200, read=lambda: b'{"object": {"sha": "s"}}'))
+        with mock.patch.object(runmod, 'read_excluded', return_value=set()), \
+                mock.patch.object(runmod, 'load_local_config', return_value={}), \
+                mock.patch.object(runmod, 'read_private_names', return_value=()), \
+                mock.patch.object(runmod, 'load_config', return_value={}), \
+                mock.patch.object(runmod.emod, 'eval_models', return_value={}), \
+                mock.patch.object(runmod, 'mint_installation_token_expiring', side_effect=mint), \
+                mock.patch('urllib.request.urlopen', side_effect=urlopen):
+            deps = runmod.default_deps('mac', dry_run=False, environ={}, clock=lambda: clock['now'])
+            self.assertEqual(deps.github.bot_login, BOT)
+            deps.github._transport('GET', '/repos/o/r/git/ref/heads/freshness-state', None)
+            clock['now'] = NOW + datetime.timedelta(hours=2)
+            status, _ = deps.github._transport('PATCH', '/repos/o/r/git/refs/heads/freshness-state', {'sha': 's'})
+        self.assertEqual(status, 200)
+        self.assertEqual(sent, ['Bearer tok-1', 'Bearer tok-2'])
+
+    def test_an_explicit_token_is_used_as_is(self):
+        with mock.patch.object(runmod, 'read_excluded', return_value=set()), \
+                mock.patch.object(runmod, 'mint_installation_token_expiring',
+                                  side_effect=AssertionError('no mint with FRESHNESS_TOKEN')):
+            deps = runmod.default_deps('actions', dry_run=False,
+                                       environ={'FRESHNESS_TOKEN': 'given', 'FRESHNESS_BOT_LOGIN': BOT},
+                                       clock=lambda: NOW)
+        self.assertEqual(deps.github._token, 'given')
+
+    def test_github_errors_redact_every_renewed_token(self):
+        source, clock = self._source(NOW, lambda at: ('tok-2', at + datetime.timedelta(hours=1)))
+        clock['now'] = NOW + datetime.timedelta(hours=2)
+        source()
+        gh = ghmod.GitHub('o/r', source, transport=lambda m, p, b: (200, {}))
+        self.assertEqual(gh._clean('a tok-1 b tok-2'), 'a [token] b [token]')
+        plain = ghmod.GitHub('o/r', lambda: 'tok-3', transport=lambda m, p, b: (200, {}))
+        self.assertEqual(plain._clean('a tok-3'), 'a tok-3')
+
     def test_mint_error_never_holds_the_key(self):
         config = {'keychain_service': 'svc', 'app_id': '42', 'installation_id': '7'}
         with self.assertRaises(runmod.RunError) as caught:

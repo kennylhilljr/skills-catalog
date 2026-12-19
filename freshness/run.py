@@ -37,7 +37,9 @@ both set by the workflow. The Mac half mints an installation token from the
 App id and the private key in the macOS Keychain, signing the JWT with
 `openssl dgst -sha256 -sign` (standard library only). The key reaches
 openssl through a pipe, and neither the key nor the token is written to
-disk, logged or printed.
+disk, logged or printed. An installation token lives one hour and the eval
+step can run longer, so the Mac half re-mints it ten minutes before it
+expires, and once more on a 401 (`RenewingToken`).
 
 Private repo list (FRS-29, FRS-30; DESIGN 7.6): the Actions half reads it
 from the newline-separated `FRESHNESS_PRIVATE_REPOS` variable, the Mac half
@@ -138,6 +140,8 @@ TEXT_TIMEOUT = 30
 TEXT_MAX_BYTES = 8 * 1024 * 1024
 CLASSIFIER_TIMEOUT = 120
 JWT_LIFETIME = 540
+TOKEN_RENEW_MARGIN = 600
+TOKEN_FALLBACK_LIFETIME = 3300
 
 LOCAL_KEYS = ('slack_channel_id', 'prbot_path', 'path', 'held_sources', 'keychain_service', 'app_id',
               'installation_id')
@@ -370,6 +374,15 @@ def mint_installation_token(config, now, key_reader=keychain_key, sign=openssl_s
     The token is scoped to this repository with contents, issues and pull
     requests write (FRS-20). Errors never carry the key, the JWT or the token.
     """
+    token, login, _ = mint_installation_token_expiring(config, now, key_reader=key_reader, sign=sign, api=api)
+    return token, login
+
+
+def mint_installation_token_expiring(config, now, key_reader=keychain_key, sign=openssl_sign, api=_api_call):
+    """`(token, bot_login, expires_at)`: `mint_installation_token` plus the token's expiry.
+
+    `expires_at` is GitHub's, or `now` plus 55 minutes when the answer lacks it.
+    """
     key = key_reader(config['keychain_service'])
     try:
         jwt = app_jwt(config['app_id'], key, now, sign=sign)
@@ -383,7 +396,73 @@ def mint_installation_token(config, now, key_reader=keychain_key, sign=openssl_s
     status, data = api('POST', '/app/installations/%s/access_tokens' % int(config['installation_id']), jwt, body)
     if status != 201 or not isinstance(data, dict) or not data.get('token'):
         raise RunError('installation token request failed (status %s)' % status)
-    return data['token'], app['slug'] + '[bot]'
+    expires_at = None
+    try:
+        expires_at = datetime.datetime.fromisoformat(str(data.get('expires_at')).replace('Z', '+00:00'))
+    except ValueError:
+        pass
+    if expires_at is None or expires_at.tzinfo is None:
+        expires_at = now + datetime.timedelta(seconds=TOKEN_FALLBACK_LIFETIME)
+    return data['token'], app['slug'] + '[bot]', expires_at
+
+
+class RenewingToken:
+    """The Mac half's installation token, re-minted before it expires.
+
+    Calling it returns the current token. An installation token lives one
+    hour, and a night with evals runs longer, so a single token minted at the
+    start made the final state write fail with 401. The token is re-minted
+    `margin` seconds before `expires_at`. `mint(now)` returns
+    `(token, expires_at)`. A failed early re-mint keeps the old token while
+    it is still valid; a failed re-mint after expiry raises `GitHubError`,
+    which the run handles like any failed request. No message holds a token.
+    """
+
+    def __init__(self, mint, clock, token, expires_at, margin=TOKEN_RENEW_MARGIN):
+        self._mint = mint
+        self._clock = clock
+        self._margin = datetime.timedelta(seconds=margin)
+        self._token = token
+        self._expires_at = expires_at
+        self._issued = [token]
+
+    def __call__(self):
+        if self._clock() >= self._expires_at - self._margin:
+            self.renew()
+        return self._token
+
+    def renew(self):
+        """Mint a new token now. True when one was minted."""
+        now = self._clock()
+        try:
+            token, expires_at = self._mint(now)
+        except Exception as err:  # noqa: BLE001 - mint errors never hold the key or a token
+            if now < self._expires_at:
+                return False
+            raise ghmod.GitHubError('installation token renewal failed: %s' % err.__class__.__name__) from None
+        self._token, self._expires_at = token, expires_at
+        self._issued.append(token)
+        return True
+
+    def issued(self):
+        """Every token this source handed out, for redaction."""
+        return list(self._issued)
+
+
+def renewing_transport(source, make=None):
+    """A GitHub transport that asks `source` for the token on every request.
+
+    A 401 means GitHub did not act on the request, so it is sent once more
+    with a freshly minted token (covers clock skew against `expires_at`).
+    """
+    base = (make or ghmod._urllib_transport)(source)
+
+    def transport(method, path, body):
+        status, data = base(method, path, body)
+        if status == 401 and source.renew():
+            status, data = base(method, path, body)
+        return status, data
+    return transport
 
 
 # ---------------------------------------------------------------------------
@@ -417,7 +496,7 @@ def make_fetch_text(token=None):
     def fetch(url):
         headers = {'User-Agent': USER_AGENT}
         if token and urllib.parse.urlsplit(url).hostname == 'api.github.com':
-            headers['Authorization'] = 'Bearer ' + token
+            headers['Authorization'] = 'Bearer ' + ghmod._bearer(token)
             headers['Accept'] = 'application/vnd.github+json'
         request = urllib.request.Request(url, headers=headers)
         try:
@@ -578,11 +657,18 @@ def default_deps(half, dry_run, environ=None, clock=_utcnow):
         local = load_local_config()
     token = environ.get('FRESHNESS_TOKEN') or ''
     bot_login = environ.get('FRESHNESS_BOT_LOGIN') or local.get('bot_login') or None
+    transport = None
     if half == 'mac' and not dry_run and not token:
-        token, bot_login = mint_installation_token(local, now)
+        first, bot_login, expires_at = mint_installation_token_expiring(local, now)
+        def mint(at):
+            fresh, _, fresh_expiry = mint_installation_token_expiring(local, at)
+            return fresh, fresh_expiry
+        token = RenewingToken(mint, clock, first, expires_at)
+        transport = renewing_transport(token)
     if not token and not dry_run:
         raise RunError('FRESHNESS_TOKEN is not set; the freshness App is not configured (FRS-20)')
-    transport = ghmod._urllib_transport(token) if token else anonymous_transport
+    if transport is None:
+        transport = ghmod._urllib_transport(token) if token else anonymous_transport
     if dry_run:
         transport = read_only(transport)
     github = ghmod.GitHub(REPO, token, transport=transport, bot_login=bot_login)

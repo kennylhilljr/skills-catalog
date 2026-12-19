@@ -88,11 +88,17 @@ class RefusedWrite(GitHubError):
     """A write that INV-5 forbids. Nothing was sent."""
 
 
+def _bearer(token):
+    """The current token: `token` is a string or a callable that returns one (a renewing source)."""
+    return token() if callable(token) else token
+
+
 def _urllib_transport(token):
+    """`token` is a string, or a callable asked for the current token on every request."""
     def transport(method, path, body):
         data = None if body is None else json.dumps(body).encode('utf-8')
         request = urllib.request.Request(API + path, data=data, method=method)
-        request.add_header('Authorization', 'Bearer ' + token)
+        request.add_header('Authorization', 'Bearer ' + _bearer(token))
         request.add_header('Accept', 'application/vnd.github+json')
         request.add_header('X-GitHub-Api-Version', '2022-11-28')
         request.add_header('User-Agent', USER_AGENT)
@@ -152,8 +158,10 @@ class GitHub:
 
     def _clean(self, text):
         text = str(text)
-        if self._token:
-            text = text.replace(self._token, '[token]')
+        issued = getattr(self._token, 'issued', None)
+        for token in (issued() if issued else [self._token]):
+            if token and isinstance(token, str):
+                text = text.replace(token, '[token]')
         return text
 
     def _guard(self, method, rel, body):
