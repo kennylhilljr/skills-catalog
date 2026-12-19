@@ -1,7 +1,7 @@
 {
   "version": 1,
   "milestone": "M6",
-  "pipeline_proven": false,
+  "pipeline_proven": true,
   "advance_policy": "at-max-age",
   "description_collision_threshold": 0.5,
   "link_min_gap_hours": 20,

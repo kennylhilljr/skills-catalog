@@ -283,7 +283,8 @@ class ConfigTests(unittest.TestCase):
     def test_tracked_milestone_and_proof_flag(self):
         config = runmod.load_config()
         self.assertEqual(config['milestone'], 'M6')
-        self.assertIs(config['pipeline_proven'], False)
+        # PIP-4 passed: canary #284 closed by iwb PR #286 through iwb's own gate.
+        self.assertIs(config['pipeline_proven'], True)
 
     def test_milestone_enables_both_late_rows(self):
         milestone = runmod.load_config()['milestone']
