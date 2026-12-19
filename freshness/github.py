@@ -160,7 +160,7 @@ class GitHub:
         text = str(text)
         issued = getattr(self._token, 'issued', None)
         for token in (issued() if issued else [self._token]):
-            if token:
+            if token and isinstance(token, str):
                 text = text.replace(token, '[token]')
         return text
 

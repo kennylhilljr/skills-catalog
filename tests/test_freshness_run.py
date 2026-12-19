@@ -1440,6 +1440,8 @@ class CredentialTests(unittest.TestCase):
         source()
         gh = ghmod.GitHub('o/r', source, transport=lambda m, p, b: (200, {}))
         self.assertEqual(gh._clean('a tok-1 b tok-2'), 'a [token] b [token]')
+        plain = ghmod.GitHub('o/r', lambda: 'tok-3', transport=lambda m, p, b: (200, {}))
+        self.assertEqual(plain._clean('a tok-3'), 'a tok-3')
 
     def test_mint_error_never_holds_the_key(self):
         config = {'keychain_service': 'svc', 'app_id': '42', 'installation_id': '7'}
