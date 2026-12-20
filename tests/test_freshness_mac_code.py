@@ -301,6 +301,16 @@ class AlertLifecycleTests(unittest.TestCase):
         self.assertEqual(entry['clean_runs'], [])
         self.assertEqual(state['code_watch']['since'], _ago(days=5))
 
+    def test_a_compare_failure_after_one_identical_run_does_not_close(self):
+        state = _state(watch={'sha': SHA, 'since': _ago(days=5)}, alert_open=True)
+        same = (200, {'status': 'identical'})
+        closes, state = self._runs([(SHA, same), (SHA, ghmod.NetworkError('x')), (SHA, same)], state)
+        self.assertEqual(closes, [])
+        entry = state['alerts'][FP]
+        self.assertIsNone(entry['closed_at'])
+        self.assertEqual(entry['clean_runs'], ['actions-2'])
+        self.assertNotIn('code_watch', state)
+
     def test_two_identical_compares_close_the_alert(self):
         state = _state(watch={'sha': SHA, 'since': _ago(days=5)}, alert_open=True)
         same = (200, {'status': 'identical'})

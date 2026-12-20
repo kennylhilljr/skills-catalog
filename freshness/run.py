@@ -132,6 +132,7 @@ ACTIONS_CHECKS = ('check_frontmatter', 'check_models', 'check_paths', 'check_des
 
 # The Actions half's watch of the Mac half's code commit (issue #281).
 CODE_WATCH_KEY = 'code_watch'
+CODE_STALE_SUBJECT = 'mac-code-stale:mac'
 
 # PIP-3: the iwb stage labels the stage watch reads, the labels of the bot
 # issues it watches, and the labels that take an issue out of the watch.
@@ -1171,13 +1172,18 @@ class Run:
         `diverged`, a 404, any other status and a missing sha are stale. The
         dwell starts when the Actions half first sees the Mac stale and keeps
         its start when the Mac moves to another stale commit. A failed
-        compare request fails no run: it re-raises from the stored watch, so
-        an open alert is not counted clean.
+        compare request fails no run and proves nothing: it re-raises from
+        the stored watch, or holds an alert that is still open after one
+        `identical` run, so a failed check is never counted clean (FRS-27).
         """
         beat = self.state['heartbeats'].get('mac')
         if not beat:
             self.state.pop(CODE_WATCH_KEY, None)  # the mac-job row covers a missing Mac heartbeat
             return
+
+        what_to_change = ('Fast-forward the Mac checkout that launchd runs to `main` '
+                          '(`git pull --ff-only` in that checkout). The alert closes after '
+                          'Mac heartbeats report a commit identical to `main`.')
 
         def raise_from(watch, sha, reason):
             self.calls.append('check_dwell')
@@ -1186,9 +1192,7 @@ class Run:
             for alert in found:
                 alert['evidence'] += ' Mac heartbeat run %s, commit %s: %s.' % (
                     beat.get('run_id'), (sha or 'none')[:12], reason)
-                alert['what_to_change'] = ('Fast-forward the Mac checkout that launchd runs to `main` '
-                                           '(`git pull --ff-only` in that checkout). The alert closes after '
-                                           'Mac heartbeats report a commit identical to `main`.')
+                alert['what_to_change'] = what_to_change
                 alert['files'] = ['freshness/run.py']
             self.alerts += found
 
@@ -1206,6 +1210,15 @@ class Run:
                 self._print('mac code check: skipped: ' + err.__class__.__name__)
                 if stored is not None:
                     raise_from(stored, stored.get('sha'), 'compare request failed; last known state was stale')
+                elif self._alert_open('dwell', CODE_STALE_SUBJECT):
+                    row = dwell.limit('mac-code-stale')
+                    self.alerts.append({
+                        'kind': row['alert_kind'], 'subject': CODE_STALE_SUBJECT,
+                        'evidence': 'The compare request failed, so Mac commit %s was not checked; the alert '
+                                    'stays open until a check finds it identical to `main`.' % sha[:12],
+                        'what_happened': '%s: not verified this run (FRS-17).' % row['what'],
+                        'what_to_change': what_to_change, 'files': ['freshness/run.py'],
+                        'acceptance': amod.DEFAULT_ACCEPTANCE})
                 return
             data = data if isinstance(data, dict) else {}
             result = data.get('status')
@@ -1227,6 +1240,11 @@ class Run:
         watch = {'sha': sha, 'since': stored['since'] if stored is not None else smod.iso(self.now)}
         self.state[CODE_WATCH_KEY] = watch
         raise_from(watch, sha, reason)
+
+    def _alert_open(self, kind, subject):
+        """True when the state records an alert issue of `kind` and `subject` that is not closed."""
+        entry = (self.state.get('alerts') or {}).get(fmod.fingerprint(kind, subject))
+        return isinstance(entry, dict) and entry.get('issue') is not None and not entry.get('closed_at')
 
     # -- iwb stage watch (PIP-3) ---------------------------------------------
 
