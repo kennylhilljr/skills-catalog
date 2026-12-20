@@ -262,6 +262,20 @@ class MacCodeWatchTests(unittest.TestCase):
         ok, job, _ = _execute('actions', fake)
         self.assertIn('diverged from main', _alert(job)['evidence'])
 
+    def test_malformed_counts_still_alert(self):
+        for answer in ({'status': 'ahead', 'ahead_by': 'bad'}, {'status': 'behind', 'behind_by': None},
+                       {'status': 'diverged', 'ahead_by': [1], 'behind_by': -1}):
+            fake = CompareGitHub(_state(watch={'sha': SHA, 'since': _ago(days=4)}), answer=(200, answer))
+            ok, job, _ = _execute('actions', fake)
+            self.assertTrue(ok, job.errors)
+            self.assertIn('?', _alert(job)['evidence'])
+
+    def test_non_dict_answer_is_stale(self):
+        fake = CompareGitHub(_state(watch={'sha': SHA, 'since': _ago(days=4)}), answer=(200, ['x']))
+        ok, job, _ = _execute('actions', fake)
+        self.assertTrue(ok, job.errors)
+        self.assertIn('unexpected compare status', _alert(job)['evidence'])
+
     def test_no_mac_heartbeat_drops_the_watch(self):
         state = _state(watch={'sha': SHA, 'since': _ago(days=4)})
         del state['heartbeats']['mac']

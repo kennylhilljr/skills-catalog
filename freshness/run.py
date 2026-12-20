@@ -662,6 +662,11 @@ def _is_sha(text):
     return isinstance(text, str) and len(text) == 40 and all(c in '0123456789abcdef' for c in text)
 
 
+def _count(value):
+    """A commit count from a compare answer as text; anything not a non-negative int is '?'."""
+    return str(value) if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else '?'
+
+
 def code_sha(half, environ, root=ROOT, run=None):
     """The commit of the code this half runs, lowercase 40 hex, or None when unknown. Never raises.
 
@@ -1228,12 +1233,12 @@ class Run:
             if status == 404:
                 reason = 'GitHub does not know commit %s' % sha[:12]
             elif result == 'ahead':
-                reason = '%d commits behind main' % int(data.get('ahead_by') or 0)
+                reason = '%s commits behind main' % _count(data.get('ahead_by'))
             elif result == 'behind':
-                reason = 'ahead of main by %d commits and not an ancestor of main' % int(data.get('behind_by') or 0)
+                reason = 'ahead of main by %s commits and not an ancestor of main' % _count(data.get('behind_by'))
             elif result == 'diverged':
-                reason = 'diverged from main (%s commits behind, %s ahead)' % (data.get('ahead_by'),
-                                                                               data.get('behind_by'))
+                reason = 'diverged from main (%s commits behind, %s ahead)' % (_count(data.get('ahead_by')),
+                                                                               _count(data.get('behind_by')))
             else:
                 reason = 'unexpected compare status %r' % (result,)
         # A new stale commit keeps the dwell start: the checkout is still not on main.
