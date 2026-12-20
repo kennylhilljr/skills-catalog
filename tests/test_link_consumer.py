@@ -390,11 +390,14 @@ class ConsumersJsonTests(unittest.TestCase):
         with open(os.path.join(REPO, 'consumers.json'), encoding='utf-8') as handle:
             data = json.load(handle)
         self.assertEqual(data['version'], 1)
-        self.assertEqual(len(data['consumers']), 1)
-        consumer = data['consumers'][0]
-        self.assertEqual(consumer['path'], '.agents/skills/shared')
-        self.assertEqual(consumer['repo'], 'kennylhilljr/pr-review-bots')
-        self.assertEqual(consumer['stage'], 'canary')
+        # Consumers are converted one at a time (BMP-6): the canary first,
+        # then each live consumer.
+        self.assertEqual(
+            [(c['repo'], c['stage']) for c in data['consumers']],
+            [('kennylhilljr/pr-review-bots', 'canary'),
+             ('kennylhilljr/ecc-customization', 'live')])
+        for consumer in data['consumers']:
+            self.assertEqual(consumer['path'], '.agents/skills/shared')
 
 
 if __name__ == '__main__':
