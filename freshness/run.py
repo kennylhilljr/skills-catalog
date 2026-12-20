@@ -133,8 +133,10 @@ ACTIONS_CHECKS = ('check_frontmatter', 'check_models', 'check_paths', 'check_des
 # The Actions half's watch of the Mac half's code commit (issue #281).
 CODE_WATCH_KEY = 'code_watch'
 CODE_STALE_SUBJECT = 'mac-code-stale:mac'
-CODE_STALE_FIX = ('Fast-forward the Mac checkout that launchd runs to `main` (`git pull --ff-only` in that '
-                  'checkout). The alert closes after Mac heartbeats report a commit identical to `main`.')
+CODE_STALE_FIX = ('Bring the Mac checkout that launchd runs to `main`: `git pull --ff-only` when it is behind; '
+                  'when it is ahead or diverged, save or push its local commits, then '
+                  '`git checkout main && git reset --hard origin/main`. The alert closes after Mac heartbeats '
+                  'report a commit identical to `main`.')
 
 # PIP-3: the iwb stage labels the stage watch reads, the labels of the bot
 # issues it watches, and the labels that take an issue out of the watch.
@@ -1258,9 +1260,16 @@ class Run:
         return reason
 
     def _alert_open(self, kind, subject):
-        """True when the state records an alert issue of `kind` and `subject` that is not closed."""
-        entry = (self.state.get('alerts') or {}).get(fmod.fingerprint(kind, subject))
-        return isinstance(entry, dict) and entry.get('issue') is not None and not entry.get('closed_at')
+        """True when an alert of `kind` and `subject` has an open issue or a state entry that is not closed.
+
+        A just-opened alert's entry may not carry its issue number yet, so the
+        entry alone counts as open until `plan_alerts` records it closed.
+        """
+        fp = fmod.fingerprint(kind, subject)
+        if any(item.get('fingerprint') == fp for item in self._open(prs=False)):
+            return True
+        entry = (self.state.get('alerts') or {}).get(fp)
+        return isinstance(entry, dict) and not entry.get('closed_at')
 
     # -- iwb stage watch (PIP-3) ---------------------------------------------
 
