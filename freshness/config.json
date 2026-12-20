@@ -13,6 +13,7 @@
   "dwell_limits": {
     "actions-run": {"max_hours": 26},
     "mac-job": {"max_hours": 26},
+    "mac-code-stale": {"max_hours": 72},
     "source-failing": {"max_runs": 3},
     "freshness-pr-unreviewed": {"max_hours": 168},
     "freshness-issue-unpicked": {"max_hours": 72},

@@ -50,7 +50,10 @@ comments), every PR is planned as an issue without files, dry runs
 included, and the run prints one fixed notice that names no repository.
 
 State keys owned here: `heartbeats[half] = {"run_id", "start", "end",
-"result", "counts", "last_success"}`, `heartbeat_watch[half]` (when this
+"result", "counts", "last_success", "sha"}` ("sha" is the commit of the code
+the half ran, or null when unknown; FRS-16), `code_watch = {"sha", "since"}`
+(Actions half only: since when the Mac heartbeat's commit has not been
+identical to `main`; a new stale commit keeps the original "since"), `heartbeat_watch[half]` (when this
 half first saw the other with no success), `results[skill]` (per-skill
 check results that `age.advance_actions` reads; each entry also carries
 `actions_hash` and `mac_hash`, the content hash each half checked), `pr_seen[number]` (when a
@@ -58,6 +61,11 @@ freshness PR was first seen open, for the unreviewed-PR dwell row) and
 `upstream_pending[fp]` (upstream findings waiting for the Mac classifier) and
 `stage_watch[number]` (the iwb stage a watched issue is stuck in and when
 the PIP-3 comment went out).
+
+The Mac half runs from a checkout nothing updates, so the Actions half
+compares the Mac heartbeat's "sha" with `main` (GitHub compare API) and
+raises the `mac-code-stale` dwell alert when it has not been identical to
+`main` for the configured limit (issue #281).
 
 Every other module takes its network, GitHub and command access as
 parameters; the real ones are built here, in `default_deps`, and nowhere
@@ -121,6 +129,14 @@ SCOPE = {
 # DESIGN 7.2 checks with no local CLI (FRS-26). Part 6's age and dwell
 # functions are called as well; a test asserts each one runs.
 ACTIONS_CHECKS = ('check_frontmatter', 'check_models', 'check_paths', 'check_description', 'check_links')
+
+# The Actions half's watch of the Mac half's code commit (issue #281).
+CODE_WATCH_KEY = 'code_watch'
+CODE_STALE_SUBJECT = 'mac-code-stale:mac'
+CODE_STALE_FIX = ('Bring the Mac checkout that launchd runs to `main`: `git pull --ff-only` when it is behind; '
+                  'when it is ahead or diverged, save or push its local commits, then '
+                  '`git fetch origin && git checkout main && git reset --hard origin/main`. '
+                  'The alert closes after Mac heartbeats report a commit identical to `main`.')
 
 # PIP-3: the iwb stage labels the stage watch reads, the labels of the bot
 # issues it watches, and the labels that take an issue out of the watch.
@@ -585,7 +601,7 @@ class Deps:
 
     def __init__(self, github, clock, fetch_link=None, fetch_text=None, fetch_npm=None, cli_run=None,
                  classifier=None, notify_run=None, attention_fn=None, local_config=None, excluded=(),
-                 private_names=None, out=None, run_id=None, sleep=None, evals=None):
+                 private_names=None, out=None, run_id=None, sleep=None, evals=None, code_sha=None):
         self.github = github
         self.clock = clock
         self.fetch_link = fetch_link
@@ -607,6 +623,8 @@ class Deps:
         self.sleep = sleep
         # The Mac half's eval access (`EvalDeps`); None runs no eval step.
         self.evals = evals
+        # The commit of the running code, for the heartbeat (FRS-16); None when unknown.
+        self.code_sha = code_sha
 
 
 class EvalDeps:
@@ -642,6 +660,39 @@ class EvalDeps:
 
     def plugin_eval(self, skill, root):
         return pemod.run([skill], root, self.models['claude'], self.path)
+
+
+def _is_sha(text):
+    return isinstance(text, str) and len(text) == 40 and all(c in '0123456789abcdef' for c in text)
+
+
+def _count(value):
+    """A commit count from a compare answer as text; anything not a non-negative int is '?'."""
+    return str(value) if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else '?'
+
+
+def code_sha(half, environ, root=ROOT, run=None):
+    """The commit of the code this half runs, lowercase 40 hex, or None when unknown. Never raises.
+
+    The Actions half reads `GITHUB_SHA`; otherwise (the Mac half, or no
+    usable `GITHUB_SHA`) `git rev-parse HEAD` of `root`, the checkout this
+    module runs from, not `--root`, because the sha describes the running code.
+    """
+    if half == 'actions':
+        sha = str(environ.get('GITHUB_SHA') or '').strip().lower()
+        if _is_sha(sha):
+            return sha
+    run = subprocess.run if run is None else run
+    try:
+        done = run(['git', '-C', root, 'rev-parse', 'HEAD'], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                   timeout=10, check=False)
+    except (OSError, subprocess.SubprocessError, ValueError):
+        return None
+    out = done.stdout
+    if isinstance(out, bytes):
+        out = out.decode('ascii', 'replace')
+    sha = str(out or '').strip().lower()
+    return sha if done.returncode == 0 and _is_sha(sha) else None
 
 
 def _utcnow():
@@ -688,7 +739,7 @@ def default_deps(half, dry_run, environ=None, clock=_utcnow):
         classifier=None if (dry_run or half != 'mac') else make_classifier(path),
         notify_run=make_notify_run(path), attention_fn=None, local_config=local, excluded=read_excluded(),
         private_names=private_names_from_env(environ) if half == 'actions' else read_private_names(),
-        run_id=run_id, sleep=time.sleep, evals=evals)
+        run_id=run_id, sleep=time.sleep, evals=evals, code_sha=code_sha(half, environ))
 
 
 # ---------------------------------------------------------------------------
@@ -1121,6 +1172,105 @@ class Run:
                                                        for r in self.rereview if r['skill'] != canary.CANARY],
                                          self.now, self.config['milestone'])
 
+    def watch_mac_code(self):
+        """Raise `mac-code-stale` when the Mac heartbeat's commit is not identical to `main` (issue #281).
+
+        Actions half only. `/compare/<mac sha>...main` answers `identical`
+        only when the Mac runs `main`; `ahead` (main has commits the Mac
+        lacks), `behind` (the Mac commit is not an ancestor of main),
+        `diverged`, a 404, any other status and a missing sha are stale. The
+        dwell starts when the Actions half first sees the Mac stale and keeps
+        its start when the Mac moves to another stale commit. Only an
+        `identical` answer counts as clean (FRS-27): on any other outcome (a
+        stale commit under a restarted dwell, a failed compare request, no
+        Mac heartbeat, an error) an alert that is still open is held open.
+        A failed compare request fails no run.
+        """
+        before = len(self.alerts)
+        reason = 'the check raised an error'
+        try:
+            reason = self._check_mac_code()
+        finally:
+            if reason is not None and self._alert_open('dwell', CODE_STALE_SUBJECT) and not any(
+                    a.get('subject') == CODE_STALE_SUBJECT for a in self.alerts[before:]):
+                row = dwell.limit('mac-code-stale')
+                self.alerts.append({
+                    'kind': row['alert_kind'], 'subject': CODE_STALE_SUBJECT,
+                    'evidence': 'The Mac commit was not confirmed identical to `main` this run (%s); the alert '
+                                'stays open until runs find it identical to `main`.' % reason,
+                    'what_happened': '%s: not confirmed fixed (FRS-17).' % row['what'],
+                    'what_to_change': CODE_STALE_FIX, 'files': ['freshness/run.py'],
+                    'acceptance': amod.DEFAULT_ACCEPTANCE})
+
+    def _check_mac_code(self):
+        """The Mac code check of one run: None when the Mac commit is identical to `main`, else the reason."""
+        beat = self.state['heartbeats'].get('mac')
+        if not beat:
+            self.state.pop(CODE_WATCH_KEY, None)  # the mac-job row covers a missing Mac heartbeat
+            return 'no Mac heartbeat'
+
+        def raise_from(watch, sha, reason):
+            self.calls.append('check_dwell')
+            found = dwell.check_dwell('mac-code-stale', [{'id': 'mac', 'since': watch['since']}], self.now,
+                                      self.config['milestone'])
+            for alert in found:
+                alert['evidence'] += ' Mac heartbeat run %s, commit %s: %s.' % (
+                    beat.get('run_id'), (sha or 'none')[:12], reason)
+                alert['what_to_change'] = CODE_STALE_FIX
+                alert['files'] = ['freshness/run.py']
+            self.alerts += found
+
+        stored = self.state.get(CODE_WATCH_KEY)
+        if not (isinstance(stored, dict) and stored.get('since')):
+            stored = None
+        sha = beat.get('sha')
+        if not _is_sha(sha):
+            sha = None
+            reason = ('the Mac heartbeat recorded no valid commit sha (code from before FRS-16, '
+                      'or `git rev-parse` failed on the Mac)')
+        else:
+            try:
+                status, data = self.gh._request('GET', '/compare/%s...main' % sha, ok=(200, 404))
+            except ghmod.GitHubError as err:
+                self._print('mac code check: skipped: ' + err.__class__.__name__)
+                reason = 'compare request failed: %s' % err.__class__.__name__
+                if stored is not None:
+                    raise_from(stored, stored.get('sha'), reason + '; last known state was stale')
+                return reason
+            data = data if isinstance(data, dict) else {}
+            result = data.get('status')
+            if status == 200 and result == 'identical':
+                self.state.pop(CODE_WATCH_KEY, None)
+                return None
+            if status == 404:
+                reason = 'GitHub does not know commit %s' % sha[:12]
+            elif result == 'ahead':
+                reason = '%s commits behind main' % _count(data.get('ahead_by'))
+            elif result == 'behind':
+                reason = 'ahead of main by %s commits and not an ancestor of main' % _count(data.get('behind_by'))
+            elif result == 'diverged':
+                reason = 'diverged from main (%s commits behind, %s ahead)' % (_count(data.get('ahead_by')),
+                                                                               _count(data.get('behind_by')))
+            else:
+                reason = 'unexpected compare status %r' % (result,)
+        # A new stale commit keeps the dwell start: the checkout is still not on main.
+        watch = {'sha': sha, 'since': stored['since'] if stored is not None else smod.iso(self.now)}
+        self.state[CODE_WATCH_KEY] = watch
+        raise_from(watch, sha, reason)
+        return reason
+
+    def _alert_open(self, kind, subject):
+        """True when an alert of `kind` and `subject` has an open issue or a state entry that is not closed.
+
+        A just-opened alert's entry may not carry its issue number yet, so the
+        entry alone counts as open until `plan_alerts` records it closed.
+        """
+        fp = fmod.fingerprint(kind, subject)
+        if any(item.get('fingerprint') == fp for item in self._open(prs=False)):
+            return True
+        entry = (self.state.get('alerts') or {}).get(fp)
+        return isinstance(entry, dict) and not entry.get('closed_at')
+
     # -- iwb stage watch (PIP-3) ---------------------------------------------
 
     def _stage_since(self, item):
@@ -1512,6 +1662,7 @@ class Run:
             'result': 'ok' if ok else 'failed',
             'counts': self.counts(),
             'last_success': smod.iso(end) if ok else previous.get('last_success'),
+            'sha': self.deps.code_sha,
         }
         self.state['heartbeats'][self.half] = beat
         return beat
@@ -1606,6 +1757,7 @@ class Run:
             if not self.skip_writes:
                 self._step('dwell', self.actions_dwell)
                 self._step('stage watch', self.stage_watch)
+                self._step('mac code', self.watch_mac_code)
         else:
             self._step('cli checks', self.mac_checks)
         self._step('heartbeat watch', self.watch_other_half)

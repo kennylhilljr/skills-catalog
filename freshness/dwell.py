@@ -34,6 +34,8 @@ LIMITS = (
      'what': 'Nightly Actions run not completed'},
     {'state': 'mac-job', 'max_hours': 26, 'alert_kind': 'heartbeat-mac', 'enabled_from': 'M2',
      'what': 'Mac launchd job not completed (Mac asleep counts)'},
+    {'state': 'mac-code-stale', 'max_hours': 3 * 24, 'alert_kind': 'dwell', 'enabled_from': 'M2',
+     'what': 'Mac half running code that is not current main (its checkout is not updated automatically)'},
     {'state': 'source-failing', 'max_runs': 3, 'alert_kind': 'source-failing', 'enabled_from': 'M2',
      'what': 'A watched source failing to fetch'},
     {'state': 'freshness-pr-unreviewed', 'max_hours': 7 * 24, 'alert_kind': 'dwell', 'enabled_from': 'M2',

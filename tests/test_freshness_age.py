@@ -378,7 +378,7 @@ class TestDwell(unittest.TestCase):
 
     def test_every_state_has_limit_and_alert(self):
         """INV-6: every state in STATES has a LIMITS row with a positive limit and an alert kind."""
-        self.assertEqual(len(dwell.STATES), 7)
+        self.assertEqual(len(dwell.STATES), 8)
         rows = {row['state']: row for row in dwell.LIMITS}
         for name in dwell.STATES:
             row = rows[name]

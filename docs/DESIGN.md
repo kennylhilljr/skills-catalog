@@ -382,6 +382,7 @@ The Mac job writes its results to a `freshness/state.json` and opens PRs and iss
 | --- | --- | --- |
 | Nightly Actions run not completed | 26 h since the last success | alert (7.8) |
 | Mac launchd job not completed | 26 h since the last success (Mac asleep counts) | alert (7.8) |
+| Mac half running code that is not current `main` (the Mac checkout is updated by hand) | 3 days since the Actions half first saw the Mac heartbeat commit differ from `main` (behind, ahead, diverged, unknown, or no commit); a move to another stale commit keeps the start | alert (7.8) |
 | A watched source failing to fetch | 3 consecutive runs | issue |
 | Freshness PR open without review | 7 days | ping on the PR, then an issue |
 | Freshness issue not picked up by iwb (after M5) | 3 days | issue comment + Slack message (7.8) |
