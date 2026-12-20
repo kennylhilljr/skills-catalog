@@ -135,8 +135,8 @@ CODE_WATCH_KEY = 'code_watch'
 CODE_STALE_SUBJECT = 'mac-code-stale:mac'
 CODE_STALE_FIX = ('Bring the Mac checkout that launchd runs to `main`: `git pull --ff-only` when it is behind; '
                   'when it is ahead or diverged, save or push its local commits, then '
-                  '`git checkout main && git reset --hard origin/main`. The alert closes after Mac heartbeats '
-                  'report a commit identical to `main`.')
+                  '`git fetch origin && git checkout main && git reset --hard origin/main`. '
+                  'The alert closes after Mac heartbeats report a commit identical to `main`.')
 
 # PIP-3: the iwb stage labels the stage watch reads, the labels of the bot
 # issues it watches, and the labels that take an issue out of the watch.

@@ -193,7 +193,7 @@ class MacCodeWatchTests(unittest.TestCase):
         self.assertEqual(alert['kind'], 'dwell')
         self.assertIn('32 commits behind main', alert['evidence'])
         self.assertIn('git pull --ff-only', alert['what_to_change'])
-        self.assertIn('reset --hard origin/main', alert['what_to_change'])
+        self.assertIn('git fetch origin && git checkout main && git reset --hard origin/main', alert['what_to_change'])
 
     def test_behind_main_within_the_limit_waits(self):
         since = _ago(days=1)
@@ -358,7 +358,7 @@ class AlertLifecycleTests(unittest.TestCase):
         state = _state(watch={'sha': SHA, 'since': _ago(days=5)}, alert_open=True)
         state['alerts'][FP]['issue'] = None
         del state['heartbeats']['mac']
-        fake = CompareGitHub(state, items=[_item(77, 'dwell', SUBJECT)])
+        fake = CompareGitHub(state, items=[])
         ok, job, _ = _execute('actions', fake)
         self.assertIsNotNone(_alert(job))
         self.assertEqual(fake.written_state()['alerts'][FP]['clean_runs'], [])
