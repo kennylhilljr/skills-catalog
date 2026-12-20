@@ -1232,6 +1232,139 @@ class MacHalfTests(unittest.TestCase):
         self.assertEqual(entry['mac_at'], smod.iso(NOW))
 
 
+CONSUMER = 'kennylhilljr/pr-review-bots'
+UNREACHABLE = 'kennylhilljr/consumer-two'
+
+
+class FakeConsumers:
+    """The anonymous, read-only consumer transport: open PRs by repo; a missing repo answers 404."""
+
+    def __init__(self, prs=None, fail=()):
+        self.prs = dict(prs or {})
+        self.fail = set(fail)
+        self.requests = []
+
+    def __call__(self, method, path, body):
+        self.requests.append((method, path))
+        if method != 'GET':
+            raise ghmod.RefusedWrite('refused: read only')
+        repo = path.split('/repos/', 1)[1].split('/pulls?', 1)[0]
+        if repo in self.fail:
+            raise ghmod.NetworkError('network error: URLError')
+        if repo not in self.prs:
+            return 404, {'message': 'Not Found'}
+        return 200, [{'number': n, 'state': 'open', 'head': {'ref': runmod.BUMP_BRANCH}} for n in self.prs[repo]]
+
+
+class BumpWatchTests(unittest.TestCase):
+    """BMP-5: an open bump PR in a consumer feeds the `consumer-bump-pr` dwell row."""
+
+    def setUp(self):
+        self.root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.root)
+        self._consumers(CONSUMER)
+
+    def _consumers(self, *repos):
+        with open(os.path.join(self.root, 'consumers.json'), 'w') as handle:
+            json.dump({'version': 1, 'consumers': [{'repo': r, 'path': '.agents/skills/shared', 'stage': 'canary'}
+                                                    for r in repos]}, handle)
+
+    def _job(self, transport, state=None, milestone='M5', out=None):
+        fake = FakeGitHub(state if state is not None else smod.empty_state())
+        deps = _deps(fake, 'actions', consumer_transport=transport, out=out)
+        job = runmod.Run('actions', deps, root=self.root)
+        job.now = NOW
+        job.load_state()
+        job.config = dict(job.config, milestone=milestone)
+        return job
+
+    def _seen_state(self, key, days):
+        state = smod.empty_state()
+        state[runmod.BUMP_KEY] = {'prs': {key: smod.iso(NOW - datetime.timedelta(days=days))}, 'unreachable': {}}
+        return state
+
+    def test_open_bump_pr_past_seven_days_alerts_at_m5(self):
+        transport = FakeConsumers({CONSUMER: [7]})
+        job = self._job(transport, self._seen_state(CONSUMER + '#7', 8))
+        job.bump_watch()
+        self.assertEqual([(a['kind'], a['subject']) for a in job.alerts],
+                         [('dwell', 'consumer-bump-pr:%s#7' % CONSUMER)])
+        self.assertIn('check_dwell', job.calls)
+        method, path = transport.requests[0]
+        self.assertEqual(method, 'GET')
+        self.assertIn('/repos/%s/pulls?' % CONSUMER, path)
+        self.assertIn('state=open', path)
+        self.assertIn('head=kennylhilljr%3Askills%2Fbump-shared', path)
+
+    def test_no_alert_before_m5(self):
+        job = self._job(FakeConsumers({CONSUMER: [7]}), self._seen_state(CONSUMER + '#7', 8), milestone='M4')
+        job.bump_watch()
+        self.assertEqual(job.alerts, [])
+        self.assertIn(CONSUMER + '#7', job.state[runmod.BUMP_KEY]['prs'])
+
+    def test_a_new_pr_starts_its_clock_and_does_not_alert(self):
+        job = self._job(FakeConsumers({CONSUMER: [9]}))
+        job.bump_watch()
+        self.assertEqual(job.alerts, [])
+        self.assertEqual(job.state[runmod.BUMP_KEY]['prs'], {CONSUMER + '#9': smod.iso(NOW)})
+
+    def test_a_closed_pr_is_dropped_from_state(self):
+        job = self._job(FakeConsumers({CONSUMER: []}), self._seen_state(CONSUMER + '#7', 8))
+        job.bump_watch()
+        self.assertEqual(job.alerts, [])
+        self.assertEqual(job.state[runmod.BUMP_KEY]['prs'], {})
+
+    def test_an_unreachable_consumer_is_recorded_not_fatal(self):
+        self._consumers(CONSUMER, UNREACHABLE)
+        state = self._seen_state(UNREACHABLE + '#3', 8)
+        out = io.StringIO()
+        job = self._job(FakeConsumers({CONSUMER: [7]}, fail={UNREACHABLE}), state, out=out)
+        job.bump_watch()
+        watch = job.state[runmod.BUMP_KEY]
+        self.assertEqual(watch['unreachable'], {UNREACHABLE: smod.iso(NOW)})
+        self.assertIn(CONSUMER + '#7', watch['prs'])
+        # The last known PR keeps its clock and its alert while the read fails.
+        self.assertEqual([a['subject'] for a in job.alerts], ['consumer-bump-pr:%s#3' % UNREACHABLE])
+        self.assertFalse(job.failed)
+        self.assertIn('cannot read the open PRs of %s' % UNREACHABLE, out.getvalue())
+
+    def test_a_404_consumer_counts_as_unreachable(self):
+        job = self._job(FakeConsumers({}))
+        job.bump_watch()
+        self.assertEqual(job.state[runmod.BUMP_KEY]['unreachable'], {CONSUMER: smod.iso(NOW)})
+        job.deps.consumer_transport = FakeConsumers({CONSUMER: []})
+        job.bump_watch()
+        self.assertEqual(job.state[runmod.BUMP_KEY]['unreachable'], {})
+
+    def test_a_consumer_removed_from_consumers_json_is_forgotten(self):
+        self._consumers()
+        job = self._job(FakeConsumers({}), self._seen_state(CONSUMER + '#7', 8))
+        job.bump_watch()
+        self.assertEqual(job.state[runmod.BUMP_KEY]['prs'], {})
+        self.assertEqual(job.alerts, [])
+
+    def test_the_whole_run_opens_one_alert_issue_and_never_writes_to_a_consumer(self):
+        state = self._seen_state(CONSUMER + '#7', 8)
+        state.setdefault('heartbeats', {})['mac'] = _beat(smod.iso(NOW))
+        fake = FakeGitHub(state)
+        transport = FakeConsumers({CONSUMER: [7]})
+        with mock.patch.object(runmod.Run, '_consumer_repos', return_value=[CONSUMER]):
+            ok, job, _deps_ = _execute('actions', fake, consumer_transport=transport)
+        self.assertTrue(ok, job.errors)
+        titles = [t for t in _opened_titles(fake) if 'consumer-bump-pr' in t]
+        self.assertEqual(titles, [amod.alert_title('dwell', 'consumer-bump-pr:%s#7' % CONSUMER)])
+        self.assertEqual({m for m, _p in transport.requests}, {'GET'})
+
+    def test_default_deps_read_consumers_anonymously_and_read_only(self):
+        with mock.patch.object(runmod, 'read_excluded', return_value=set()):
+            deps = runmod.default_deps('actions', dry_run=False, environ={'FRESHNESS_TOKEN': 'x'},
+                                       clock=lambda: NOW)
+        with mock.patch.object(runmod.urllib.request, 'urlopen', side_effect=AssertionError('no network')):
+            with self.assertRaises(ghmod.RefusedWrite):
+                deps.consumer_transport('POST', '/repos/%s/pulls' % CONSUMER, {})
+        self.assertIsNone(_deps(FakeGitHub(), 'actions').consumer_transport)
+
+
 class ConfigTests(unittest.TestCase):
     def test_tracked_config_matches_the_module_defaults(self):
         config = runmod.load_config()

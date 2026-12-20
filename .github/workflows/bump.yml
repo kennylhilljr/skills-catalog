@@ -1,0 +1,196 @@
+# The bump bot trigger (SPEC BMP-1; DESIGN 8, steps 1 and 2).
+#
+# On every release tag `v*` (or by hand), runs `tools/bump-consumers --tag
+# <tag>` from the tag's own checkout. The runner opens or updates one bump PR
+# per consumer in `consumers.json` and never merges (BMP-3, BMP-4, INV-5).
+#
+# Jobs:
+# - preflight: no secrets. Checks that the `bump` environment exists, so
+#   until the bump App and the environment are set up (a manual step, see
+#   README "Bump bot (M5)") the run is skipped with a notice instead of
+#   failing, and no run creates the environment without its tag rule.
+# - bump: runs in the `bump` environment, whose deployment rule allows only
+#   tags `v*`. It holds the variable BUMP_APP_CLIENT_ID and the secret
+#   BUMP_APP_PRIVATE_KEY. Before any token is minted, the tag must be an
+#   annotated tag whose commit is an ancestor of origin/main, the rule of the
+#   MCP server's `--tag-trust reviewed` (DESIGN 4.4): every commit on main
+#   passed `gate`, so only reviewed code runs with the token. The token is
+#   minted for the consumers in the tag's `consumers.json` only, with
+#   contents and pull requests write, and reaches only the runner step as
+#   BUMP_TOKEN.
+#
+# The check runs from the tag's own copy of this file, so it stops an honest
+# mistake, not a hostile tag: a tag on an unreviewed commit could carry an
+# edited copy. The boundary is who may create `v*` tags, a tag ruleset that
+# only the owner bypasses (README "Bump bot (M5)", setup step 2).
+#
+# Manual run: `gh workflow run bump.yml --ref <tag> -f tag=<tag>`; the input
+# must equal the ref, and the environment's tag rule refuses a branch ref.
+#
+# Rules for editing this file (DESIGN 4.1):
+# - No pull_request trigger: PR code never runs with the App key.
+# - BUMP_APP_PRIVATE_KEY appears only in the token step, and the token only
+#   in the runner step's env. Never echo either or interpolate them into a
+#   `run:` script.
+# - The checkout keeps no credentials, and no step pushes to this
+#   repository; the runner pushes only `skills/bump-shared` in a consumer.
+# - Never put github.event values or inputs into a `run:` script; pass them
+#   through `env:`.
+# - No job in any workflow may be named `gate`; only gate.yml posts it.
+name: bump
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to bump the consumers to (vYYYY.MM.DD.N)"
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: bump
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    outputs:
+      ready: ${{ steps.env.outputs.ready }}
+    steps:
+      - name: Check that the bump environment exists
+        id: env
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          err="${RUNNER_TEMP}/environment.err"
+          if gh api "repos/${REPO}/environments/bump" --jq .name > /dev/null 2> "${err}"; then
+            echo "ready=true" >> "${GITHUB_OUTPUT}"
+          elif grep -q 'HTTP 404' "${err}"; then
+            echo "::notice::The bump environment does not exist yet (README, Bump bot); the bump run is skipped."
+            echo "ready=false" >> "${GITHUB_OUTPUT}"
+          else
+            cat "${err}"
+            exit 1
+          fi
+
+  bump:
+    needs: [preflight]
+    if: ${{ needs.preflight.outputs.ready == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Only tags `v*` may deploy to `bump` (deployment tag rule), so a job on
+    # any branch cannot read its secret.
+    environment: bump
+    permissions:
+      contents: read
+    steps:
+      - name: Resolve the tag
+        id: tag
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          tag="${REF_NAME}"
+          if [ "${EVENT_NAME}" = "workflow_dispatch" ] && [ "${INPUT_TAG}" != "${REF_NAME}" ]; then
+            # The workflow file comes from --ref and must be the tag's own.
+            echo "::error::Run it with --ref <tag> -f tag=<tag>; the input and the ref differ."
+            exit 1
+          fi
+          if [[ ! "${tag}" =~ ^v[0-9]{4}\.[0-9]{2}\.[0-9]{2}\.[0-9]+$ ]]; then
+            echo "::error::The tag must look like vYYYY.MM.DD.N."
+            exit 1
+          fi
+          echo "tag=${tag}" >> "${GITHUB_OUTPUT}"
+
+      - name: Check out the tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ steps.tag.outputs.tag }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Refuse a tag that is not reviewed
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          # Fetch the tag object itself (a checkout may keep only its commit)
+          # and main, anonymously: the repository is public.
+          git fetch --no-tags --force origin "+refs/tags/${TAG}:refs/tags/${TAG}" \
+            "+refs/heads/main:refs/remotes/origin/main"
+          if [ "$(git cat-file -t "refs/tags/${TAG}")" != "tag" ]; then
+            echo "::error::tag is not reviewed: it must be an annotated tag on the main branch"
+            exit 1
+          fi
+          commit="$(git rev-parse "refs/tags/${TAG}^{commit}")"
+          if ! git merge-base --is-ancestor "${commit}" refs/remotes/origin/main; then
+            echo "::error::tag is not reviewed: it must be an annotated tag on the main branch"
+            exit 1
+          fi
+          if [ "$(git rev-parse HEAD)" != "${commit}" ]; then
+            echo "::error::the checkout is not the tag's commit"
+            exit 1
+          fi
+
+      - name: List the consumers
+        id: consumers
+        env:
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re
+          owner = os.environ['OWNER']
+          with open('consumers.json', encoding='utf-8') as handle:
+              repos = [entry['repo'] for entry in json.load(handle)['consumers']]
+          names = []
+          for repo in repos:
+              if not re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+', repo) or repo.split('/')[0] != owner:
+                  raise SystemExit('::error::every consumer must be a repository of ' + owner)
+              names.append(repo.split('/')[1])
+          if not names:
+              raise SystemExit('::error::consumers.json lists no consumer')
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as out:
+              out.write('repos=%s\n' % ','.join(names))
+          PY
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Mint a token of the bump App
+        id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.BUMP_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BUMP_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ steps.consumers.outputs.repos }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Look up the bump App's bot user
+        id: bot
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SLUG: ${{ steps.app.outputs.app-slug }}
+        run: |
+          id="$(gh api "users/${SLUG}%5Bbot%5D" --jq .id)"
+          echo "name=${SLUG}[bot]" >> "${GITHUB_OUTPUT}"
+          echo "email=${id}+${SLUG}[bot]@users.noreply.github.com" >> "${GITHUB_OUTPUT}"
+
+      - name: Open or update the bump PRs
+        env:
+          BUMP_TOKEN: ${{ steps.app.outputs.token }}
+          BUMP_GIT_NAME: ${{ steps.bot.outputs.name }}
+          BUMP_GIT_EMAIL: ${{ steps.bot.outputs.email }}
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: python3 tools/bump-consumers --tag "${TAG}"

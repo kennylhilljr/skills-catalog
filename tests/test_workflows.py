@@ -3,8 +3,13 @@
 See DESIGN 4.1. Text checks only (standard library, no YAML parser).
 """
 
+import os
 import pathlib
 import re
+import shutil
+import subprocess
+import tempfile
+import textwrap
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -12,6 +17,7 @@ WORKFLOWS = ROOT / '.github' / 'workflows'
 GATE = WORKFLOWS / 'gate.yml'
 CATALOG = WORKFLOWS / 'catalog.yml'
 FRESHNESS = WORKFLOWS / 'freshness.yml'
+BUMP = WORKFLOWS / 'bump.yml'
 
 _USES = re.compile(r'^\s*(?:-\s+)?uses:\s*(\S+)', re.MULTILINE)
 _PINNED = re.compile(r'^[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+@[0-9a-f]{40}$')
@@ -54,9 +60,9 @@ class WorkflowTests(unittest.TestCase):
             for ref in _USES.findall(path.read_text()):
                 self.assertRegex(ref, _PINNED, '%s: %s' % (path.name, ref))
 
-    def test_only_gate_yml_and_freshness_yml_read_secrets(self):
+    def test_only_gate_freshness_and_bump_read_secrets(self):
         readers = [p.name for p in _workflow_files() if '${{ secrets.' in p.read_text()]
-        self.assertEqual(sorted(readers), ['freshness.yml', 'gate.yml'])
+        self.assertEqual(sorted(readers), ['bump.yml', 'freshness.yml', 'gate.yml'])
 
     def test_secret_workflow_has_no_pr_trigger(self):
         text = GATE.read_text()
@@ -237,6 +243,182 @@ class FreshnessWorkflowTests(unittest.TestCase):
         for name, step in _steps(self.text).items():
             for part in re.split(r'\n        run: ', step)[1:]:
                 self.assertNotIn('${{', part.split('\n      - name:', 1)[0], name)
+
+
+def _run_script(step):
+    """The dedented shell script of a step's `run: |` block."""
+    return textwrap.dedent(step.split('        run: |\n', 1)[1])
+
+
+def _git(cwd, *args):
+    env = dict(os.environ, GIT_AUTHOR_NAME='t', GIT_AUTHOR_EMAIL='t@users.noreply.github.com',
+               GIT_COMMITTER_NAME='t', GIT_COMMITTER_EMAIL='t@users.noreply.github.com',
+               GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM='1')
+    return subprocess.run(['git', '-c', 'init.defaultBranch=main', '-c', 'tag.gpgSign=false',
+                           '-c', 'commit.gpgSign=false'] + list(args), cwd=cwd, env=env,
+                          check=True, capture_output=True, text=True).stdout.strip()
+
+
+class BumpWorkflowTests(unittest.TestCase):
+    """The tag-triggered bump run (BMP-1; DESIGN 8, 4.1, 4.4)."""
+
+    def setUp(self):
+        self.text = BUMP.read_text()
+        self.jobs = _job_texts(self.text)
+        self.steps = _steps(self.text)
+
+    def _step_index(self, name):
+        return list(self.steps).index(name)
+
+    def test_every_action_is_pinned_with_a_version_comment(self):
+        lines = [l for l in self.text.splitlines() if re.match(r'^\s*(?:-\s+)?uses:', l)]
+        self.assertEqual(len(lines), 3)
+        for line in lines:
+            self.assertRegex(line, r'uses: [A-Za-z0-9_./-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+$')
+
+    def test_runs_only_on_v_tags_and_dispatch(self):
+        on_block = self.text.split('\non:\n', 1)[1].split('\n\n', 1)[0]
+        self.assertEqual(_PR_EVENTS.findall(on_block), [])
+        self.assertEqual(re.findall(r'^  ([a-z_]+):', on_block, re.MULTILINE), ['push', 'workflow_dispatch'])
+        push = on_block.split('  push:\n', 1)[1].split('  workflow_dispatch:', 1)[0]
+        self.assertEqual(push.strip(), "tags: ['v*']")
+        dispatch = on_block.split('  workflow_dispatch:\n', 1)[1]
+        self.assertEqual(re.findall(r'^      ([a-z_]+):', dispatch, re.MULTILINE), ['tag'])
+        self.assertNotIn('schedule', on_block)
+        self.assertNotIn('branches', on_block)
+
+    def test_least_permissions_and_the_bump_environment(self):
+        self.assertIn('\npermissions: {}\n', self.text)
+        self.assertEqual(sorted(self.jobs), ['bump', 'preflight'])
+        self.assertEqual(_permissions(self.jobs['bump']), ['contents: read'])
+        self.assertEqual(_permissions(self.jobs['preflight']), ['actions: read'])
+        self.assertIn('\n    environment: bump\n', self.jobs['bump'])
+        self.assertNotIn('environment:', self.jobs['preflight'])
+        self.assertNotIn('secrets.', self.jobs['preflight'])
+        self.assertIn("needs.preflight.outputs.ready == 'true'", self.jobs['bump'])
+
+    def test_skips_with_a_notice_without_the_environment(self):
+        check = self.steps['preflight/Check that the bump environment exists']
+        self.assertIn('environments/bump', check)
+        self.assertIn("grep -q 'HTTP 404'", check)
+        self.assertIn('::notice::', check)
+        self.assertIn('echo "ready=false"', check)
+
+    def test_key_only_in_the_token_step_and_token_only_in_the_run_step(self):
+        self.assertEqual(self.text.count('${{ secrets.'), 1)
+        mint = self.steps['bump/Mint a token of the bump App']
+        self.assertIn('private-key: ${{ secrets.BUMP_APP_PRIVATE_KEY }}', mint)
+        self.assertIn('client-id: ${{ vars.BUMP_APP_CLIENT_ID }}', mint)
+        self.assertIn('repositories: ${{ steps.consumers.outputs.repos }}', mint)
+        perms = sorted(re.findall(r'permission-([a-z-]+): (\w+)', mint))
+        self.assertEqual(perms, [('contents', 'write'), ('pull-requests', 'write')])
+        with_token = [n for n, s in self.steps.items() if 'steps.app.outputs.token' in s or 'BUMP_TOKEN' in s]
+        self.assertEqual(with_token, ['bump/Open or update the bump PRs'])
+        run = self.steps['bump/Open or update the bump PRs']
+        env, script = run.split('\n        run: ', 1)
+        self.assertIn('\n          BUMP_TOKEN: ${{ steps.app.outputs.token }}', env)
+        self.assertEqual(script.strip(), 'python3 tools/bump-consumers --tag "${TAG}"')
+        self.assertEqual(self.text.split('\njobs:\n', 1)[1].count('BUMP_TOKEN'), 1)
+
+    def test_the_tag_is_checked_before_any_token_is_minted(self):
+        self.assertLess(self._step_index('bump/Check out the tag'),
+                        self._step_index('bump/Refuse a tag that is not reviewed'))
+        self.assertLess(self._step_index('bump/Refuse a tag that is not reviewed'),
+                        self._step_index('bump/Mint a token of the bump App'))
+        checkout = self.steps['bump/Check out the tag']
+        self.assertIn('ref: refs/tags/${{ steps.tag.outputs.tag }}', checkout)
+        readme = (ROOT / 'README.md').read_text().split('## Bump bot (M5)', 1)[1].split('\n## ', 1)[0]
+        self.assertIn('tag ruleset for `v*`', readme)
+        self.assertIn('persist-credentials: false', checkout)
+        self.assertNotIn('git push', self.text)
+        self.assertNotIn('--dry-run', self.text.split('\njobs:\n', 1)[1])
+
+    def test_no_job_named_gate(self):
+        self.assertNotIn('gate', _jobs(self.text))
+        self.assertNotIn('name=gate', self.text)
+
+    def test_no_event_values_in_run_scripts(self):
+        for name, step in self.steps.items():
+            for part in re.split(r'\n        run: ', step)[1:]:
+                self.assertNotIn('${{', part, name)
+
+    def test_resolve_step_accepts_only_release_tags(self):
+        script = _run_script(self.steps['bump/Resolve the tag'])
+        for event, ref, tag, ok in (('push', 'v2026.12.17.1', '', True),
+                                    ('workflow_dispatch', 'v2026.12.17.2', 'v2026.12.17.2', True),
+                                    ('push', 'v1', '', False),
+                                    ('push', 'v2026.12.17.1\ntag=v9', '', False),
+                                    ('workflow_dispatch', 'main', 'v2026.12.17.2', False),
+                                    ('workflow_dispatch', 'v2026.12.17.1', 'v2026.12.17.2', False)):
+            with tempfile.TemporaryDirectory() as tmp:
+                out = os.path.join(tmp, 'out')
+                proc = subprocess.run(['bash', '-e', '-c', script], capture_output=True, text=True,
+                                      env=dict(os.environ, EVENT_NAME=event, REF_NAME=ref, INPUT_TAG=tag,
+                                               GITHUB_OUTPUT=out))
+                self.assertEqual(proc.returncode == 0, ok, (event, ref, tag, proc.stdout))
+                if ok:
+                    with open(out) as handle:
+                        self.assertEqual(handle.read(), 'tag=%s\n' % ref)
+
+
+@unittest.skipUnless(shutil.which('git') and shutil.which('bash'), 'needs git and bash')
+class BumpTagTrustTests(unittest.TestCase):
+    """The tag check of bump.yml, run against real repositories (DESIGN 4.4)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.script = _run_script(_steps(BUMP.read_text())['bump/Refuse a tag that is not reviewed'])
+        cls.tmp = tempfile.mkdtemp()
+        work = os.path.join(cls.tmp, 'work')
+        os.mkdir(work)
+        _git(work, 'init', '-q')
+        _git(work, 'commit', '-q', '--allow-empty', '-m', 'one')
+        _git(work, 'tag', '-a', '-m', 'release', 'v2026.12.17.1')
+        _git(work, 'tag', 'v2026.12.17.2')  # lightweight, on main
+        _git(work, 'checkout', '-q', '-b', 'side')
+        _git(work, 'commit', '-q', '--allow-empty', '-m', 'unreviewed')
+        _git(work, 'tag', '-a', '-m', 'release', 'v2026.12.17.3')  # annotated, not on main
+        _git(work, 'checkout', '-q', 'main')
+        _git(work, 'commit', '-q', '--allow-empty', '-m', 'two')
+        cls.origin = os.path.join(cls.tmp, 'origin.git')
+        _git(cls.tmp, 'clone', '-q', '--bare', work, cls.origin)
+        _git(cls.origin, 'branch', '-q', '-D', 'side')
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp)
+
+    def _check(self, tag, head=None):
+        clone = tempfile.mkdtemp(dir=self.tmp)
+        _git(clone, 'init', '-q')
+        _git(clone, 'remote', 'add', 'origin', self.origin)
+        _git(clone, 'fetch', '-q', '--no-tags', 'origin', '+refs/tags/%s:refs/tags/%s' % (tag, tag),
+             '+refs/heads/main:refs/remotes/origin/main')
+        _git(clone, 'checkout', '-q', '--detach', head or 'refs/tags/%s^{commit}' % tag)
+        # A checkout that kept only the commit, as a tag push checkout may.
+        _git(clone, 'tag', '-f', tag, 'refs/tags/%s^{commit}' % tag)
+        proc = subprocess.run(['bash', '-e', '-c', self.script], cwd=clone, capture_output=True, text=True,
+                              env=dict(os.environ, TAG=tag, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM='1'))
+        return proc.returncode, proc.stdout + proc.stderr
+
+    def test_annotated_tag_on_main_passes(self):
+        code, out = self._check('v2026.12.17.1')
+        self.assertEqual(code, 0, out)
+
+    def test_lightweight_tag_is_refused(self):
+        code, out = self._check('v2026.12.17.2')
+        self.assertNotEqual(code, 0)
+        self.assertIn('tag is not reviewed', out)
+
+    def test_a_checkout_of_another_commit_is_refused(self):
+        code, out = self._check('v2026.12.17.1', head='refs/remotes/origin/main')
+        self.assertNotEqual(code, 0)
+        self.assertIn("not the tag's commit", out)
+
+    def test_tag_not_on_main_is_refused(self):
+        code, out = self._check('v2026.12.17.3')
+        self.assertNotEqual(code, 0)
+        self.assertIn('tag is not reviewed', out)
 
 
 class FreshnessPrivateListDocTests(unittest.TestCase):
