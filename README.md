@@ -4,11 +4,11 @@
 
 Every agent skill Kenny writes lives here, once. Each one is a `SKILL.md` folder that Claude Code and Codex both read. Bots pull the catalog at a pinned commit, and a freshness bot checks that each skill still works as the tools around it change.
 
-Status: M1 (the catalog and its validation CI), M2 (the freshness bot), M3 (the canary consumer) and M4 (the MCP server) are done. Every pull request must pass the `gate` check: lint, scrub, the catalog manifest check and `skills-ref`, all run with main's tools and posted by a dedicated GitHub App.
+Status: M1 (the catalog and its validation CI), M2 (the freshness bot), M3 (the canary consumer) and M4 (the MCP server) are done. M5 (bump automation and consumer rollout) is in progress: the bump bot exists and two consumers are listed in `consumers.json`. M6 (behavioral evals) is built and runs in the freshness bot's Mac half; its exit gate is not recorded in this repository. The latest release tag is `v2026.12.17.1`. Every pull request must pass the `gate` check: lint, scrub, the catalog manifest check and `skills-ref`, all run with main's tools and posted by a dedicated GitHub App.
 
 ## What is in the catalog
 
-The canonical set is 22 skills. Twelve are delivered to consumers and ten are held.
+The canonical set is 22 skills. Twelve are delivered to consumers and ten are held. A held test skill, `zz-canary`, also sits in `.held/` and exists only so the freshness bot can prove its checks still catch problems.
 
 | Skill | Use it when |
 | --- | --- |
@@ -40,13 +40,15 @@ flowchart LR
 
 Two more sit outside that line. `sdd-triage` classifies support work by severity from S0 to S4 and places it in the queue. `sdd-adopt` brings the framework into an existing application without breaking it.
 
-## How it will work
+## How it works
 
-- **Catalog.** `skills/<name>/SKILL.md`, one folder per skill, and the folder name equals the frontmatter `name`.
-- **Bots** read the catalog as a git submodule at `.agents/skills/shared`, pinned to a commit and moved forward by reviewed bump PRs. Relative links under `.claude/skills/` make the skills visible to Claude Code.
-- **Interactive agents** read skills through a FastMCP server, using `skill://` resources and the experimental Skills extension.
-- **The freshness bot** watches Claude Code, Codex, the Agent Skills spec, FastMCP and the model lists. It checks every skill nightly and on every pull request, and it runs behavioral evals on the Mac only when something changed, through the bots' own CLIs. Findings become pull requests and issues. Alerts are issues that iwb can pick up, plus a Slack message.
-- **Third-party skills stay out.** They can be promoted after review, with provenance, a license and a pinned source sha.
+In this README, iwb is the issue-working bot pipeline that picks up issues and opens pull requests.
+
+- The catalog is `skills/<name>/SKILL.md`, one folder per skill, and the folder name equals the frontmatter `name`.
+- Bots read the catalog as a git submodule at `.agents/skills/shared`, pinned to a commit and moved forward by reviewed bump PRs. Relative links under `.claude/skills/` make the skills visible to Claude Code.
+- Interactive agents read skills through a FastMCP server, using `skill://` resources and the experimental Skills extension.
+- The freshness bot watches Claude Code, Codex, the Agent Skills spec, FastMCP and the model lists. It checks every skill nightly and on every pull request, and it runs behavioral evals on the Mac only when something changed, through the bots' own CLIs. Findings become pull requests and issues. Alerts are issues that iwb can pick up, plus a Slack message.
+- Third-party skills stay out. They can be promoted after review, with provenance, a license and a pinned source sha.
 
 ### Roadmap
 
@@ -56,8 +58,8 @@ Two more sit outside that line. `sdd-triage` classifies support work by severity
 | M2 | Freshness bot, static checks, upstream watch and alerting | Done |
 | M3 | Submodule rollout to one canary consumer | Done |
 | M4 | The MCP server | Done |
-| M5 | Bump-PR automation, and joining the iwb pipeline | Planned |
-| M6 | Behavioral evals for Claude and Codex | Planned |
+| M5 | Bump-PR automation, and joining the iwb pipeline | In progress. `bump.yml` and `tools/bump-consumers` exist. `consumers.json` lists `pr-review-bots` (canary) and `ecc-customization` (live). The other consumers named in SPEC BMP-6 are not listed yet |
+| M6 | Behavioral evals for Claude and Codex | Built (`freshness/evals/`). Exit gate not recorded here |
 | M7 | Third-party search index | Optional |
 
 The requirements and acceptance criteria for each milestone are in [docs/SPEC.md](docs/SPEC.md).
@@ -71,7 +73,7 @@ This is the frontmatter of `verify-change`, as of this writing.
 name: verify-change
 description: Confirm a change actually works end to end, not only that tests and types pass. Use after the acceptance commands and the fast gate named in AGENTS.md pass, before review or handoff.
 metadata:
-  catalog-version: "1.2.0"
+  catalog-version: "1.2.1"
   catalog-owner: "ecc-customization"
   catalog-provenance: "own"
   catalog-targets: "claude,codex"
@@ -89,7 +91,7 @@ Check the catalog before committing:
 
 ```sh
 python3 tools/lint.py                   # lint the skills
-python3 -m unittest discover -s tests   # the catalog and tool tests
+python3 -B -m unittest discover -s tests -t .   # the catalog and tool tests, as CI runs them
 ```
 
 Changes under `server/` also need the server tests, which use [uv](https://docs.astral.sh/uv/):
@@ -124,12 +126,12 @@ Over HTTP it serves only an annotated tag whose commit is on `origin/main`, so t
 
 The freshness bot keeps the skills current (DESIGN 7). It runs in two halves, both through `python3 -B -m freshness.run --half actions|mac`:
 
-- **Actions half** (`.github/workflows/freshness.yml`, daily at 11:00 UTC): the upstream watch and every check that needs no local CLI, over every skill under `skills/` and `.held/` including the `zz-canary` held skill, plus the age, stale and dwell rules and the canary check. It only opens issues and PRs.
-- **Mac half** (launchd job `com.kennylhilljr.skills-freshness`, daily at 06:30 local time): the checks that need the installed `claude` and `codex` CLIs, held skill drift, the upstream classifier, and every ops message to Slack and OpenClaw.
+- Actions half (`.github/workflows/freshness.yml`, daily at 11:00 UTC): the upstream watch and every check that needs no local CLI, over every skill under `skills/` and `.held/` including the `zz-canary` held skill, plus the age, stale and dwell rules and the canary check. It only opens issues and PRs.
+- Mac half (launchd job `com.kennylhilljr.skills-freshness`, daily at 06:30 local time): the checks that need the installed `claude` and `codex` CLIs, held skill drift, the upstream classifier, and every ops message to Slack and OpenClaw.
 
 Both halves keep their state and a heartbeat in `freshness/state.json` on the `freshness-state` branch, which never gets a PR and is never merged. Each half raises a `freshness-alert` when the other has not succeeded for 26 hours. `--dry-run` prints the planned actions and writes nothing. Tracked defaults (caps, thresholds, dwell limits) are in `freshness/config.json`.
 
-**Evals (M6).** After its checks the Mac half runs the behavioral evals of every skill that is due (its content, a CLI version or a pinned model changed, or an upstream change named it), at most 3 runs per case on `claude` and `codex` and within the daily session cap, and never while an iwb pass or a prbot review is running (`freshness/evals/`). Each eval run starts with the `zz-canary` positive prompt on both CLIs; if it does not fire, the run fails and raises an `eval-canary` alert. Scores per skill and CLI (positive fire rate, negative fires, execution passes, model, CLI version) go to `state["evals"]`. A skill whose fire rate drops more than 25 points against its last passing run, that a negative prompt fires in 2 of 3 runs, or whose execution case fails 2 of 3 runs (EVL-5), and one that fires on fewer than half of its positive prompt runs, gets one `freshness` issue per CLI with both runs' numbers. From milestone M6, `catalog-last-verified` advances only when the skill's latest evals passed on the current CLIs. `--dry-run` lists the sessions it would start and starts none.
+Evals (M6): after its checks the Mac half runs the behavioral evals of every skill that is due (its content, a CLI version or a pinned model changed, or an upstream change named it), at most 3 runs per case on `claude` and `codex` and within the daily session cap, and never while an iwb pass or a prbot review is running (`freshness/evals/`). Each eval run starts with the `zz-canary` positive prompt on both CLIs; if it does not fire, the run fails and raises an `eval-canary` alert. Scores per skill and CLI (positive fire rate, negative fires, execution passes, model, CLI version) go to `state["evals"]`. A skill whose fire rate drops more than 25 points against its last passing run, that a negative prompt fires in 2 of 3 runs, or whose execution case fails 2 of 3 runs (EVL-5), and one that fires on fewer than half of its positive prompt runs, gets one `freshness` issue per CLI with both runs' numbers. From milestone M6, `catalog-last-verified` advances only when the skill's latest evals passed on the current CLIs. `--dry-run` lists the sessions it would start and starts none.
 
 The Mac half reads an untracked local config, `~/.config/skills-catalog/freshness.json`, with these keys: `slack_channel_id`, `prbot_path`, `path`, `held_sources`, `keychain_service`, `app_id` and `installation_id`.
 
