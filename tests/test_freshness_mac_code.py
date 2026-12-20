@@ -219,7 +219,7 @@ class MacCodeWatchTests(unittest.TestCase):
     def test_missing_sha_alerts_without_a_compare(self):
         fake = CompareGitHub(_state(sha=None, watch={'sha': None, 'since': _ago(days=4)}))
         ok, job, _ = _execute('actions', fake)
-        self.assertIn('no commit sha', _alert(job)['evidence'])
+        self.assertIn('no valid commit sha', _alert(job)['evidence'])
         self.assertEqual(fake.compares(), [])
 
     def test_unknown_commit_alerts(self):
@@ -324,6 +324,34 @@ class AlertLifecycleTests(unittest.TestCase):
         self.assertIsNone(entry['closed_at'])
         self.assertEqual(entry['clean_runs'], ['actions-2'])
         self.assertNotIn('code_watch', state)
+
+    def test_a_stale_run_after_one_identical_run_does_not_close(self):
+        state = _state(watch={'sha': SHA, 'since': _ago(days=5)}, alert_open=True)
+        same = (200, {'status': 'identical'})
+        closes, state = self._runs([(SHA, same), ('2' * 40, (200, {'status': 'ahead', 'ahead_by': 1}))], state)
+        self.assertEqual(closes, [])
+        entry = state['alerts'][FP]
+        self.assertIsNone(entry['closed_at'])
+        self.assertEqual(entry['clean_runs'], [])
+        self.assertEqual(state['code_watch']['sha'], '2' * 40)
+
+    def test_a_missing_mac_heartbeat_after_one_identical_run_does_not_close(self):
+        state = _state(watch={'sha': SHA, 'since': _ago(days=5)}, alert_open=True)
+        closes, state = self._runs([(SHA, (200, {'status': 'identical'}))], state)
+        del state['heartbeats']['mac']
+        fake = CompareGitHub(state, items=[_item(77, 'dwell', SUBJECT)])
+        at = NOW + datetime.timedelta(days=1)
+        ok, job, _ = _execute('actions', fake, clock=lambda: at, run_id='actions-9')
+        self.assertEqual([a for a in job.actions if a['op'] == 'close' and a['fingerprint'] == FP], [])
+        self.assertIsNone(fake.written_state()['alerts'][FP]['closed_at'])
+
+    def test_an_unexpected_error_holds_the_open_alert(self):
+        state = _state(watch={'sha': SHA, 'since': _ago(days=5)}, alert_open=True)
+        fake = CompareGitHub(state, items=[_item(77, 'dwell', SUBJECT)])
+        with mock.patch.object(runmod.Run, '_check_mac_code', side_effect=RuntimeError('boom')):
+            ok, job, _ = _execute('actions', fake)
+        self.assertFalse(ok)
+        self.assertIn('the check raised an error', _alert(job)['evidence'])
 
     def test_two_identical_compares_close_the_alert(self):
         state = _state(watch={'sha': SHA, 'since': _ago(days=5)}, alert_open=True)

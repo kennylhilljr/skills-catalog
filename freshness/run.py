@@ -133,6 +133,8 @@ ACTIONS_CHECKS = ('check_frontmatter', 'check_models', 'check_paths', 'check_des
 # The Actions half's watch of the Mac half's code commit (issue #281).
 CODE_WATCH_KEY = 'code_watch'
 CODE_STALE_SUBJECT = 'mac-code-stale:mac'
+CODE_STALE_FIX = ('Fast-forward the Mac checkout that launchd runs to `main` (`git pull --ff-only` in that '
+                  'checkout). The alert closes after Mac heartbeats report a commit identical to `main`.')
 
 # PIP-3: the iwb stage labels the stage watch reads, the labels of the bot
 # issues it watches, and the labels that take an issue out of the watch.
@@ -1176,19 +1178,34 @@ class Run:
         lacks), `behind` (the Mac commit is not an ancestor of main),
         `diverged`, a 404, any other status and a missing sha are stale. The
         dwell starts when the Actions half first sees the Mac stale and keeps
-        its start when the Mac moves to another stale commit. A failed
-        compare request fails no run and proves nothing: it re-raises from
-        the stored watch, or holds an alert that is still open after one
-        `identical` run, so a failed check is never counted clean (FRS-27).
+        its start when the Mac moves to another stale commit. Only an
+        `identical` answer counts as clean (FRS-27): on any other outcome (a
+        stale commit under a restarted dwell, a failed compare request, no
+        Mac heartbeat, an error) an alert that is still open is held open.
+        A failed compare request fails no run.
         """
+        before = len(self.alerts)
+        reason = 'the check raised an error'
+        try:
+            reason = self._check_mac_code()
+        finally:
+            if reason is not None and self._alert_open('dwell', CODE_STALE_SUBJECT) and not any(
+                    a.get('subject') == CODE_STALE_SUBJECT for a in self.alerts[before:]):
+                row = dwell.limit('mac-code-stale')
+                self.alerts.append({
+                    'kind': row['alert_kind'], 'subject': CODE_STALE_SUBJECT,
+                    'evidence': 'The Mac commit was not confirmed identical to `main` this run (%s); the alert '
+                                'stays open until runs find it identical to `main`.' % reason,
+                    'what_happened': '%s: not confirmed fixed (FRS-17).' % row['what'],
+                    'what_to_change': CODE_STALE_FIX, 'files': ['freshness/run.py'],
+                    'acceptance': amod.DEFAULT_ACCEPTANCE})
+
+    def _check_mac_code(self):
+        """The Mac code check of one run: None when the Mac commit is identical to `main`, else the reason."""
         beat = self.state['heartbeats'].get('mac')
         if not beat:
             self.state.pop(CODE_WATCH_KEY, None)  # the mac-job row covers a missing Mac heartbeat
-            return
-
-        what_to_change = ('Fast-forward the Mac checkout that launchd runs to `main` '
-                          '(`git pull --ff-only` in that checkout). The alert closes after '
-                          'Mac heartbeats report a commit identical to `main`.')
+            return 'no Mac heartbeat'
 
         def raise_from(watch, sha, reason):
             self.calls.append('check_dwell')
@@ -1197,7 +1214,7 @@ class Run:
             for alert in found:
                 alert['evidence'] += ' Mac heartbeat run %s, commit %s: %s.' % (
                     beat.get('run_id'), (sha or 'none')[:12], reason)
-                alert['what_to_change'] = what_to_change
+                alert['what_to_change'] = CODE_STALE_FIX
                 alert['files'] = ['freshness/run.py']
             self.alerts += found
 
@@ -1207,29 +1224,22 @@ class Run:
         sha = beat.get('sha')
         if not _is_sha(sha):
             sha = None
-            reason = 'the Mac heartbeat has no commit sha, so it runs code from before FRS-16 recorded one'
+            reason = ('the Mac heartbeat recorded no valid commit sha (code from before FRS-16, '
+                      'or `git rev-parse` failed on the Mac)')
         else:
             try:
                 status, data = self.gh._request('GET', '/compare/%s...main' % sha, ok=(200, 404))
             except ghmod.GitHubError as err:
                 self._print('mac code check: skipped: ' + err.__class__.__name__)
+                reason = 'compare request failed: %s' % err.__class__.__name__
                 if stored is not None:
-                    raise_from(stored, stored.get('sha'), 'compare request failed; last known state was stale')
-                elif self._alert_open('dwell', CODE_STALE_SUBJECT):
-                    row = dwell.limit('mac-code-stale')
-                    self.alerts.append({
-                        'kind': row['alert_kind'], 'subject': CODE_STALE_SUBJECT,
-                        'evidence': 'The compare request failed, so Mac commit %s was not checked; the alert '
-                                    'stays open until a check finds it identical to `main`.' % sha[:12],
-                        'what_happened': '%s: not verified this run (FRS-17).' % row['what'],
-                        'what_to_change': what_to_change, 'files': ['freshness/run.py'],
-                        'acceptance': amod.DEFAULT_ACCEPTANCE})
-                return
+                    raise_from(stored, stored.get('sha'), reason + '; last known state was stale')
+                return reason
             data = data if isinstance(data, dict) else {}
             result = data.get('status')
             if status == 200 and result == 'identical':
                 self.state.pop(CODE_WATCH_KEY, None)
-                return
+                return None
             if status == 404:
                 reason = 'GitHub does not know commit %s' % sha[:12]
             elif result == 'ahead':
@@ -1245,6 +1255,7 @@ class Run:
         watch = {'sha': sha, 'since': stored['since'] if stored is not None else smod.iso(self.now)}
         self.state[CODE_WATCH_KEY] = watch
         raise_from(watch, sha, reason)
+        return reason
 
     def _alert_open(self, kind, subject):
         """True when the state records an alert issue of `kind` and `subject` that is not closed."""
