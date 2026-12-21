@@ -94,12 +94,12 @@
   },
   "cli": {
     "claude": {
-      "checked_at": "2026-12-20T11:30:06Z",
+      "checked_at": "2026-12-21T11:30:05Z",
       "installed": "2.1.352",
       "latest": "2.1.353"
     },
     "codex": {
-      "checked_at": "2026-12-20T11:30:06Z",
+      "checked_at": "2026-12-21T11:30:05Z",
       "installed": "0.178.0",
       "latest": "0.179.0"
     }
@@ -110,8 +110,303 @@
   },
   "dwell_pings": {},
   "evals": {
-    "backoff": {},
-    "partial": {},
+    "backoff": {
+      "claude": {
+        "hours": 1,
+        "until": "2026-12-21T12:40:37+00:00"
+      },
+      "codex": {
+        "hours": 1,
+        "until": "2026-12-21T12:30:22+00:00"
+      }
+    },
+    "partial": {
+      "agent-debug": {
+        "base": "6c20afa233736b5e77917c852657ea892b43e40c6130a083f77e7be13f9a1e4c",
+        "outcomes": {
+          "claude": {
+            "e1": [
+              {
+                "complete": true,
+                "fired": false,
+                "grade": "fail"
+              },
+              {
+                "complete": true,
+                "fired": false,
+                "grade": "fail"
+              },
+              {
+                "complete": true,
+                "fired": false,
+                "grade": "fail"
+              }
+            ],
+            "n1": [
+              {
+                "complete": false,
+                "fired": false,
+                "grade": null
+              },
+              {
+                "complete": true,
+                "fired": false,
+                "grade": null
+              },
+              {
+                "complete": false,
+                "fired": false,
+                "grade": null
+              }
+            ],
+            "n2": [
+              {
+                "complete": true,
+                "fired": false,
+                "grade": null
+              },
+              {
+                "complete": true,
+                "fired": false,
+                "grade": null
+              },
+              {
+                "complete": true,
+                "fired": false,
+                "grade": null
+              }
+            ],
+            "n3": [
+              {
+                "complete": true,
+                "fired": false,
+                "grade": null
+              },
+              {
+                "complete": true,
+                "fired": false,
+                "grade": null
+              },
+              {
+                "complete": true,
+                "fired": false,
+                "grade": null
+              }
+            ],
+            "n4": [
+              {
+                "complete": false,
+                "fired": false,
+                "grade": null
+              },
+              {
+                "complete": false,
+                "fired": false,
+                "grade": null
+              },
+              {
+                "complete": false,
+                "fired": false,
+                "grade": null
+              }
+            ],
+            "p1": [
+              {
+                "complete": true,
+                "fired": true,
+                "grade": null
+              },
+              {
+                "complete": true,
+                "fired": true,
+                "grade": null
+              },
+              {
+                "complete": true,
+                "fired": true,
+                "grade": null
+              }
+            ],
+            "p2": [
+              {
+                "complete": true,
+                "fired": true,
+                "grade": null
+              },
+              {
+                "complete": true,
+                "fired": true,
+                "grade": null
+              },
+              {
+                "complete": true,
+                "fired": true,
+                "grade": null
+              }
+            ],
+            "p3": [
+              {
+                "complete": true,
+                "fired": true,
+                "grade": null
+              },
+              {
+                "complete": true,
+                "fired": true,
+                "grade": null
+              },
+              {
+                "complete": true,
+                "fired": true,
+                "grade": null
+              }
+            ],
+            "p4": [
+              {
+                "complete": true,
+                "fired": true,
+                "grade": null
+              },
+              {
+                "complete": true,
+                "fired": true,
+                "grade": null
+              },
+              {
+                "complete": true,
+                "fired": true,
+                "grade": null
+              }
+            ]
+          }
+        },
+        "scored": [
+          "claude"
+        ],
+        "trigger": "6c20afa233736b5e77917c852657ea892b43e40c6130a083f77e7be13f9a1e4c"
+      },
+      "cross-review": {
+        "base": "143f9b4c1d6fcf497e9fae1a16b04f28e05b61a3c4ec9d0f4b67a8b615f1ec57",
+        "outcomes": {
+          "claude": {
+            "p1": [
+              {
+                "complete": true,
+                "fired": true,
+                "grade": null
+              },
+              {
+                "complete": true,
+                "fired": true,
+                "grade": null
+              },
+              {
+                "complete": true,
+                "fired": true,
+                "grade": null
+              }
+            ],
+            "p2": [
+              {
+                "complete": true,
+                "fired": true,
+                "grade": null
+              },
+              {
+                "complete": true,
+                "fired": true,
+                "grade": null
+              },
+              {
+                "complete": true,
+                "fired": true,
+                "grade": null
+              }
+            ],
+            "p3": [
+              {
+                "complete": true,
+                "fired": true,
+                "grade": null
+              },
+              {
+                "complete": true,
+                "fired": true,
+                "grade": null
+              },
+              {
+                "complete": true,
+                "fired": true,
+                "grade": null
+              }
+            ],
+            "p4": []
+          }
+        },
+        "scored": [],
+        "trigger": "143f9b4c1d6fcf497e9fae1a16b04f28e05b61a3c4ec9d0f4b67a8b615f1ec57"
+      },
+      "ctxd-brief": {
+        "base": "267d6544bf1748423be85c765e169b72cb631a6e701a71e10994c6155ab5b4a0",
+        "outcomes": {},
+        "scored": [],
+        "trigger": "267d6544bf1748423be85c765e169b72cb631a6e701a71e10994c6155ab5b4a0"
+      },
+      "ears-notation": {
+        "base": "611f8582168cac81573d7d656d94e23f16cab77407f2b89b7be28097505deb39",
+        "outcomes": {},
+        "scored": [],
+        "trigger": "611f8582168cac81573d7d656d94e23f16cab77407f2b89b7be28097505deb39"
+      },
+      "ecc-operator": {
+        "base": "baf4ac08b665e80a152ce2bbd0b783dd922a4e4b8c132d7c820bc2e3efad19be",
+        "outcomes": {},
+        "scored": [],
+        "trigger": "baf4ac08b665e80a152ce2bbd0b783dd922a4e4b8c132d7c820bc2e3efad19be"
+      },
+      "new-agent": {
+        "base": "17d9302d0bf9556bfa3c02d2c0efaf818fb0b8915e46556f65b0fc33c0652c04",
+        "outcomes": {},
+        "scored": [],
+        "trigger": "17d9302d0bf9556bfa3c02d2c0efaf818fb0b8915e46556f65b0fc33c0652c04"
+      },
+      "new-mcp": {
+        "base": "c8c8339c6b47c00192a48242d5264295c4657d272526e8dfc1711d198a1d0565",
+        "outcomes": {},
+        "scored": [],
+        "trigger": "c8c8339c6b47c00192a48242d5264295c4657d272526e8dfc1711d198a1d0565"
+      },
+      "repo-matrix": {
+        "base": "118ed5b736f19792f88759291c7420145bbbd650711c3ccef733cca2069d889c",
+        "outcomes": {},
+        "scored": [],
+        "trigger": "118ed5b736f19792f88759291c7420145bbbd650711c3ccef733cca2069d889c"
+      },
+      "review-change": {
+        "base": "a61710bb9e9a926e7292ee1d3b65b72511d263147d2256f8f3db5fbe8861a7f9",
+        "outcomes": {},
+        "scored": [],
+        "trigger": "a61710bb9e9a926e7292ee1d3b65b72511d263147d2256f8f3db5fbe8861a7f9"
+      },
+      "security-review": {
+        "base": "fb399d87d33e7007193ac5a65df9f7eb10f0838ba59889d8fd93abb63f0849a8",
+        "outcomes": {},
+        "scored": [],
+        "trigger": "fb399d87d33e7007193ac5a65df9f7eb10f0838ba59889d8fd93abb63f0849a8"
+      },
+      "simplify-change": {
+        "base": "03e3076e8d997c7446002a5531b0ae5b2cc6ebedff2b53b748ac12631939733e",
+        "outcomes": {},
+        "scored": [],
+        "trigger": "03e3076e8d997c7446002a5531b0ae5b2cc6ebedff2b53b748ac12631939733e"
+      },
+      "verify-change": {
+        "base": "4bb053f5d6c279344013d35afe086174860e05821837464867bd8845f4d6ed91",
+        "outcomes": {},
+        "scored": [],
+        "trigger": "4bb053f5d6c279344013d35afe086174860e05821837464867bd8845f4d6ed91"
+      }
+    },
     "queue": {
       "agent-debug": {
         "reasons": [
@@ -193,10 +488,82 @@
         "since": "2026-12-20"
       }
     },
-    "runs": {},
+    "results": {
+      "agent-debug": {
+        "claude": {
+          "at": "2026-12-21T11:38:48+00:00",
+          "cli_version": "2.1.352",
+          "execution_fails": {
+            "e1": 3
+          },
+          "execution_passes": {
+            "e1": 0
+          },
+          "fire_rate": 100,
+          "flags": [
+            "execution:e1"
+          ],
+          "hash": "5c495512c08bd66e435de5e973c99ba539304b7a6c13355afa8374143c465002",
+          "model": "claude-sonnet-5-5",
+          "negative_fires": {
+            "n1": 0,
+            "n2": 0,
+            "n3": 0,
+            "n4": 0
+          },
+          "passed": false,
+          "runs": {
+            "e1": 3,
+            "n1": 3,
+            "n2": 3,
+            "n3": 3,
+            "n4": 3,
+            "p1": 3,
+            "p2": 3,
+            "p3": 3,
+            "p4": 3
+          },
+          "unscored": {
+            "n1": 2,
+            "n4": 3
+          }
+        }
+      }
+    },
+    "runs": {
+      "agent-debug": {
+        "6c20afa233736b5e77917c852657ea892b43e40c6130a083f77e7be13f9a1e4c": {
+          "cases": {
+            "claude:e1": 3,
+            "claude:n1": 3,
+            "claude:n2": 3,
+            "claude:n3": 3,
+            "claude:n4": 3,
+            "claude:p1": 3,
+            "claude:p2": 3,
+            "claude:p3": 3,
+            "claude:p4": 3
+          },
+          "seq": 1
+        }
+      },
+      "cross-review": {
+        "143f9b4c1d6fcf497e9fae1a16b04f28e05b61a3c4ec9d0f4b67a8b615f1ec57": {
+          "cases": {
+            "claude:p1": 3,
+            "claude:p2": 3,
+            "claude:p3": 3
+          },
+          "seq": 1
+        }
+      }
+    },
     "sessions": {
-      "day": "",
-      "started": {}
+      "day": "2026-12-21",
+      "started": {
+        "claude": 38,
+        "codex": 1
+      }
     },
     "skills": {}
   },
@@ -456,6 +823,9 @@
     "dde60e5e5dc4f0d4e70e35466bb44a3b46eb65f41167a946364fc331c2c2a01e": {
       "evidence_sha": "e3c47ebec108e022d29cad6ac74badf93fa4748fc0a0b600bd394f8de2b37d68"
     },
+    "e1d38fd0ab2b0fd6a1115e371d9706d5c6ebfa08c3b322697548a2cc9db50cd9": {
+      "evidence_sha": "9752528694a122a158ca76e432030ba2dbf78e8d236cdf139e6301ce6aeed195"
+    },
     "e2ddcbddfd82ebfb89c5cf547da2390aebd6a48cace93ee42c13599bea806bac": {
       "evidence_sha": "fc7e9a0a759399052ccff9e103c68ae2b51f66988d2a0a19db26c70bc096e00c"
     },
@@ -523,18 +893,19 @@
     "mac": {
       "counts": {
         "cli-lag": 1,
+        "eval-regression": 1,
         "held-drift": 1
       },
-      "end": "2026-12-20T11:31:13+00:00",
-      "last_success": "2026-12-20T11:31:13+00:00",
+      "end": "2026-12-21T11:40:38+00:00",
+      "last_success": "2026-12-21T11:40:38+00:00",
       "result": "ok",
-      "run_id": "mac-20261220T113005Z",
-      "start": "2026-12-20T11:30:06+00:00"
+      "run_id": "mac-20261221T113004Z",
+      "start": "2026-12-21T11:30:05+00:00"
     }
   },
   "issues": {
-    "day": "2026-12-20",
-    "opened": 5,
+    "day": "2026-12-21",
+    "opened": 1,
     "storm_issue": null
   },
   "links": {
@@ -552,7 +923,7 @@
     }
   },
   "ops": {
-    "day": "2026-12-20",
+    "day": "2026-12-21",
     "digest_sent": false,
     "dwell_groups": {},
     "failed": [],
@@ -569,230 +940,230 @@
       "actions_ok": true,
       "actions_run": "actions-50647329127",
       "evals_ok": false,
-      "mac_at": "2026-12-20T11:30:06+00:00",
+      "mac_at": "2026-12-21T11:30:05+00:00",
       "mac_hash": "5c495512c08bd66e435de5e973c99ba539304b7a6c13355afa8374143c465002",
       "mac_ok": true,
-      "mac_run": "mac-20261220T113005Z"
+      "mac_run": "mac-20261221T113004Z"
     },
     "cross-review": {
       "actions_hash": "29016a571180fcaadafbbec198630f611e0da0f748e1548b81b9979c8bb10f55",
       "actions_ok": true,
       "actions_run": "actions-50647329127",
       "evals_ok": false,
-      "mac_at": "2026-12-20T11:30:06+00:00",
+      "mac_at": "2026-12-21T11:30:05+00:00",
       "mac_hash": "29016a571180fcaadafbbec198630f611e0da0f748e1548b81b9979c8bb10f55",
       "mac_ok": true,
-      "mac_run": "mac-20261220T113005Z"
+      "mac_run": "mac-20261221T113004Z"
     },
     "ctxd-brief": {
       "actions_hash": "47c44beec1d3c4a096d54af7955f090ce9749e78144bdb6a60a404e25fceef28",
       "actions_ok": true,
       "actions_run": "actions-50647329127",
       "evals_ok": false,
-      "mac_at": "2026-12-20T11:30:06+00:00",
+      "mac_at": "2026-12-21T11:30:05+00:00",
       "mac_hash": "47c44beec1d3c4a096d54af7955f090ce9749e78144bdb6a60a404e25fceef28",
       "mac_ok": true,
-      "mac_run": "mac-20261220T113005Z"
+      "mac_run": "mac-20261221T113004Z"
     },
     "ears-notation": {
       "actions_hash": "f9a8052a0dafd0f285cf58addbcb90b2c4a0ab007417b38575ce447424546f2e",
       "actions_ok": true,
       "actions_run": "actions-50647329127",
       "evals_ok": false,
-      "mac_at": "2026-12-20T11:30:06+00:00",
+      "mac_at": "2026-12-21T11:30:05+00:00",
       "mac_hash": "f9a8052a0dafd0f285cf58addbcb90b2c4a0ab007417b38575ce447424546f2e",
       "mac_ok": true,
-      "mac_run": "mac-20261220T113005Z"
+      "mac_run": "mac-20261221T113004Z"
     },
     "ecc-operator": {
       "actions_hash": "bc5a54b0843337f6b9d2383586b73ee6e36b439989b412e6a4eb1d44aadc7d39",
       "actions_ok": true,
       "actions_run": "actions-50647329127",
       "evals_ok": false,
-      "mac_at": "2026-12-20T11:30:06+00:00",
+      "mac_at": "2026-12-21T11:30:05+00:00",
       "mac_hash": "bc5a54b0843337f6b9d2383586b73ee6e36b439989b412e6a4eb1d44aadc7d39",
       "mac_ok": true,
-      "mac_run": "mac-20261220T113005Z"
+      "mac_run": "mac-20261221T113004Z"
     },
     "new-agent": {
       "actions_hash": "d44b0e5c3394812374603896240e2f5b3ae2074b8b3af59924993a331b4f5dde",
       "actions_ok": true,
       "actions_run": "actions-50647329127",
       "evals_ok": false,
-      "mac_at": "2026-12-20T11:30:06+00:00",
+      "mac_at": "2026-12-21T11:30:05+00:00",
       "mac_hash": "d44b0e5c3394812374603896240e2f5b3ae2074b8b3af59924993a331b4f5dde",
       "mac_ok": true,
-      "mac_run": "mac-20261220T113005Z"
+      "mac_run": "mac-20261221T113004Z"
     },
     "new-mcp": {
       "actions_hash": "f7da05b86e62892d515a189818a46dc824e286aaf8c4767db80c62eff79ce3a5",
       "actions_ok": true,
       "actions_run": "actions-50647329127",
       "evals_ok": false,
-      "mac_at": "2026-12-20T11:30:06+00:00",
+      "mac_at": "2026-12-21T11:30:05+00:00",
       "mac_hash": "f7da05b86e62892d515a189818a46dc824e286aaf8c4767db80c62eff79ce3a5",
       "mac_ok": true,
-      "mac_run": "mac-20261220T113005Z"
+      "mac_run": "mac-20261221T113004Z"
     },
     "repo-matrix": {
       "actions_hash": "21f5acc5b2310cef44fb4385b3676b8ce542d2334e613aee9767fbfc92e0d799",
       "actions_ok": true,
       "actions_run": "actions-50647329127",
       "evals_ok": false,
-      "mac_at": "2026-12-20T11:30:06+00:00",
+      "mac_at": "2026-12-21T11:30:05+00:00",
       "mac_hash": "21f5acc5b2310cef44fb4385b3676b8ce542d2334e613aee9767fbfc92e0d799",
       "mac_ok": true,
-      "mac_run": "mac-20261220T113005Z"
+      "mac_run": "mac-20261221T113004Z"
     },
     "review-change": {
       "actions_hash": "45bb715f079fe0bc7d7317bef92b8505dab4b98dd2f5996b501bbdabd9b8233c",
       "actions_ok": true,
       "actions_run": "actions-50647329127",
       "evals_ok": false,
-      "mac_at": "2026-12-20T11:30:06+00:00",
+      "mac_at": "2026-12-21T11:30:05+00:00",
       "mac_hash": "45bb715f079fe0bc7d7317bef92b8505dab4b98dd2f5996b501bbdabd9b8233c",
       "mac_ok": true,
-      "mac_run": "mac-20261220T113005Z"
+      "mac_run": "mac-20261221T113004Z"
     },
     "sdd-adopt": {
       "actions_hash": "1284cef960a7b99e60b24fdb83560ca7dea1fb9265a406618e800306286fd3fe",
       "actions_ok": true,
       "actions_run": "actions-50647329127",
       "evals_ok": false,
-      "mac_at": "2026-12-20T11:30:06+00:00",
+      "mac_at": "2026-12-21T11:30:05+00:00",
       "mac_hash": "1284cef960a7b99e60b24fdb83560ca7dea1fb9265a406618e800306286fd3fe",
       "mac_ok": false,
-      "mac_run": "mac-20261220T113005Z"
+      "mac_run": "mac-20261221T113004Z"
     },
     "sdd-clarify": {
       "actions_hash": "2218dea7d26d4f5506d00d368b08d69841c0e605f3d90ee2df26f4f5e6cb915c",
       "actions_ok": true,
       "actions_run": "actions-50647329127",
       "evals_ok": false,
-      "mac_at": "2026-12-20T11:30:06+00:00",
+      "mac_at": "2026-12-21T11:30:05+00:00",
       "mac_hash": "2218dea7d26d4f5506d00d368b08d69841c0e605f3d90ee2df26f4f5e6cb915c",
       "mac_ok": true,
-      "mac_run": "mac-20261220T113005Z"
+      "mac_run": "mac-20261221T113004Z"
     },
     "sdd-hld": {
       "actions_hash": "3ee9b934792b3e92877d5a64506c115817b47e1c8014b7b560fae3a05e6ad287",
       "actions_ok": true,
       "actions_run": "actions-50647329127",
       "evals_ok": false,
-      "mac_at": "2026-12-20T11:30:06+00:00",
+      "mac_at": "2026-12-21T11:30:05+00:00",
       "mac_hash": "3ee9b934792b3e92877d5a64506c115817b47e1c8014b7b560fae3a05e6ad287",
       "mac_ok": true,
-      "mac_run": "mac-20261220T113005Z"
+      "mac_run": "mac-20261221T113004Z"
     },
     "sdd-implement": {
       "actions_hash": "8332d5b94c05b1518bf9cfee4d6dfb774d0b906a235d03f12c12c0b1e91e8738",
       "actions_ok": true,
       "actions_run": "actions-50647329127",
       "evals_ok": false,
-      "mac_at": "2026-12-20T11:30:06+00:00",
+      "mac_at": "2026-12-21T11:30:05+00:00",
       "mac_hash": "8332d5b94c05b1518bf9cfee4d6dfb774d0b906a235d03f12c12c0b1e91e8738",
       "mac_ok": true,
-      "mac_run": "mac-20261220T113005Z"
+      "mac_run": "mac-20261221T113004Z"
     },
     "sdd-intake": {
       "actions_hash": "78fa60cd5719fa34426d0a622141c3d5ba70656ecf7577dcaf6ab0b7313b8306",
       "actions_ok": true,
       "actions_run": "actions-50647329127",
       "evals_ok": false,
-      "mac_at": "2026-12-20T11:30:06+00:00",
+      "mac_at": "2026-12-21T11:30:05+00:00",
       "mac_hash": "78fa60cd5719fa34426d0a622141c3d5ba70656ecf7577dcaf6ab0b7313b8306",
       "mac_ok": true,
-      "mac_run": "mac-20261220T113005Z"
+      "mac_run": "mac-20261221T113004Z"
     },
     "sdd-lld": {
       "actions_hash": "3cd43e6eb34c98b7da200e7c6c9a5487db822e6ef6d3f1a5dbad80802f8a1497",
       "actions_ok": true,
       "actions_run": "actions-50647329127",
       "evals_ok": false,
-      "mac_at": "2026-12-20T11:30:06+00:00",
+      "mac_at": "2026-12-21T11:30:05+00:00",
       "mac_hash": "3cd43e6eb34c98b7da200e7c6c9a5487db822e6ef6d3f1a5dbad80802f8a1497",
       "mac_ok": true,
-      "mac_run": "mac-20261220T113005Z"
+      "mac_run": "mac-20261221T113004Z"
     },
     "sdd-spec": {
       "actions_hash": "b276bf73cf36482bf90db62c2013918677f9cd54cae574f8f23b0868e960f899",
       "actions_ok": true,
       "actions_run": "actions-50647329127",
       "evals_ok": false,
-      "mac_at": "2026-12-20T11:30:06+00:00",
+      "mac_at": "2026-12-21T11:30:05+00:00",
       "mac_hash": "b276bf73cf36482bf90db62c2013918677f9cd54cae574f8f23b0868e960f899",
       "mac_ok": true,
-      "mac_run": "mac-20261220T113005Z"
+      "mac_run": "mac-20261221T113004Z"
     },
     "sdd-tasks": {
       "actions_hash": "64f53cf5a25ffed3bccc6c0b5d222a89a9538a3fef4694360b68ec809bf6d1f0",
       "actions_ok": true,
       "actions_run": "actions-50647329127",
       "evals_ok": false,
-      "mac_at": "2026-12-20T11:30:06+00:00",
+      "mac_at": "2026-12-21T11:30:05+00:00",
       "mac_hash": "64f53cf5a25ffed3bccc6c0b5d222a89a9538a3fef4694360b68ec809bf6d1f0",
       "mac_ok": true,
-      "mac_run": "mac-20261220T113005Z"
+      "mac_run": "mac-20261221T113004Z"
     },
     "sdd-triage": {
       "actions_hash": "e1c86cdde374e4eccf05fcb444626a5d644c8b06502d1d9a15996ab6b0299f85",
       "actions_ok": true,
       "actions_run": "actions-50647329127",
       "evals_ok": false,
-      "mac_at": "2026-12-20T11:30:06+00:00",
+      "mac_at": "2026-12-21T11:30:05+00:00",
       "mac_hash": "e1c86cdde374e4eccf05fcb444626a5d644c8b06502d1d9a15996ab6b0299f85",
       "mac_ok": true,
-      "mac_run": "mac-20261220T113005Z"
+      "mac_run": "mac-20261221T113004Z"
     },
     "sdd-verify": {
       "actions_hash": "55613d881aac7de8aea113e5480478c82d3e28cd0516174f9d2ec3e147103686",
       "actions_ok": true,
       "actions_run": "actions-50647329127",
       "evals_ok": false,
-      "mac_at": "2026-12-20T11:30:06+00:00",
+      "mac_at": "2026-12-21T11:30:05+00:00",
       "mac_hash": "55613d881aac7de8aea113e5480478c82d3e28cd0516174f9d2ec3e147103686",
       "mac_ok": true,
-      "mac_run": "mac-20261220T113005Z"
+      "mac_run": "mac-20261221T113004Z"
     },
     "security-review": {
       "actions_hash": "69219ddb4fae2909e98bd041d3a98d60d1df2f2018e1d7362e4132709dee53d8",
       "actions_ok": true,
       "actions_run": "actions-50647329127",
       "evals_ok": false,
-      "mac_at": "2026-12-20T11:30:06+00:00",
+      "mac_at": "2026-12-21T11:30:05+00:00",
       "mac_hash": "69219ddb4fae2909e98bd041d3a98d60d1df2f2018e1d7362e4132709dee53d8",
       "mac_ok": true,
-      "mac_run": "mac-20261220T113005Z"
+      "mac_run": "mac-20261221T113004Z"
     },
     "simplify-change": {
       "actions_hash": "fac3aa16b4837a729351fee007197f7903dd0aff6b65792883ee9e62f98b034a",
       "actions_ok": true,
       "actions_run": "actions-50647329127",
       "evals_ok": false,
-      "mac_at": "2026-12-20T11:30:06+00:00",
+      "mac_at": "2026-12-21T11:30:05+00:00",
       "mac_hash": "fac3aa16b4837a729351fee007197f7903dd0aff6b65792883ee9e62f98b034a",
       "mac_ok": true,
-      "mac_run": "mac-20261220T113005Z"
+      "mac_run": "mac-20261221T113004Z"
     },
     "verify-change": {
       "actions_hash": "93531497ac3d45880d09bd7554d23eab7ab78e022d250cf1987d0757c4d9ab6b",
       "actions_ok": true,
       "actions_run": "actions-50647329127",
       "evals_ok": false,
-      "mac_at": "2026-12-20T11:30:06+00:00",
+      "mac_at": "2026-12-21T11:30:05+00:00",
       "mac_hash": "93531497ac3d45880d09bd7554d23eab7ab78e022d250cf1987d0757c4d9ab6b",
       "mac_ok": true,
-      "mac_run": "mac-20261220T113005Z"
+      "mac_run": "mac-20261221T113004Z"
     },
     "zz-canary": {
       "actions_hash": "89ba9581110566b11ae794b2aa34d6a5638ca842037c7ac244cd2c1d98910c7c",
       "actions_ok": false,
       "actions_run": "actions-50647329127",
       "evals_ok": false,
-      "mac_at": "2026-12-20T11:30:06+00:00",
+      "mac_at": "2026-12-21T11:30:05+00:00",
       "mac_hash": "89ba9581110566b11ae794b2aa34d6a5638ca842037c7ac244cd2c1d98910c7c",
       "mac_ok": true,
-      "mac_run": "mac-20261220T113005Z"
+      "mac_run": "mac-20261221T113004Z"
     }
   },
   "sources": {
