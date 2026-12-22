@@ -1,5 +1,16 @@
 {
   "alerts": {
+    "0c6a88cbdcc4f922a5c6d763214b1e8b42d82fe0319f39dcc6a949d07b74c6a0": {
+      "announced": true,
+      "clean_runs": [],
+      "closed_at": null,
+      "evidence_sha": "2df3e0903eb7b8941f44e7588cabe6061ae894854dce6f4a8d35d4b2db6374bf",
+      "issue": null,
+      "kind": "storm",
+      "last_comment_at": null,
+      "last_reminder_at": "2026-12-22T11:45:28+00:00",
+      "subject": "2026-12-22"
+    },
     "1783435ab0c065699fd20387f79ce18f8a8e28f6aba656294aefc767c4b54001": {
       "announced": true,
       "clean_runs": [
@@ -50,15 +61,15 @@
       "subject": "codex-releases-github"
     },
     "9b1959547a90441abe904ceaeda2ce5c71e74ffe6492edf01b3f9685f5bb46f2": {
-      "announced": false,
+      "announced": true,
       "clean_runs": [],
       "closed_at": null,
       "dwell_state": "freshness-issue-unpicked",
       "evidence_sha": "a0ffb03bbb9a6bd71ede190c6e62ac74f19a193cd9e74b6df727f3ac86dccdf3",
-      "issue": null,
+      "issue": 299,
       "kind": "dwell",
       "last_comment_at": null,
-      "last_reminder_at": null,
+      "last_reminder_at": "2026-12-22T11:45:28+00:00",
       "subject": "freshness-issue-unpicked:277"
     },
     "ad585da67e2e85a47ebf90e6534edbb60f379c3b6ca0cc2b65421003e0c98385": {
@@ -101,17 +112,17 @@
     "unreachable": {}
   },
   "classifier": {
-    "calls": 0,
-    "day": "2026-12-21"
+    "calls": 9,
+    "day": "2026-12-22"
   },
   "cli": {
     "claude": {
-      "checked_at": "2026-12-21T11:30:05Z",
+      "checked_at": "2026-12-22T11:45:28Z",
       "installed": "2.1.352",
-      "latest": "2.1.353"
+      "latest": "2.1.355"
     },
     "codex": {
-      "checked_at": "2026-12-21T11:30:05Z",
+      "checked_at": "2026-12-22T11:45:28Z",
       "installed": "0.178.0",
       "latest": "0.179.0"
     }
@@ -604,6 +615,9 @@
     "19936dc259474f9788340087a8c5035fbe87d8f2686434ffb96ca53dd367cca4": {
       "evidence_sha": "61fe8c92d4b15dd84f8e2c934b8f2f91bdf89c5e1f65a3fa0fc78f09925d3988"
     },
+    "1d70c235148478e911d5c0caed66775568cc2bead5be3598eedfa6f9a573aa56": {
+      "evidence_sha": "11f8796767d953f89c6d9dad364b66551ffa6a4d18be388e6db1137f4369eeb2"
+    },
     "2103dcb22fb841dfecedf971473a876d5603ad64961b8c207232b102b0d07f8c": {
       "evidence_sha": "9e3f5b820ef8cc1ba14c31c93b078039a6f6c3151d4405f6b1dd690637f826fb"
     },
@@ -621,6 +635,9 @@
     },
     "25f1532ca8ddadd6fd06621a2f1fa695214fd8a4c2caf06e00c3978bc229d90b": {
       "evidence_sha": "03b0404d8dbdba9da1b5c2f8e5ab5387c2e864d45c36db71097d388e4f7dcf62"
+    },
+    "2a735349e928699fc0adf44edeaa7581882f5ea98bb05d8adfddb09e7455cb3c": {
+      "evidence_sha": "e249455d0c0218e919b5032bb16bf14960d0a382a6ad0a6a96643af274eed482"
     },
     "2ddd5785e4729d9b602afc7d4d26a8493cf9bc47f6891bdd2927c9d5b13d258f": {
       "evidence_sha": "98590da8578c8147b568beb55897d9ef09284b5697739b05e3563a6d487c74b5"
@@ -733,11 +750,17 @@
     "7b41901a61f4dbe98db984eb7f88294d00cbe2f3c0c342daf3a0d0c5c2c95d6c": {
       "evidence_sha": "4e2138c52fc465ee8368678be3735d90aed22a95619d595d3a39099f33f9c743"
     },
+    "7ba6faf921837d78eea533d1cce1720ddde5b86310a8989ff888afe54f17eaa1": {
+      "evidence_sha": "4d489a3806883ffbda372e71af0c335357ca8bd8ec14658c5c9e165a2c97a243"
+    },
     "7beb0a4c3fd95d94baced3f253cbaa3024216d8386e364961e4d27d55bd9ff28": {
       "evidence_sha": "f66088cf5a91bfa40146d00c8e1c02376016feaf4067f651d18c7d0ee1d44e87"
     },
     "7ccbcc78e1b0f35ae7d556b724c8fd3328d788e119e7c95b58df1a78bef2d009": {
       "evidence_sha": "0848e7b4cf4530d01e0f7310bb77f22a3f041c1e4da44a60771b267ad1856efa"
+    },
+    "7cd0233e88155095cfc512ae406b7d4f88314c4670e999240a58a503870b398a": {
+      "evidence_sha": "91f93edb445985d1ea5acbdbc346dbc69293adbdb2e3e8e7a91bfb338632d39a"
     },
     "806f8d2a4ce42614b578a4bbd8e88ad55c24995e81c0019b601c8479fff18c17": {
       "evidence_sha": "6f229259e2ee02fc492d46a5dc9e52708b7e8006cda45242cd20a6cedf12fcf7"
@@ -799,6 +822,12 @@
     "a7c2323eecb998a41e41851abefab3204b576c2215a6c30669fbafd871ffd958": {
       "evidence_sha": "1a3ceff2a81b71582246e9943ec3814e6abfe8ef94c7a47463aea42ebf473568"
     },
+    "a8997ebc6a9f5ddc9a023ba47471283c4c67c15535c5ca7531beaffd8f6bc08d": {
+      "evidence_sha": "0b9130001b17bd4b5f5bbb9c4f13c0a5db53633617f5380a3546402e42263c3e"
+    },
+    "ad75585712cae4ef2df95217f4772efc6f042fc15266554e5c914e6b177a00c7": {
+      "evidence_sha": "7417a6a412a7272b58f9cf6894228628a79f89856368578e93af1bc425a1ffd6"
+    },
     "b126222335629b2448b52c8b0f650b16d41cdf68994357845b3a9798664e380b": {
       "evidence_sha": "4456858c6f4fe83bba679cba44c82ce868ce2be97eb1e65cdf7aacb982766830"
     },
@@ -822,6 +851,12 @@
     },
     "ce3f750ec2e3503a5238f53e4550abe14deef311dae14f9815e9308e656c8122": {
       "evidence_sha": "b4801c2b9e561dddc50063eb68d7fc59a6383524f07ae43290a12b4ea85cfb7f"
+    },
+    "d1abfb688db37da38c164d190b0f4e91a1d512ef8a79fe9cff0977f9a012af50": {
+      "evidence_sha": "7a69998d42a4bb1d6a48b9bd79d9290220d6e415fdf87dd8aef8486a59680d92"
+    },
+    "d371e69fd0d89d693ae4ae3913dec1784b3b2046432ba541b3e933d8ee60f6e1": {
+      "evidence_sha": "e4d3a2ec054977a1429b4ed3f4376391897d131dbe85876f76ddd5c0e06ff98e"
     },
     "d63621930f1b1820e88277206df7fbee62a8c9e0b1135910a54022de2e9ae0df": {
       "evidence_sha": "9557b7f89c5b3eb2d24f8ac4b3bf11cbdc4c52522d705cff40991538556bf69f"
@@ -861,6 +896,9 @@
     },
     "ee224e5528bb8add5696389ffa273cf9097f3c33e79be44f9dc16c5bbfc25b92": {
       "evidence_sha": "f1e01761ca470742b7b2a710c7c777cdec97b469ac52b3fd7abf3fac303ba0a8"
+    },
+    "ef8dc650b38899c94da59f80006a76ded5d5296f55817cd7054724fe3e73c5ce": {
+      "evidence_sha": "e8989f20d7f0a049fe2122137ea69aff2bd24e49656400f5b3ea319eb3cc9639"
     },
     "efcb37085774b21d1b8990f3a09fd1dbc1301d7c167db60c0bf3d1346637fc7c": {
       "evidence_sha": "f19d4ecf52f48c979f17a94ac50fd1aad610a6db053867ea102036d67c57d1fd"
@@ -909,20 +947,18 @@
     },
     "mac": {
       "counts": {
-        "cli-lag": 1,
-        "eval-regression": 1,
-        "held-drift": 1
+        "cli-lag": 1
       },
-      "end": "2026-12-21T11:40:38+00:00",
-      "last_success": "2026-12-21T11:40:38+00:00",
+      "end": "2026-12-22T13:26:55+00:00",
+      "last_success": "2026-12-22T13:26:55+00:00",
       "result": "ok",
-      "run_id": "mac-20261221T113004Z",
-      "start": "2026-12-21T11:30:05+00:00"
+      "run_id": "mac-20261222T114526Z",
+      "start": "2026-12-22T11:45:28+00:00"
     }
   },
   "issues": {
-    "day": "2026-12-21",
-    "opened": 3,
+    "day": "2026-12-22",
+    "opened": 5,
     "storm_issue": null
   },
   "links": {
@@ -940,12 +976,20 @@
     }
   },
   "ops": {
-    "day": "2026-12-21",
+    "day": "2026-12-22",
     "digest_sent": false,
-    "dwell_groups": {},
+    "dwell_groups": {
+      "freshness-issue-unpicked": {
+        "attend": [],
+        "fp": "9b1959547a90441abe904ceaeda2ce5c71e74ffe6492edf01b3f9685f5bb46f2",
+        "members": {
+          "9b1959547a90441abe904ceaeda2ce5c71e74ffe6492edf01b3f9685f5bb46f2": "announce"
+        }
+      }
+    },
     "failed": [],
     "pending": [],
-    "sent": 0
+    "sent": 2
   },
   "pr_seen": {},
   "rereview": {
@@ -957,230 +1001,230 @@
       "actions_ok": true,
       "actions_run": "actions-50888004222",
       "evals_ok": false,
-      "mac_at": "2026-12-21T11:30:05+00:00",
+      "mac_at": "2026-12-22T11:45:28+00:00",
       "mac_hash": "5c495512c08bd66e435de5e973c99ba539304b7a6c13355afa8374143c465002",
       "mac_ok": true,
-      "mac_run": "mac-20261221T113004Z"
+      "mac_run": "mac-20261222T114526Z"
     },
     "cross-review": {
       "actions_hash": "29016a571180fcaadafbbec198630f611e0da0f748e1548b81b9979c8bb10f55",
       "actions_ok": true,
       "actions_run": "actions-50888004222",
       "evals_ok": false,
-      "mac_at": "2026-12-21T11:30:05+00:00",
+      "mac_at": "2026-12-22T11:45:28+00:00",
       "mac_hash": "29016a571180fcaadafbbec198630f611e0da0f748e1548b81b9979c8bb10f55",
       "mac_ok": true,
-      "mac_run": "mac-20261221T113004Z"
+      "mac_run": "mac-20261222T114526Z"
     },
     "ctxd-brief": {
       "actions_hash": "47c44beec1d3c4a096d54af7955f090ce9749e78144bdb6a60a404e25fceef28",
       "actions_ok": true,
       "actions_run": "actions-50888004222",
       "evals_ok": false,
-      "mac_at": "2026-12-21T11:30:05+00:00",
+      "mac_at": "2026-12-22T11:45:28+00:00",
       "mac_hash": "47c44beec1d3c4a096d54af7955f090ce9749e78144bdb6a60a404e25fceef28",
       "mac_ok": true,
-      "mac_run": "mac-20261221T113004Z"
+      "mac_run": "mac-20261222T114526Z"
     },
     "ears-notation": {
       "actions_hash": "f9a8052a0dafd0f285cf58addbcb90b2c4a0ab007417b38575ce447424546f2e",
       "actions_ok": true,
       "actions_run": "actions-50888004222",
       "evals_ok": false,
-      "mac_at": "2026-12-21T11:30:05+00:00",
+      "mac_at": "2026-12-22T11:45:28+00:00",
       "mac_hash": "f9a8052a0dafd0f285cf58addbcb90b2c4a0ab007417b38575ce447424546f2e",
       "mac_ok": true,
-      "mac_run": "mac-20261221T113004Z"
+      "mac_run": "mac-20261222T114526Z"
     },
     "ecc-operator": {
       "actions_hash": "bc5a54b0843337f6b9d2383586b73ee6e36b439989b412e6a4eb1d44aadc7d39",
       "actions_ok": true,
       "actions_run": "actions-50888004222",
       "evals_ok": false,
-      "mac_at": "2026-12-21T11:30:05+00:00",
+      "mac_at": "2026-12-22T11:45:28+00:00",
       "mac_hash": "bc5a54b0843337f6b9d2383586b73ee6e36b439989b412e6a4eb1d44aadc7d39",
       "mac_ok": true,
-      "mac_run": "mac-20261221T113004Z"
+      "mac_run": "mac-20261222T114526Z"
     },
     "new-agent": {
       "actions_hash": "d44b0e5c3394812374603896240e2f5b3ae2074b8b3af59924993a331b4f5dde",
       "actions_ok": true,
       "actions_run": "actions-50888004222",
       "evals_ok": false,
-      "mac_at": "2026-12-21T11:30:05+00:00",
+      "mac_at": "2026-12-22T11:45:28+00:00",
       "mac_hash": "d44b0e5c3394812374603896240e2f5b3ae2074b8b3af59924993a331b4f5dde",
       "mac_ok": true,
-      "mac_run": "mac-20261221T113004Z"
+      "mac_run": "mac-20261222T114526Z"
     },
     "new-mcp": {
       "actions_hash": "f7da05b86e62892d515a189818a46dc824e286aaf8c4767db80c62eff79ce3a5",
       "actions_ok": true,
       "actions_run": "actions-50888004222",
       "evals_ok": false,
-      "mac_at": "2026-12-21T11:30:05+00:00",
+      "mac_at": "2026-12-22T11:45:28+00:00",
       "mac_hash": "f7da05b86e62892d515a189818a46dc824e286aaf8c4767db80c62eff79ce3a5",
       "mac_ok": true,
-      "mac_run": "mac-20261221T113004Z"
+      "mac_run": "mac-20261222T114526Z"
     },
     "repo-matrix": {
       "actions_hash": "21f5acc5b2310cef44fb4385b3676b8ce542d2334e613aee9767fbfc92e0d799",
       "actions_ok": true,
       "actions_run": "actions-50888004222",
       "evals_ok": false,
-      "mac_at": "2026-12-21T11:30:05+00:00",
+      "mac_at": "2026-12-22T11:45:28+00:00",
       "mac_hash": "21f5acc5b2310cef44fb4385b3676b8ce542d2334e613aee9767fbfc92e0d799",
       "mac_ok": true,
-      "mac_run": "mac-20261221T113004Z"
+      "mac_run": "mac-20261222T114526Z"
     },
     "review-change": {
       "actions_hash": "45bb715f079fe0bc7d7317bef92b8505dab4b98dd2f5996b501bbdabd9b8233c",
       "actions_ok": true,
       "actions_run": "actions-50888004222",
       "evals_ok": false,
-      "mac_at": "2026-12-21T11:30:05+00:00",
+      "mac_at": "2026-12-22T11:45:28+00:00",
       "mac_hash": "45bb715f079fe0bc7d7317bef92b8505dab4b98dd2f5996b501bbdabd9b8233c",
       "mac_ok": true,
-      "mac_run": "mac-20261221T113004Z"
+      "mac_run": "mac-20261222T114526Z"
     },
     "sdd-adopt": {
       "actions_hash": "1284cef960a7b99e60b24fdb83560ca7dea1fb9265a406618e800306286fd3fe",
       "actions_ok": true,
       "actions_run": "actions-50888004222",
       "evals_ok": false,
-      "mac_at": "2026-12-21T11:30:05+00:00",
+      "mac_at": "2026-12-22T11:45:28+00:00",
       "mac_hash": "1284cef960a7b99e60b24fdb83560ca7dea1fb9265a406618e800306286fd3fe",
-      "mac_ok": false,
-      "mac_run": "mac-20261221T113004Z"
+      "mac_ok": true,
+      "mac_run": "mac-20261222T114526Z"
     },
     "sdd-clarify": {
       "actions_hash": "2218dea7d26d4f5506d00d368b08d69841c0e605f3d90ee2df26f4f5e6cb915c",
       "actions_ok": true,
       "actions_run": "actions-50888004222",
       "evals_ok": false,
-      "mac_at": "2026-12-21T11:30:05+00:00",
+      "mac_at": "2026-12-22T11:45:28+00:00",
       "mac_hash": "2218dea7d26d4f5506d00d368b08d69841c0e605f3d90ee2df26f4f5e6cb915c",
       "mac_ok": true,
-      "mac_run": "mac-20261221T113004Z"
+      "mac_run": "mac-20261222T114526Z"
     },
     "sdd-hld": {
       "actions_hash": "3ee9b934792b3e92877d5a64506c115817b47e1c8014b7b560fae3a05e6ad287",
       "actions_ok": true,
       "actions_run": "actions-50888004222",
       "evals_ok": false,
-      "mac_at": "2026-12-21T11:30:05+00:00",
+      "mac_at": "2026-12-22T11:45:28+00:00",
       "mac_hash": "3ee9b934792b3e92877d5a64506c115817b47e1c8014b7b560fae3a05e6ad287",
       "mac_ok": true,
-      "mac_run": "mac-20261221T113004Z"
+      "mac_run": "mac-20261222T114526Z"
     },
     "sdd-implement": {
       "actions_hash": "8332d5b94c05b1518bf9cfee4d6dfb774d0b906a235d03f12c12c0b1e91e8738",
       "actions_ok": true,
       "actions_run": "actions-50888004222",
       "evals_ok": false,
-      "mac_at": "2026-12-21T11:30:05+00:00",
+      "mac_at": "2026-12-22T11:45:28+00:00",
       "mac_hash": "8332d5b94c05b1518bf9cfee4d6dfb774d0b906a235d03f12c12c0b1e91e8738",
       "mac_ok": true,
-      "mac_run": "mac-20261221T113004Z"
+      "mac_run": "mac-20261222T114526Z"
     },
     "sdd-intake": {
       "actions_hash": "78fa60cd5719fa34426d0a622141c3d5ba70656ecf7577dcaf6ab0b7313b8306",
       "actions_ok": true,
       "actions_run": "actions-50888004222",
       "evals_ok": false,
-      "mac_at": "2026-12-21T11:30:05+00:00",
+      "mac_at": "2026-12-22T11:45:28+00:00",
       "mac_hash": "78fa60cd5719fa34426d0a622141c3d5ba70656ecf7577dcaf6ab0b7313b8306",
       "mac_ok": true,
-      "mac_run": "mac-20261221T113004Z"
+      "mac_run": "mac-20261222T114526Z"
     },
     "sdd-lld": {
       "actions_hash": "3cd43e6eb34c98b7da200e7c6c9a5487db822e6ef6d3f1a5dbad80802f8a1497",
       "actions_ok": true,
       "actions_run": "actions-50888004222",
       "evals_ok": false,
-      "mac_at": "2026-12-21T11:30:05+00:00",
+      "mac_at": "2026-12-22T11:45:28+00:00",
       "mac_hash": "3cd43e6eb34c98b7da200e7c6c9a5487db822e6ef6d3f1a5dbad80802f8a1497",
       "mac_ok": true,
-      "mac_run": "mac-20261221T113004Z"
+      "mac_run": "mac-20261222T114526Z"
     },
     "sdd-spec": {
       "actions_hash": "b276bf73cf36482bf90db62c2013918677f9cd54cae574f8f23b0868e960f899",
       "actions_ok": true,
       "actions_run": "actions-50888004222",
       "evals_ok": false,
-      "mac_at": "2026-12-21T11:30:05+00:00",
+      "mac_at": "2026-12-22T11:45:28+00:00",
       "mac_hash": "b276bf73cf36482bf90db62c2013918677f9cd54cae574f8f23b0868e960f899",
       "mac_ok": true,
-      "mac_run": "mac-20261221T113004Z"
+      "mac_run": "mac-20261222T114526Z"
     },
     "sdd-tasks": {
       "actions_hash": "64f53cf5a25ffed3bccc6c0b5d222a89a9538a3fef4694360b68ec809bf6d1f0",
       "actions_ok": true,
       "actions_run": "actions-50888004222",
       "evals_ok": false,
-      "mac_at": "2026-12-21T11:30:05+00:00",
+      "mac_at": "2026-12-22T11:45:28+00:00",
       "mac_hash": "64f53cf5a25ffed3bccc6c0b5d222a89a9538a3fef4694360b68ec809bf6d1f0",
       "mac_ok": true,
-      "mac_run": "mac-20261221T113004Z"
+      "mac_run": "mac-20261222T114526Z"
     },
     "sdd-triage": {
       "actions_hash": "e1c86cdde374e4eccf05fcb444626a5d644c8b06502d1d9a15996ab6b0299f85",
       "actions_ok": true,
       "actions_run": "actions-50888004222",
       "evals_ok": false,
-      "mac_at": "2026-12-21T11:30:05+00:00",
+      "mac_at": "2026-12-22T11:45:28+00:00",
       "mac_hash": "e1c86cdde374e4eccf05fcb444626a5d644c8b06502d1d9a15996ab6b0299f85",
       "mac_ok": true,
-      "mac_run": "mac-20261221T113004Z"
+      "mac_run": "mac-20261222T114526Z"
     },
     "sdd-verify": {
       "actions_hash": "55613d881aac7de8aea113e5480478c82d3e28cd0516174f9d2ec3e147103686",
       "actions_ok": true,
       "actions_run": "actions-50888004222",
       "evals_ok": false,
-      "mac_at": "2026-12-21T11:30:05+00:00",
+      "mac_at": "2026-12-22T11:45:28+00:00",
       "mac_hash": "55613d881aac7de8aea113e5480478c82d3e28cd0516174f9d2ec3e147103686",
       "mac_ok": true,
-      "mac_run": "mac-20261221T113004Z"
+      "mac_run": "mac-20261222T114526Z"
     },
     "security-review": {
       "actions_hash": "69219ddb4fae2909e98bd041d3a98d60d1df2f2018e1d7362e4132709dee53d8",
       "actions_ok": true,
       "actions_run": "actions-50888004222",
       "evals_ok": false,
-      "mac_at": "2026-12-21T11:30:05+00:00",
+      "mac_at": "2026-12-22T11:45:28+00:00",
       "mac_hash": "69219ddb4fae2909e98bd041d3a98d60d1df2f2018e1d7362e4132709dee53d8",
       "mac_ok": true,
-      "mac_run": "mac-20261221T113004Z"
+      "mac_run": "mac-20261222T114526Z"
     },
     "simplify-change": {
       "actions_hash": "fac3aa16b4837a729351fee007197f7903dd0aff6b65792883ee9e62f98b034a",
       "actions_ok": true,
       "actions_run": "actions-50888004222",
       "evals_ok": false,
-      "mac_at": "2026-12-21T11:30:05+00:00",
+      "mac_at": "2026-12-22T11:45:28+00:00",
       "mac_hash": "fac3aa16b4837a729351fee007197f7903dd0aff6b65792883ee9e62f98b034a",
       "mac_ok": true,
-      "mac_run": "mac-20261221T113004Z"
+      "mac_run": "mac-20261222T114526Z"
     },
     "verify-change": {
       "actions_hash": "93531497ac3d45880d09bd7554d23eab7ab78e022d250cf1987d0757c4d9ab6b",
       "actions_ok": true,
       "actions_run": "actions-50888004222",
       "evals_ok": false,
-      "mac_at": "2026-12-21T11:30:05+00:00",
+      "mac_at": "2026-12-22T11:45:28+00:00",
       "mac_hash": "93531497ac3d45880d09bd7554d23eab7ab78e022d250cf1987d0757c4d9ab6b",
       "mac_ok": true,
-      "mac_run": "mac-20261221T113004Z"
+      "mac_run": "mac-20261222T114526Z"
     },
     "zz-canary": {
       "actions_hash": "89ba9581110566b11ae794b2aa34d6a5638ca842037c7ac244cd2c1d98910c7c",
       "actions_ok": false,
       "actions_run": "actions-50888004222",
       "evals_ok": false,
-      "mac_at": "2026-12-21T11:30:05+00:00",
+      "mac_at": "2026-12-22T11:45:28+00:00",
       "mac_hash": "89ba9581110566b11ae794b2aa34d6a5638ca842037c7ac244cd2c1d98910c7c",
       "mac_ok": true,
-      "mac_run": "mac-20261221T113004Z"
+      "mac_run": "mac-20261222T114526Z"
     }
   },
   "sources": {
@@ -1343,87 +1387,5 @@
       "since": "2026-12-18T11:59:24+00:00"
     }
   },
-  "upstream_pending": {
-    "1d70c235148478e911d5c0caed66775568cc2bead5be3598eedfa6f9a573aa56": {
-      "evidence": "--- openai-models-deprecations (stored)\n+++ openai-models-deprecations (fetched)\n@@ -1,3 +1,5 @@\n ## Upcoming deprecations\n+\n+The [listed text-to-speech replacement](#2026-10-01-text-to-speech-models) can't run on `/v1/audio/speech`. If you choose this replacement, use the [Realtime API](https://developers.openai.com/api/docs/guides/realtime.md). Check the voice, audio format, and data retention requirements. The generated speech may not match your text word for word. If you need an exact reading, compare the complete recording with the source text.\n \n | Shutdown date | Affected model | Status | Recommended replacement | Notice date |\n@@ -173,5 +175,5 @@\n[line withheld by scrub: high-entropy]\n[line withheld by scrub: high-entropy]\n-- The [Assistants API notice](https://developers.openai.com/api/docs/deprecations.md#2025-08-20-assistants-api) followed the release of the Responses API in [March 2025](https://developers.openai.com/api/docs/changelog). We first announced plans to retire the Assistants API v1 beta when we [released v2 in April 2024](https://developers.openai.com/api/docs/assistants/migration.md).\n+- The [Assistants API notice](https://developers.openai.com/api/docs/deprecations.md#2025-08-20-assistants-api) followed the release of the Responses API in [March 2025](https://developers.openai.com/api/docs/changelog.md). We first announced plans to retire the Assistants API v1 beta when we [released v2 in April 2024](https://developers.openai.com/api/docs/assistants/migration.md).\n[line withheld by scrub: high-entropy]\n - The June 6, 2024 notice reconfirmed the retirement of `gpt-4-32k-0314`. Starting June 17, 2024, access to the GPT-4-32K and Vision Preview models and the GPT-3.5 Turbo snapshots announced in [November 2023](https://openai.com/blog/new-models-and-developer-products-announced-at-devday) was limited to existing users. Existing fine-tuned models from those GPT-3.5 Turbo snapshots were unaffected by that shutdown.",
-      "file": null,
-      "fix": null,
-      "kind": "upstream-change",
-      "line": null,
-      "skill": "openai-models-deprecations",
-      "subject": "openai-models-deprecations:29af50904f08201955fc447ddc01c8db5feef93fbc91bc54b78b510b8dd7a3da"
-    },
-    "2a735349e928699fc0adf44edeaa7581882f5ea98bb05d8adfddb09e7455cb3c": {
-      "evidence": "--- fastmcp-pypi (stored)\n+++ fastmcp-pypi (fetched)\n@@ -1,3 +1,4 @@\n latest: 4.2.10\n+4.2.11a1 (pre-release)\n 4.2.10\n 4.2.9",
-      "file": null,
-      "fix": null,
-      "kind": "upstream-change",
-      "line": null,
-      "skill": "fastmcp-pypi",
-      "subject": "fastmcp-pypi:f45bc5df7eb1cf9d0803159199b84f4c21b83d672920d058a2fbc20897802fcb"
-    },
-    "7ba6faf921837d78eea533d1cce1720ddde5b86310a8989ff888afe54f17eaa1": {
-      "evidence": "--- anthropic-models-overview (stored)\n+++ anthropic-models-overview (fetched)\n@@ -1,29 +1,29 @@\n ## Latest models\n \n-If you’re unsure which model to use, start with [Claude Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/overview) for most workloads. Use [Claude Fable 5.2](https://platform.claude.com/docs/en/models/fable-5-2/overview) for demanding reasoning and long-horizon agentic work, or when your evals on Claude Opus 5.5 at higher effort still fall short. All current models support text and image input, text output, multilingual capabilities, vision, and tool use.\n+If you’re unsure which model to use, start with [Claude Opus 5.6](https://platform.claude.com/docs/en/models/opus-5-6/overview) for most workloads. Use [Claude Fable 5.2](https://platform.claude.com/docs/en/models/fable-5-2/overview) for demanding reasoning and long-horizon agentic work, or when your evals on Claude Opus 5.6 at higher effort still fall short. All current models support text and image input, text output, multilingual capabilities, vision, and tool use. If your organization uses zero data retention, check the [data retention requirements](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements) before you choose Claude Opus 5.6 or Claude Fable 5.2.\n \n-| Feature | Claude Fable 5.2 | Claude Opus 5.5 | Claude Sonnet 5.5 | Claude Haiku 5.5 |\n+| Feature | Claude Fable 5.2 | Claude Opus 5.6 | Claude Sonnet 5.6 | Claude Haiku 5.5 |\n | :---- | :---- | :---- | :---- | :---- |\n | Description | For demanding reasoning and long-horizon agentic work | For long-running agentic coding and knowledge work | The best combination of speed and intelligence | For high-volume, latency-sensitive tasks such as classification, extraction, and routing |\n-| Model page | [Claude Fable 5.2](https://platform.claude.com/docs/en/models/fable-5-2/overview) | [Claude Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/overview) | [Claude Sonnet 5.5](https://platform.claude.com/docs/en/models/sonnet-5-5/overview) | [Claude Haiku 5.5](https://platform.claude.com/docs/en/models/haiku-5-5/overview) |\n+| Model page | [Claude Fable 5.2](https://platform.claude.com/docs/en/models/fable-5-2/overview) | [Claude Opus 5.6](https://platform.claude.com/docs/en/models/opus-5-6/overview) | [Claude Sonnet 5.6](https://platform.claude.com/docs/en/models/sonnet-5-6/overview) | [Claude Haiku 5.5](https://platform.claude.com/docs/en/models/haiku-5-5/overview) |\n | Comparative latency | Moderate | Moderate | Fast | Fastest |\n | [Pricing](https://platform.claude.com/docs/en/about-claude/pricing) | $8 / input MTok, $40 / output MTok | $4 / input MTok, $20 / output MTok | $2 / input MTok, $10 / output MTok | From $0.10 / input MTok, From $0.50 / output MTok |\n-| Claude API ID | `claude-fable-5-2` | `claude-opus-5-5` | `claude-sonnet-5-5` | `claude-haiku-5-5` |\n-| [Thinking](https://platform.claude.com/docs/en/build-with-claude/thinking) | Adaptive (always on) | Adaptive (always on) | Adaptive | Adaptive |\n-| [Default effort](https://platform.claude.com/docs/en/build-with-claude/effort) | `high` | `medium` | `high` | `medium` |\n+| Claude API ID | `claude-fable-5-2` | `claude-opus-5-6` | `claude-sonnet-5-6` | `claude-haiku-5-5` |\n+| [Thinking](https://platform.claude.com/docs/en/build-with-claude/thinking) | Adaptive (always on) | Adaptive (always on) | Adaptive (always on) | Adaptive |\n+| [Default effort](https://platform.claude.com/docs/en/build-with-claude/effort) | `high` | `medium` | `medium` | `medium` |\n | [Context window](https://platform.claude.com/docs/en/build-with-claude/context-windows) | 1M tokens | 1M tokens | 1M tokens | 1M tokens |\n | Max output | 128K tokens | 128K tokens | 128K tokens | 128K tokens |\n-| Reliable knowledge cutoff | Jun 2026 | Jun 2026 | Jun 2026 | Jun 2026 |\n-| Training data cutoff | Jun 2026 | Jun 2026 | Jun 2026 | Jun 2026 |\n-| [Retirement](https://platform.claude.com/docs/en/about-claude/model-deprecations) | Not sooner than November 9, 2027 | Not sooner than September 22, 2027 | Not sooner than September 28, 2027 | Not sooner than October 7, 2027 |\n-| Claude API alias | `claude-fable-5-2` | `claude-opus-5-5` | `claude-sonnet-5-5` | `claude-haiku-5-5` |\n-| [Amazon Bedrock ID](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock) | `global.anthropic.claude-fable-5-2` | `anthropic.claude-opus-5-5` | `anthropic.claude-sonnet-5-5` | `anthropic.claude-haiku-5-5` |\n-| [Claude Models on Google Cloud (Google managed) ID](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/google-managed) | `claude-fable-5-2` | `claude-opus-5-5` | `claude-sonnet-5-5` | `claude-haiku-5-5` |\n-| [Microsoft Foundry ID](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry) | `claude-fable-5-2` | `claude-opus-5-5` | `claude-sonnet-5-5` | `claude-haiku-5-5` |\n-| [Claude Platform on AWS ID](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws) | `claude-fable-5-2` | `claude-opus-5-5` | `claude-sonnet-5-5` | `claude-haiku-5-5` |\n-| [Claude Models on Google Cloud (Anthropic managed) ID](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed) | `claude-fable-5-2` | `claude-opus-5-5` | `claude-sonnet-5-5` | `claude-haiku-5-5` |\n+| Reliable knowledge cutoff | Jun 2026 | Oct 2026 | Oct 2026 | Jun 2026 |\n+| Training data cutoff | Jun 2026 | Oct 2026 | Oct 2026 | Jun 2026 |\n+| [Retirement](https://platform.claude.com/docs/en/about-claude/model-deprecations) | Not sooner than November 9, 2027 | Not sooner than December 21, 2027 | Not sooner than December 21, 2027 | Not sooner than October 7, 2027 |\n+| Claude API alias | `claude-fable-5-2` | `claude-opus-5-6` | `claude-sonnet-5-6` | `claude-haiku-5-5` |\n+| [Amazon Bedrock ID](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock) | `global.anthropic.claude-fable-5-2` | `global.anthropic.claude-opus-5-6` | `global.anthropic.claude-sonnet-5-6` | `anthropic.claude-haiku-5-5` |\n+| [Claude Models on Google Cloud (Google managed) ID](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/google-managed) | `claude-fable-5-2` | `claude-opus-5-6` | `claude-sonnet-5-6` | `claude-haiku-5-5` |\n+| [Microsoft Foundry ID](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry) | `claude-fable-5-2` | `claude-opus-5-6` | `claude-sonnet-5-6` | `claude-haiku-5-5` |\n+| [Claude Platform on AWS ID](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws) | `claude-fable-5-2` | `claude-opus-5-6` | `claude-sonnet-5-6` | `claude-haiku-5-5` |\n+| [Claude Models on Google Cloud (Anthropic managed) ID](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed) | `claude-fable-5-2` | `claude-opus-5-6` | `claude-sonnet-5-6` | `claude-haiku-5-5` |\n \n * **Comparative latency:** Relative to the current lineup. Actual latency depends on prompt length, output length, and thinking effort.\n-* **Pricing:** Base price per million tokens. Batch API requests are 50% off; prompt cache reads cost 10% of the base input price (2.5% on Claude Fable 5.2 and Claude Fable 5.1, 5% on Claude Opus 5.5 and Claude Sonnet 5.5). See Pricing for cache writes, long-context, and per-platform pricing.\n+* **Pricing:** Base price per million tokens. Batch API requests are 50% off; prompt cache reads cost 10% of the base input price (2.5% on Claude Fable 5.2 and Claude Fable 5.1, 5% on Claude Opus 5.6, Claude Opus 5.5, Claude Sonnet 5.6, and Claude Sonnet 5.5). See Pricing for cache writes, long-context, and per-platform pricing.\n * **Claude API ID:** Every Claude model ID is a pinned snapshot, including the dateless IDs used from the 4.6 generation on.\n * **Thinking:** Adaptive thinking lets the model decide how much to think, steered by effort. Extended thinking is the manual thinking.type “enabled” + budget\\_tokens mode on earlier models; it is deprecated on Claude Opus 4.6 and Claude Sonnet 4.6 and not accepted on later models.\n@@ -50,6 +50,6 @@\n | :---- | :---- | :---- | :---- | :---- |\n | [Claude Fable 5.2](https://platform.claude.com/docs/en/models/fable-5-2/overview) | 1M tokens | 128K tokens | $8 / MTok | $40 / MTok |\n-| [Claude Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/overview) | 1M tokens | 128K tokens | $4 / MTok | $20 / MTok |\n-| [Claude Sonnet 5.5](https://platform.claude.com/docs/en/models/sonnet-5-5/overview) | 1M tokens | 128K tokens | $2 / MTok | $10 / MTok |\n+| [Claude Opus 5.6](https://platform.claude.com/docs/en/models/opus-5-6/overview) | 1M tokens | 128K tokens | $4 / MTok | $20 / MTok |\n+| [Claude Sonnet 5.6](https://platform.claude.com/docs/en/models/sonnet-5-6/overview) | 1M tokens | 128K tokens | $2 / MTok | $10 / MTok |\n | [Claude Haiku 5.5](https://platform.claude.com/docs/en/models/haiku-5-5/overview) | 1M tokens | 128K tokens | From $0.10 / MTok | From $0.50 / MTok |\n | [Claude Mythos 5.2](https://platform.claude.com/docs/en/models/mythos-5-2/overview) ([limited availability](https://support.claude.com/articles/14604842)) | 1M tokens | 128K tokens | $8 / MTok | $40 / MTok |\n@@ -58,4 +58,5 @@\n | [Claude Fable 5](https://platform.claude.com/docs/en/models/fable-5/overview) | 1M tokens | 128K tokens | $10 / MTok | $50 / MTok |\n | [Claude Mythos 5](https://platform.claude.com/docs/en/models/mythos-5/overview) ([limited availability](https://support.claude.com/articles/14604842)) | 1M tokens | 128K tokens | $10 / MTok | $50 / MTok |\n+| [Claude Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/overview) | 1M tokens | 128K tokens | $4 / MTok | $20 / MTok |\n | [Claude Opus 5](https://platform.claude.com/docs/en/models/opus-5/overview) | 1M tokens | 128K tokens | $5 / MTok | $25 / MTok |\n | [Claude Opus 4.8](https://platform.claude.com/docs/en/models/opus-4-8/overview) | 1M tokens | 128K tokens | $5 / MTok | $25 / MTok |\n@@ -65,4 +66,5 @@\n | Claude Opus 4.1 ([retired, except on Claude Models on Google Cloud (Google managed) and Bedrock](https://platform.claude.com/docs/en/about-claude/model-deprecations)) | 200K tokens | 32K tokens | $15 / MTok | $75 / MTok |\n | Claude Opus 4 ([retired, except on Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/en/about-claude/model-deprecations)) | 200K tokens | 32K tokens | $15 / MTok | $75 / MTok |\n+| [Claude Sonnet 5.5](https://platform.claude.com/docs/en/models/sonnet-5-5/overview) | 1M tokens | 128K tokens | $2 / MTok | $10 / MTok |\n | [Claude Sonnet 5](https://platform.claude.com/docs/en/models/sonnet-5/overview) | 1M tokens | 128K tokens | $2 / MTok | $10 / MTok |\n | [Claude Sonnet 4.6](https://platform.claude.com/docs/en/models/sonnet-4-6/overview) | 1M tokens | 128K tokens | $3 / MTok | $15 / MTok |",
-      "file": null,
-      "fix": null,
-      "kind": "upstream-change",
-      "line": null,
-      "skill": "anthropic-models-overview",
-      "subject": "anthropic-models-overview:76ada32905e290ab00ae8bd249ed51b18d6d1b6cf738e1676458c40140b21c48"
-    },
-    "7cd0233e88155095cfc512ae406b7d4f88314c4670e999240a58a503870b398a": {
-      "evidence": "--- claude-code-releases-github (stored)\n+++ claude-code-releases-github (fetched)\n@@ -1,2 +1,29 @@\n+v2.1.354 2026-12-21\n+  - Fixed `claude -p --json-schema` and workflow agents with a schema reporting success when the content filter stopped the reply (regression in 2.1.353)\n+  - Fixed `/code-review --base <branch>` often reviewing that branch instead of your own changes (regression in 2.1.349)\n+  - Fixed pressing Up after you queued a slash command such as `/clear` and then a message: it joined the two, so the message was never sent\n+  - Fixed `claude -p --json-schema` returning no structured output when `--agent` names an agent with a `tools` list\n+  - Fixed Claude blindly repeating a tool call after a cloud session was shut down mid-reply: it's now told that the call had started and its outcome is unknown\n+  - Fixed `claude --model default` failing on Amazon Bedrock, Google Cloud's Agent Platform and Microsoft Foundry when the default model isn't enabled\n+  - Fixed turns failing on Foundry, Bedrock and Vertex when a model alias and its `--fallback-model` or `fallbackModel` list were all unavailable: an older version of the model now answers\n+  - Fixed skills and commands with `model: opus` or `sonnet` using the session's model when `availableModels` or your organization allows only an older version\n+  - Fixed a session staying on a skill's or command's `model`, meant for one turn, after you move it to the background or use `--continue` or `--resume`\n+  - Fixed every message and `/compact` failing with \"does not support image input\" after an image reached a model that takes none; it now answers without images instead of using `--fallback-model`\n+  - Fixed a plugin newly enabled in server-managed settings staying off in VS Code and the desktop app while older settings were cached\n+  - Fixed memory growing with every tool call in auto mode in repositories with many tracked branches\n+  - Fixed `grep` in the Bash tool hiding lines or keeping blank ones with filters such as `grep -vE '(^#|^\\s*$)'`\n+  - Fixed Macs failing to connect with `NODE_OPTIONS=--use-system-ca`: on every OS it now keeps the built-in certificates, unless `CLAUDE_CODE_CERT_STORE=system` is set (anthropics/claude-code#91426)\n+  - Fixed background command and monitor output staying in the temp folder after a normal exit with `--no-session-persistence` or `CLAUDE_CODE_SKIP_PROMPT_HISTORY`; background sessions keep theirs\n+  - Windows: Fixed `/desktop` and `claude --desktop` saying that Claude Desktop isn't installed on PCs where company policy blocks registry tools\n+  - Improved subagents after you decline one of their tool calls: they're less likely to look for another way to do it\n+  - Updated the `/claude-api` skill for Opus 5.6 and Sonnet 5.6, with migration and prompting guidance, and to offer a one-line install of the `ant` CLI on Linux, WSL and macOS\n+  - Changed skills and commands with `model: opus`, `sonnet` or `haiku` on Amazon Bedrock, Google Cloud's Agent Platform and Microsoft Foundry to use the session's version of that family\n+  - Changed `\"fastMode\": true` in `--settings`, which Opus 5.5 ignored on Google Cloud's Agent Platform, to run Opus 5.6 fast there at double the price (`global`, `us` and `eu` regions; no notice in `-p`)\n+  - Changed managed `PostToolUse` hooks: a failed tool call now stays an error when they rewrite its output, so they can't turn it into a success\n+  - Changed plugins installed from npm to need npm 7 or later; a wrapper around `npm` has to pass on `NODE_OPTIONS` and stay in the same folder\n+  - Changed status summaries and `--bg` names to send an `inference_geo` set in `CLAUDE_CODE_EXTRA_BODY`, using the session's model if the small model (`ANTHROPIC_DEFAULT_HAIKU_MODEL`) is Haiku 4.5\n+  - Self-hosted runner: Fixed start-up reporting `found <none>`, as if git were missing, when `git --version` fails or hangs, for example on a malformed git config file\n+  - [VSCode] Fixed Rewind leaving out prompts from before a compaction after a window reload (see \"Show older messages\" in its list), and rewind or fork just after `/compact` losing skills and `/goal`\n+\n v2.1.353 2026-12-18\n   - Skills from MCP servers are now generally available\n@@ -177,16 +204,2 @@\n   - Self-hosted runner: Changed `--push-outcome-on-release`: a slow push can hold its session for up to 15 minutes. Give a runner at least 110 seconds to stop\n   - [VSCode] Added tools that let Claude see your recent terminal commands with their output, and list your open tabs; permission rules can make each ask, or turn it off\n-\n-v2.1.341 2026-12-09\n-  - Fixed plugins and skills from your claude.ai account not syncing when `DISABLE_TELEMETRY` or `DO_NOT_TRACK` is set, or when your editor's telemetry is off in VS Code\n-  - Fixed background sessions sometimes repeating their first prompt or a tool call after a restart\n-  - Fixed `claude doctor`, `claude update`, `/status` and plugin installs hanging for up to 10 minutes when npm or git doesn't respond\n-  - Fixed `claude --teleport` not accepting session links, and `/teleport` asking you to sign in again when it didn't need to\n-  - Improved how quickly plugins load when you have many, especially on Windows\n-  - Changed `claude -p` to stop before continuing another account's or API key's session (rolling out). `--allow-account-switch` or `CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG=1` lets it continue\n-  - Changed claude.ai connectors that your organization limits: tools without a setting of their own now ask before every use\n-  - Changed how MCP sign-in picks its local port: if your provider accepts only one port, set it with `--callback-port`\n-  - Changed the \"You should know\" plugin to show notes less often\n-  - Self-hosted runner: Added `--health-host 127.0.0.1`, a `/readyz` page on the orchestrator, and metrics for refused model requests and for how sessions are released\n-  - Self-hosted runner: Fixed sessions failing to start when Anthropic's API asked the runner to wait, when their tool lists were very long, and after some failed or leftover git fetches\n-  - Self-hosted runner: Changed how sessions with very long tool lists start: a wrapper script must pass on `--session-args-file`, `--sdk-url` and `CLAUDE_CONFIG_DIR`, and start this version or newer",
-      "file": null,
-      "fix": null,
-      "kind": "upstream-change",
-      "line": null,
-      "skill": "claude-code-releases-github",
-      "subject": "claude-code-releases-github:b15e45d77bd010d641d2c83f5b1873e7454e0f6b1ab7bca28a3d82bfdc25b215"
-    },
-    "a8997ebc6a9f5ddc9a023ba47471283c4c67c15535c5ca7531beaffd8f6bc08d": {
-      "evidence": "--- claude-code-releases-npm (stored)\n+++ claude-code-releases-npm (fetched)\n@@ -1 +1 @@\n-latest: 2.1.353\n+latest: 2.1.354",
-      "file": null,
-      "fix": null,
-      "kind": "upstream-change",
-      "line": null,
-      "skill": "claude-code-releases-npm",
-      "subject": "claude-code-releases-npm:9da0f6f4cdfaa26de3dacfb138f66a8f3410c9edcee21d4e4ea57e6ae0adbeff"
-    },
-    "ad75585712cae4ef2df95217f4772efc6f042fc15266554e5c914e6b177a00c7": {
-      "evidence": "--- anthropic-models-replacements (stored)\n+++ anthropic-models-replacements (fetched)\n@@ -9,9 +9,9 @@\n | Retirement date | Deprecated model | Recommended replacement |\n | ----- | ----- | ----- |\n-| January 22, 2027 | `claude-opus-4-5-20251101` | `claude-opus-5-5` |\n+| January 22, 2027 | `claude-opus-4-5-20251101` | `claude-opus-5-6` or `claude-opus-5-5` |\n \n This retirement includes `claude-opus-4-5`, the same model’s ID without a date.\n \n-To migrate, see [Migrating from Claude Opus 4.5 or earlier](https://platform.claude.com/docs/en/models/opus-5-5/migration-guide#migrating-from-claude-opus-45) in the Claude Opus 5.5 migration guide.\n+Move to Claude Opus 5.6. If your organization can’t meet that model’s [data retention requirement](https://platform.claude.com/docs/en/models/opus-5-6/migration-guide?from-model=opus-4-5#data-retention), move to [Claude Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/overview) instead. The [Claude Opus 5.6 migration guide](https://platform.claude.com/docs/en/models/opus-5-6/migration-guide#migrating-from-claude-opus-45) lists what to change. Most of those changes also apply to Claude Opus 5.5. For how the two differ, see [What’s new in Claude Opus 5.6](https://platform.claude.com/docs/en/models/opus-5-6/whats-new-opus-5-6).\n \n If you use a platform other than the Claude API, see [which retirement dates apply](https://platform.claude.com/docs/en/about-claude/model-deprecations#overview).\n@@ -27,9 +27,9 @@\n | Retirement date | Deprecated model | Recommended replacement |\n | ----- | ----- | ----- |\n-| November 30, 2026 | `claude-sonnet-4-5-20250929` | `claude-sonnet-5-5` |\n+| November 30, 2026 | `claude-sonnet-4-5-20250929` | `claude-sonnet-5-6` |\n \n This retirement includes `claude-sonnet-4-5`, the same model’s ID without a date.\n \n-To migrate, see [Migrating from Claude Sonnet 4.5 or earlier](https://platform.claude.com/docs/en/models/sonnet-5-5/migration-guide#migrating-from-sonnet-45) in the Claude Sonnet 5.5 migration guide.\n+To migrate, see the [Claude Sonnet 5.6 migration guide](https://platform.claude.com/docs/en/models/sonnet-5-6/migration-guide#migrating-from-sonnet-45).\n \n If you use a platform other than the Claude API, see [which retirement dates apply](https://platform.claude.com/docs/en/about-claude/model-deprecations#overview).",
-      "file": null,
-      "fix": null,
-      "kind": "upstream-change",
-      "line": null,
-      "skill": "anthropic-models-replacements",
-      "subject": "anthropic-models-replacements:cc50c37f33c93da7a63c6c214e921f8c09a9aed5ac3678249ee80c584f086b10"
-    },
-    "d1abfb688db37da38c164d190b0f4e91a1d512ef8a79fe9cff0977f9a012af50": {
-      "evidence": "--- claude-code-plugins-manifest (stored)\n+++ claude-code-plugins-manifest (fetched)\n@@ -108,9 +108,9 @@\n | `keywords` | Array of strings | Discovery tags |\n | [`metadata`](#metadata) | Object | Free-form object for your own data. Claude Code doesn't read it |\n-| [`icon`](#directory-listing-fields) | String | Icon for the plugin's listing in Anthropic's directory. Claude Code doesn't read it |\n-| [`documentationUrl`](#directory-listing-fields) | String | Documentation link for the plugin's listing in Anthropic's directory. Claude Code doesn't read it |\n-| [`supportUrl`](#directory-listing-fields) | String | Support link for the plugin's listing in Anthropic's directory. Claude Code doesn't read it |\n-| [`privacyPolicyUrl`](#directory-listing-fields) | String | Privacy policy link for the plugin's listing in Anthropic's directory. Claude Code doesn't read it |\n-| [`termsOfServiceUrl`](#directory-listing-fields) | String | Terms of service link for the plugin's listing in Anthropic's directory. Claude Code doesn't read it |\n+| [`icon`](#directory-listing-fields) | String | Icon for the plugin's listing in Anthropic's directory |\n+| [`documentationUrl`](#directory-listing-fields) | String | Documentation link for the plugin's listing in Anthropic's directory |\n+| [`supportUrl`](#directory-listing-fields) | String | Support link for the plugin's listing in Anthropic's directory |\n+| [`privacyPolicyUrl`](#directory-listing-fields) | String | Privacy policy link for the plugin's listing in Anthropic's directory |\n+| [`termsOfServiceUrl`](#directory-listing-fields) | String | Terms of service link for the plugin's listing in Anthropic's directory |\n | [`defaultEnabled`](#defaultenabled) | Boolean | Whether the plugin starts enabled when the user hasn't set it. Defaults to `true` |\n | `engines` | Object | The Claude Code versions that the plugin works on, as a [semver range](https://github.com/npm/node-semver#ranges) under the `claude-code` key, such as `\"engines\": { \"claude-code\": \">=2.1.400\" }`. Requires Claude Code v2.1.323 or later. To keep the plugin working on v2.0.15 through v2.1.75, omit `engines`. Those versions reject the manifest with an `Unrecognized key` error when it has the field |",
-      "file": null,
-      "fix": null,
-      "kind": "upstream-change",
-      "line": null,
-      "skill": "claude-code-plugins-manifest",
-      "subject": "claude-code-plugins-manifest:e591056f662cd5a081fd5ea126353ae4fb3692c24794d2927b377f01e01d8715"
-    },
-    "d371e69fd0d89d693ae4ae3913dec1784b3b2046432ba541b3e933d8ee60f6e1": {
-      "evidence": "--- anthropic-models-deprecations (stored)\n+++ anthropic-models-deprecations (fetched)\n@@ -6,4 +6,5 @@\n claude-mythos-5 | Active | N/A | Not sooner than June 9, 2027\n claude-mythos-preview | Deprecated | June 9, 2026 | To be announced\n+claude-opus-5-6 | Active | N/A | Not sooner than December 21, 2027\n claude-opus-5-5 | Active | N/A | Not sooner than September 22, 2027\n claude-opus-5 | Active | N/A | Not sooner than July 24, 2027\n@@ -14,4 +15,5 @@\n claude-opus-4-1-20250805 | Retired | June 5, 2026 | August 5, 2026\n claude-opus-4-20250514 | Retired | April 14, 2026 | June 15, 2026\n+claude-sonnet-5-6 | Active | N/A | Not sooner than December 21, 2027\n claude-sonnet-5-5 | Active | N/A | Not sooner than September 28, 2027\n claude-sonnet-5 | Active | N/A | Not sooner than June 30, 2027",
-      "file": null,
-      "fix": null,
-      "kind": "upstream-change",
-      "line": null,
-      "skill": "anthropic-models-deprecations",
-      "subject": "anthropic-models-deprecations:efb897b249caf4742662b21bf319677573d20ab50589887b6f65b0c27a523fa9"
-    },
-    "ef8dc650b38899c94da59f80006a76ded5d5296f55817cd7054724fe3e73c5ce": {
-      "evidence": "--- claude-code-skills-locations (stored)\n+++ claude-code-skills-locations (fetched)\n@@ -129,5 +129,5 @@\n To run a skill synced from claude.ai that has the same name as another command, type `/` followed by the skill's full name, such as `/anthropic-skills:pdf` for Anthropic's `pdf` skill. To find the full name, open `/skills` in your terminal and look at the skill's row labeled `claude.ai sync`.\n \n-Typing the shared name, `/<name>`, runs the other command when that command is, for example:\n+If you type the shared name, `/<name>`, in your terminal, commands such as these run instead of the synced skill:\n \n * A built-in command or a [bundled skill](#bundled-skills)",
-      "file": null,
-      "fix": null,
-      "kind": "upstream-change",
-      "line": null,
-      "skill": "claude-code-skills-locations",
-      "subject": "claude-code-skills-locations:43d75cfa39d328e0373858e4f7db7a0d04419c265b275fa5dbcfdb6a56943a97"
-    }
-  }
+  "upstream_pending": {}
 }
