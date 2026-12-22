@@ -68,8 +68,8 @@ the same trigger gets no fresh runs (EVL-13). So when the daily issue cap
 finding in `state["evals"]["folded"]` and `take_folded` hands it back on the
 next Mac run, which routes it again (issue #310). A parked finding is
 dropped once a newer score of that skill and CLI replaces the one it came
-from, or the skill leaves the catalog; the newer score raises its own
-finding if it is still flagged.
+from, the skill's content changes, or the skill leaves the catalog; the
+newer score raises its own finding if it is still flagged.
 
 A score passes when nothing is flagged, at least one positive run counted,
 the fire rate is at least `PASS_MIN_FIRE_RATE` and every execution case
@@ -280,8 +280,10 @@ def park_folded(state, fp, finding):
 def take_folded(state, skills, dry_run=False):
     """The parked regressions that still stand, taken out of the state (kept there on a dry run).
 
-    One stands while its skill is in `skills` and the latest score of that
-    skill and CLI is still the one it came from. Stale ones are dropped.
+    `skills`: `{name: (folder, content hash)}`. One stands while its skill is
+    in `skills` with the content its score was taken on, and the latest score
+    of that skill and CLI is still the one it came from. Stale ones are
+    dropped.
     """
     evals = (state or {}).get('evals') or {}
     folded = evals.get(FOLDED_KEY)
@@ -295,7 +297,8 @@ def take_folded(state, skills, dry_run=False):
         if isinstance(finding, dict) and finding.get('skill') in skills and finding.get('subject'):
             cli = finding['subject'].rsplit(':', 1)[-1]
             latest = (results.get(finding['skill']) or {}).get(cli) or {}
-            if latest.get('flags') and latest.get('at') == entry.get('at'):
+            current_hash = (skills[finding['skill']] or (None, None))[1]
+            if latest.get('flags') and latest.get('at') == entry.get('at') and latest.get('hash') == current_hash:
                 out.append(copy.deepcopy(finding))
         if not dry_run:
             del folded[fp]

@@ -426,6 +426,17 @@ class PluginFakeEvals(FakeEvals):
                                    'skipped': {}, 'sessions': self.need}}}
 
 
+class RegressionOpenFails(trun.FakeGitHub):
+    """FakeGitHub where opening an `eval-regression` issue fails."""
+
+    def __call__(self, method, path, body):
+        if method == 'POST' and path.endswith('/issues') \
+                and (body or {}).get('title', '').startswith('freshness: eval-regression'):
+            self.requests.append((method, path, body))
+            return 500, {'message': 'boom'}
+        return super().__call__(method, path, body)
+
+
 def _baseline_state(only=None, rate=100):
     """A state where every delivered skill was evaluated on the current inputs, except `only`."""
     state = smod.empty_state()
@@ -546,6 +557,54 @@ class RunnerTests(unittest.TestCase):
         state['evals']['results'][self.SKILL]['claude'].update(at='2026-11-19T00:00:00Z', flags=[], passed=True)
         fake2 = trun.FakeGitHub(state)
         ok, job, _ = self._run('mac', fake2, Script(), config=self._unproven())
+        self.assertTrue(ok, job.errors)
+        self.assertNotIn(title, trun._opened_titles(fake2))
+        self.assertEqual(fake2.written_state()['evals'].get(nightly.FOLDED_KEY), {})
+
+    def test_a_reraised_regression_whose_issue_fails_to_open_stays_parked(self):
+        fp = fmod.fingerprint('eval-regression', '%s:claude' % self.SKILL)
+        fake = trun.FakeGitHub(self._capped(_baseline_state(only=self.SKILL)))
+        self._run('mac', fake, Script(fires=self._low_fire()), config=self._unproven())
+        parked = fake.written_state()['evals'][nightly.FOLDED_KEY][fp]
+        state = copy.deepcopy(fake.written_state())
+        state['issues'] = {'day': '', 'opened': 0, 'storm_issue': None}
+        fake2 = RegressionOpenFails(state)
+        ok, _job, _ = self._run('mac', fake2, Script(), config=self._unproven())
+        self.assertFalse(ok)
+        self.assertEqual(fake2.written_state()['evals'][nightly.FOLDED_KEY][fp], parked)
+
+    def test_a_new_regression_whose_issue_fails_to_open_is_parked(self):
+        fp = fmod.fingerprint('eval-regression', '%s:claude' % self.SKILL)
+        fake = RegressionOpenFails(_baseline_state(only=self.SKILL))
+        ok, _job, _ = self._run('mac', fake, Script(fires=self._low_fire()), config=self._unproven())
+        self.assertFalse(ok)
+        written = fake.written_state()
+        self.assertEqual(written['evals'][nightly.FOLDED_KEY][fp]['at'],
+                         written['evals']['results'][self.SKILL]['claude']['at'])
+
+    def test_a_dry_run_keeps_the_parked_regression(self):
+        fake = trun.FakeGitHub(self._capped(_baseline_state(only=self.SKILL)))
+        self._run('mac', fake, Script(fires=self._low_fire()), config=self._unproven())
+        state = copy.deepcopy(fake.written_state())
+        state['issues'] = {'day': '', 'opened': 0, 'storm_issue': None}
+        fake2 = trun.FakeGitHub(state)
+        out = io.StringIO()
+        deps = trun._deps(fake2, 'mac', cli_run=trun.FakeCli(), evals=FakeEvals(Script()), out=out)
+        job = runmod.Run('mac', deps, root=ROOT, config=self._unproven(), dry_run=True)
+        job.execute()
+        self.assertEqual([r for r in fake2.requests if r[0] != 'GET'], [])
+        self.assertEqual(job.state['evals'][nightly.FOLDED_KEY], state['evals'][nightly.FOLDED_KEY])
+        self.assertIn('freshness: eval-regression: %s:claude' % self.SKILL, out.getvalue())
+
+    def test_a_parked_regression_of_changed_content_is_dropped(self):
+        title = 'freshness: eval-regression: %s:claude' % self.SKILL
+        fake = trun.FakeGitHub(self._capped(_baseline_state(only=self.SKILL)))
+        self._run('mac', fake, Script(fires=self._low_fire()), config=self._unproven())
+        state = copy.deepcopy(fake.written_state())
+        state['issues'] = {'day': '', 'opened': 0, 'storm_issue': None}
+        state['evals']['results'][self.SKILL]['claude']['hash'] = 'f' * 64  # scored on older content
+        fake2 = trun.FakeGitHub(state)
+        ok, job, _ = self._run('mac', fake2, Script(), blocked='held: work.lock', config=self._unproven())
         self.assertTrue(ok, job.errors)
         self.assertNotIn(title, trun._opened_titles(fake2))
         self.assertEqual(fake2.written_state()['evals'].get(nightly.FOLDED_KEY), {})

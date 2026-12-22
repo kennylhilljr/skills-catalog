@@ -884,6 +884,9 @@ class Run:
         # Eval-regression findings routed this run, by fingerprint, so
         # `cap_finding_issues` can park the ones it folds (issue #310).
         self.eval_routed = {}
+        # False while `mac_evals` has taken parked regressions but not yet
+        # planned them, so a raise there parks them again.
+        self.evals_routed = True
 
     # -- helpers ---------------------------------------------------------
 
@@ -1111,6 +1114,7 @@ class Run:
         except Exception as err:  # noqa: BLE001  a second signal never blocks routing or fails the run
             self._print('plugin-eval: stopped: %s' % type(err).__name__)
         nightly.add_plugin_evidence(step.findings, self.state)
+        self.evals_routed = False
         again = nightly.take_folded(self.state, skills, self.dry_run)
         self.findings += again
         routed = [rmod.route(found, self.root, checks.load_models(), today=self.now.date(), excluded=self.excluded)
@@ -1121,6 +1125,7 @@ class Run:
             if found.get('kind') == nightly.KIND_REGRESSION:
                 self.eval_routed[fmod.finding_fingerprint(found)] = found
         self.actions += amod.plan_findings(routed, self._open(), self.state, self.deps.private_names)
+        self.evals_routed = True
 
     def plugin_evals(self, step, ev, clock):
         """`claude plugin eval` for the skills scored on claude this run (EVL-9), after the trigger evals.
@@ -1752,6 +1757,28 @@ class Run:
         for fp, found in self.base_state['upstream_pending'].items():
             pending.setdefault(fp, copy.deepcopy(found))
 
+    def keep_folded_regressions(self):
+        """Park again the eval regressions whose issue this run did not open (issue #310).
+
+        A regression is raised once per trigger, so one taken from
+        `state["evals"]["folded"]` or routed for the first time would be lost
+        when its delivery fails. The next Mac run routes it again; an open
+        issue dedupes it if it did land.
+        """
+        opened = {r.get('fingerprint') for r in self.results
+                  if r.get('op') in ('open_issue', 'reopen') and r.get('ok')}
+        base = ((self.base_state.get('evals') or {}).get(nightly.FOLDED_KEY)) or {}
+        evals = esched.section(self.state)
+        folded = evals.get(nightly.FOLDED_KEY)
+        if not isinstance(folded, dict):
+            folded = evals[nightly.FOLDED_KEY] = {}
+        for fp, entry in base.items():
+            if fp not in opened:
+                folded.setdefault(fp, copy.deepcopy(entry))
+        for fp, found in self.eval_routed.items():
+            if fp not in opened and fp not in folded:
+                nightly.park_folded(self.state, fp, found)
+
     def announce(self):
         if self.dry_run:
             return
@@ -1906,6 +1933,8 @@ class Run:
             e.split(':', 1)[0] in ('route', 'age actions', 'alerts', 'apply') for e in self.errors[before:])
         if undelivered and not self.dry_run:
             self.keep_upstream_edges()
+        if (undelivered or not self.evals_routed) and not self.dry_run and self.half == 'mac':
+            self.keep_folded_regressions()
         # Recorded last, so any failure above leaves this half's results failing.
         self.record_results()
         beat = self.heartbeat(smod.require_utc(self.deps.clock()))
