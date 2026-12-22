@@ -203,6 +203,18 @@ class ModelTests(Base):
                          ['skills/a-skill/SKILL.md:gpt-5-pro', 'skills/a-skill/SKILL.md:o3-pro'])
         self.assertTrue(all('retired model ID' in f['evidence'] for f in out))
 
+    def test_models_table_claude_5_6_current_and_5_5_not_flagged(self):
+        # Anthropic released Claude Opus 5.6 and Sonnet 5.6; 5.5 moved to the
+        # legacy list but is still available (issue #304).
+        with open(os.path.join(ROOT, 'freshness', 'models.json')) as handle:
+            table = json.load(handle)
+        status = {m['id']: m['status'] for m in table if m['vendor'] == 'anthropic'}
+        for model_id in ('claude-opus-5-6', 'claude-sonnet-5-6',
+                         'claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5'):
+            self.assertEqual(status.get(model_id), 'current', model_id)
+        folder = self.make('a-skill', body='Use claude-opus-5-6, claude-sonnet-5-6 or claude-sonnet-5-5.\n')
+        self.assertEqual(checks.check_models(folder, 'a-skill', table), [])
+
     def test_models_table_gpt4o_and_gpt41_aliases_deprecated(self):
         # OpenAI's deprecations page lists the bare aliases with the snapshots (issue #212).
         with open(os.path.join(ROOT, 'freshness', 'models.json')) as handle:

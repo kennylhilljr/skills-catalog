@@ -1,5 +1,7 @@
 [
   {"id": "claude-fable-5-2", "vendor": "anthropic", "status": "current", "replacement": null},
+  {"id": "claude-opus-5-6", "vendor": "anthropic", "status": "current", "replacement": null},
+  {"id": "claude-sonnet-5-6", "vendor": "anthropic", "status": "current", "replacement": null},
   {"id": "claude-opus-5-5", "vendor": "anthropic", "status": "current", "replacement": null},
   {"id": "claude-sonnet-5-5", "vendor": "anthropic", "status": "current", "replacement": null},
   {"id": "claude-haiku-5-5", "vendor": "anthropic", "status": "current", "replacement": null},
