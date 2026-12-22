@@ -1593,12 +1593,12 @@ class Run:
 
         Counts each new `freshness` or `upstream-change` issue against the
         same daily counter as the alert issues, and drops those past `cap`
-        from the planned actions. A dropped `freshness` finding is
-        level-triggered and is planned again on the next run, since no open
-        item carries its fingerprint. An `upstream-change` finding is
-        edge-triggered (the new source hash is already stored), so a dropped
-        one is parked in `upstream_pending` and the Mac half's classifier
-        routes it again on a later run.
+        from the planned actions. A dropped static-check finding is
+        level-triggered and is planned again on the next run while the check
+        still fails. A finding of kind `upstream-change` is edge-triggered
+        (the new source hash is already stored), so a dropped one is parked
+        in `upstream_pending`, whatever its label, and the Mac half's
+        classifier routes it again on a later run.
         """
         smod.roll_day(self.state, self.now)
         issues = self.state['issues']
@@ -1618,7 +1618,7 @@ class Run:
                 else:
                     fold.append({'kind': label, 'subject': action.get('title') or action['fingerprint'][:12]})
                     fp = action.get('fingerprint')
-                    if label == 'upstream-change' and fp in routed:
+                    if fp in routed:  # any label: an upstream finding can be routed as a `freshness` item
                         pending.setdefault(fp, copy.deepcopy(routed[fp]))
             setattr(self, name, kept)
         return fold

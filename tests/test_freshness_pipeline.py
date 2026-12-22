@@ -283,6 +283,16 @@ class IssueCapTests(unittest.TestCase):
         self.assertEqual(job.state['upstream_pending'][fp], finding)
         self.assertIn('fix cap-9', self._storm(job.actions)[0]['body'])
 
+    def test_folded_upstream_finding_with_a_freshness_label_is_parked(self):
+        """An upstream finding routed as a `freshness` item (a schema PR turned issue) is parked too."""
+        finding, fp = self._upstream()
+        job, _ = _job(pipeline_proven=False)
+        job.upstream_routed = {fp: finding}
+        job.actions = [self._finding_issue(n) for n in range(3)]
+        job.actions.append(dict(self._finding_issue(9), fingerprint=fp))
+        job.plan_alerts()
+        self.assertEqual(job.state['upstream_pending'][fp], finding)
+
     def test_kept_upstream_change_is_not_parked(self):
         finding, fp = self._upstream()
         job, _ = _job(pipeline_proven=False)
