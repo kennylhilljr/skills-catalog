@@ -4,7 +4,7 @@
     {
       "name": "agent-debug",
       "path": "skills/agent-debug",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "owner": "kennylhilljr",
       "targets": [
         "claude",
@@ -13,7 +13,7 @@
       "consumers": "all",
       "last_verified": "2026-11-11",
       "files": {
-        "SKILL.md": "cc7c20a7ca59173eef3f44d1dbde99fc19d9d287a0284a5cbd53eecde3958263",
+        "SKILL.md": "e99622ab05fbad7624171d1b8bec96d32e72c67281cea39057413366dc7bc5c2",
         "evals.json": "fdedee00cf47b4dbee46e058587dedaed58f15cdc50eda5b13236f12bf761d65",
         "evals/looping-agent/agent.py": "7aae7da7e46c2b0c8a3e0c1390a8c8958b06de8d6c4c9488e61788ca188fd631",
         "evals/looping-agent/run.log": "e2533ee71f82f36a2e5295948073055ab5d7e99ce40c204ce6537fe785bf73ed"
