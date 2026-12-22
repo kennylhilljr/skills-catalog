@@ -401,6 +401,28 @@ class ActionsHalfTests(unittest.TestCase):
         self.assertEqual(fake2.written_state()['upstream_pending'], {})
         self.assertIn('upstream-change: claude-code-releases-github', _opened_titles(fake2))
 
+    def test_upstream_changes_past_the_daily_cap_stay_pending(self):
+        """Issue #307: the cap folds the 4th upstream issue into the storm; its finding is classified again later."""
+        findings = [{'kind': 'upstream-change', 'skill': 'claude-code-releases-github', 'subject': 's%d' % n,
+                     'file': None, 'line': None, 'evidence': '+ change %d' % n, 'fix': None} for n in range(4)]
+        state = smod.empty_state()
+        state['upstream_pending'] = {fmod.finding_fingerprint(f): f for f in findings}
+        fake = FakeGitHub(state)
+        deps = _deps(fake, 'mac', cli_run=FakeCli(),
+                     classifier=lambda prompt: '{"affects": [], "reason": "no skill uses it"}')
+        config = dict(runmod.load_config(), pipeline_proven=False)
+        job = runmod.Run('mac', deps, config=config)
+        job.execute()
+        titles = _opened_titles(fake)
+        self.assertEqual(len([t for t in titles if t.startswith('freshness-alert: storm')]), 1)
+        bodies = [b['body'] for m, p, b in fake.requests if m == 'POST' and p.endswith('/issues')]
+        fps = [fmod.finding_fingerprint(f) for f in findings]
+        opened = {fp for fp in fps if any(fmod.marker(fp) in body for body in bodies)}
+        pending = fake.written_state()['upstream_pending']
+        self.assertTrue(pending, 'a folded finding waits for a run with room under the cap')
+        self.assertEqual(opened | set(pending), set(fps), 'no upstream finding is lost')
+        self.assertFalse(opened & set(pending))
+
 
 class RobustnessTests(unittest.TestCase):
     def test_results_are_recorded_before_the_advance_rule_reads_them(self):
