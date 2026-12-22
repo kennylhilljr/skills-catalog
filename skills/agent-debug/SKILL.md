@@ -1,8 +1,8 @@
 ---
 name: agent-debug
-description: Debug a misbehaving LLM agent with an ordered checklist covering tool schemas, context pressure, tool call pairing, loop termination, prompt conflicts, error handling, model tier and rate limits. Use when an agent loops, stalls, fails tool calls, truncates or returns unexpected output.
+description: Debug a misbehaving LLM agent with an ordered checklist covering tool schemas, context pressure, tool call pairing, loop termination, prompt conflicts, error handling, model tier and rate limits. Use when an agent fails or errors on every run, loops, stalls, fails tool calls, gets an API 400, truncates or returns unexpected output, including when the agent's code and run log are in the repo.
 metadata:
-  catalog-version: "1.0.2"
+  catalog-version: "1.0.3"
   catalog-owner: "kennylhilljr"
   catalog-provenance: "own"
   catalog-targets: "claude,codex"
@@ -60,3 +60,4 @@ After running through the checklist, report:
 | 1.0.0 | 2026-11-11 | Imported from `~/.claude/skills/agent-debug` (local only, no repository; sha256 `f7e6a63b4540`); description given a use clause, dashes replaced |
 | 1.0.1 | 2026-11-26 | Shortened the first sentence of the description to 200 characters or fewer (freshness FRS-7) |
 | 1.0.2 | 2026-12-17 | Adds evals.json (EVL-1) |
+| 1.0.3 | 2026-12-22 | Description also names an agent that fails or errors on every run, an API 400 and reading the agent's code and run log, so it fires on that case (EVL-5, #297) |
