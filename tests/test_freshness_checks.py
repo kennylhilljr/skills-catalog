@@ -212,7 +212,7 @@ class ModelTests(Base):
         for model_id in ('claude-opus-5-6', 'claude-sonnet-5-6',
                          'claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5'):
             self.assertEqual(status.get(model_id), 'current', model_id)
-        folder = self.make('a-skill', body='Use claude-opus-5-6, claude-sonnet-5-6 or claude-sonnet-5-5.\n')
+        folder = self.make('a-skill', body='Use claude-opus-5-6, claude-sonnet-5-6, claude-opus-5-5 or claude-sonnet-5-5.\n')
         self.assertEqual(checks.check_models(folder, 'a-skill', table), [])
 
     def test_models_table_gpt4o_and_gpt41_aliases_deprecated(self):
