@@ -62,6 +62,15 @@ score gives one `eval-regression` finding with subject `<skill>:<cli>`, so
 `freshness.route` opens one `freshness` issue per skill and CLI and
 `alerts.plan_findings` comments on it when a later run flags it again.
 
+A regression is raised once per trigger: the eval is recorded as done and
+the same trigger gets no fresh runs (EVL-13). So when the daily issue cap
+(PIP-4) folds its issue into the storm issue, `park_folded` keeps the
+finding in `state["evals"]["folded"]` and `take_folded` hands it back on the
+next Mac run, which routes it again (issue #310). A parked finding is
+dropped once a newer score of that skill and CLI replaces the one it came
+from, or the skill leaves the catalog; the newer score raises its own
+finding if it is still flagged.
+
 A score passes when nothing is flagged, at least one positive run counted,
 the fire rate is at least `PASS_MIN_FIRE_RATE` and every execution case
 passed in a majority of its runs. `evals_ok` (FRS-9) is true for a skill
@@ -96,6 +105,7 @@ KIND_CANARY = 'eval-canary'
 RESULTS_KEY = 'results'    # state["evals"]["results"][skill][cli] = latest score
 PASSES_KEY = 'passes'      # state["evals"]["passes"][skill][cli] = last passing score
 PARTIAL_KEY = 'partial'    # state["evals"]["partial"][skill] = {"trigger", "base", "outcomes", "scored"}
+FOLDED_KEY = 'folded'      # state["evals"]["folded"][fp] = {"finding", "at"}: a regression the issue cap folded
 
 # A CLI that stops on its usage limit says so in its output; such a session
 # is not a result of the case (EVL-15).
@@ -254,6 +264,42 @@ def regression_finding(name, cli, current, baseline):
     ])
     return {'kind': KIND_REGRESSION, 'skill': name, 'subject': '%s:%s' % (name, cli),
             'file': 'skills/%s/evals.json' % name, 'line': None, 'evidence': evidence, 'fix': None}
+
+
+def park_folded(state, fp, finding):
+    """Keep a regression whose issue the daily cap folded, with the `at` of the score it came from (issue #310)."""
+    cli = finding['subject'].rsplit(':', 1)[-1]
+    evals = schedule.section(state)
+    latest = ((evals.get(RESULTS_KEY) or {}).get(finding['skill']) or {}).get(cli) or {}
+    folded = evals.get(FOLDED_KEY)
+    if not isinstance(folded, dict):
+        folded = evals[FOLDED_KEY] = {}
+    folded[fp] = {'finding': copy.deepcopy(finding), 'at': latest.get('at')}
+
+
+def take_folded(state, skills, dry_run=False):
+    """The parked regressions that still stand, taken out of the state (kept there on a dry run).
+
+    One stands while its skill is in `skills` and the latest score of that
+    skill and CLI is still the one it came from. Stale ones are dropped.
+    """
+    evals = (state or {}).get('evals') or {}
+    folded = evals.get(FOLDED_KEY)
+    if not isinstance(folded, dict) or not folded:
+        return []
+    results = evals.get(RESULTS_KEY) or {}
+    out = []
+    for fp in sorted(folded):
+        entry = folded[fp]
+        finding = entry.get('finding') if isinstance(entry, dict) else None
+        if isinstance(finding, dict) and finding.get('skill') in skills and finding.get('subject'):
+            cli = finding['subject'].rsplit(':', 1)[-1]
+            latest = (results.get(finding['skill']) or {}).get(cli) or {}
+            if latest.get('flags') and latest.get('at') == entry.get('at'):
+                out.append(copy.deepcopy(finding))
+        if not dry_run:
+            del folded[fp]
+    return out
 
 
 def add_plugin_evidence(findings, state):

@@ -881,6 +881,9 @@ class Run:
         # Upstream-change findings routed this run, by fingerprint, so
         # `cap_finding_issues` can park the ones it folds again.
         self.upstream_routed = {}
+        # Eval-regression findings routed this run, by fingerprint, so
+        # `cap_finding_issues` can park the ones it folds (issue #310).
+        self.eval_routed = {}
 
     # -- helpers ---------------------------------------------------------
 
@@ -1074,9 +1077,10 @@ class Run:
     def mac_evals(self):
         """Run the due skills' evals (part 4 and 5), score them and flag regressions (EVL-5, EVL-10).
 
-        Regressions are routed and planned like any finding; the canary and
-        queue alerts join this run's alerts. A dry run plans the sessions
-        and starts none.
+        Regressions are routed and planned like any finding, together with
+        the ones an earlier run's issue cap folded that still stand
+        (`nightly.take_folded`, issue #310); the canary and queue alerts join
+        this run's alerts. A dry run plans the sessions and starts none.
         """
         ev = self.deps.evals
         if ev is None:
@@ -1086,8 +1090,9 @@ class Run:
         self.eval_models = emod.eval_models(self.config)
         self.eval_versions = ev.versions()
         clock = lambda: smod.require_utc(self.deps.clock())  # noqa: E731
+        skills = self._eval_skills()
         step = nightly.EvalStep(
-            self.state, self._eval_skills(), self.eval_versions, self.eval_models,
+            self.state, skills, self.eval_versions, self.eval_models,
             run_case=lambda cli, case: ev.run_case(cli, case, self.root), grade_call=ev.grade_call,
             blocker=lambda cli: ev.blocker(clock(), self.state, cli), clock=clock, run_id=self.deps.run_id,
             canary_folder=os.path.join(self.root, '.held', nightly.CANARY),
@@ -1106,9 +1111,15 @@ class Run:
         except Exception as err:  # noqa: BLE001  a second signal never blocks routing or fails the run
             self._print('plugin-eval: stopped: %s' % type(err).__name__)
         nightly.add_plugin_evidence(step.findings, self.state)
+        again = nightly.take_folded(self.state, skills, self.dry_run)
+        self.findings += again
         routed = [rmod.route(found, self.root, checks.load_models(), today=self.now.date(), excluded=self.excluded)
-                  for found in step.findings]
+                  for found in step.findings + again]
         routed = [item for item in routed if item is not None]
+        for item in routed:
+            found = item.get('finding') or {}
+            if found.get('kind') == nightly.KIND_REGRESSION:
+                self.eval_routed[fmod.finding_fingerprint(found)] = found
         self.actions += amod.plan_findings(routed, self._open(), self.state, self.deps.private_names)
 
     def plugin_evals(self, step, ev, clock):
@@ -1598,7 +1609,10 @@ class Run:
         still fails. A finding of kind `upstream-change` is edge-triggered
         (the new source hash is already stored), so a dropped one is parked
         in `upstream_pending`, whatever its label, and the Mac half's
-        classifier routes it again on a later run.
+        classifier routes it again on a later run. An `eval-regression` is
+        raised once per trigger, so a dropped one is parked with
+        `nightly.park_folded` and the next Mac run routes it again
+        (issue #310).
         """
         smod.roll_day(self.state, self.now)
         issues = self.state['issues']
@@ -1620,6 +1634,8 @@ class Run:
                     fp = action.get('fingerprint')
                     if fp in routed:  # any label: an upstream finding can be routed as a `freshness` item
                         pending.setdefault(fp, copy.deepcopy(routed[fp]))
+                    elif fp in getattr(self, 'eval_routed', {}):
+                        nightly.park_folded(self.state, fp, self.eval_routed[fp])
             setattr(self, name, kept)
         return fold
 
