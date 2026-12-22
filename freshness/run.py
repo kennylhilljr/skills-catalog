@@ -881,6 +881,12 @@ class Run:
         # Upstream-change findings routed this run, by fingerprint, so
         # `cap_finding_issues` can park the ones it folds again.
         self.upstream_routed = {}
+        # Eval-regression findings routed this run, by fingerprint, so
+        # `cap_finding_issues` can park the ones it folds (issue #310).
+        self.eval_routed = {}
+        # False while `mac_evals` has taken parked regressions but not yet
+        # planned them, so a raise there parks them again.
+        self.evals_routed = True
 
     # -- helpers ---------------------------------------------------------
 
@@ -1074,9 +1080,10 @@ class Run:
     def mac_evals(self):
         """Run the due skills' evals (part 4 and 5), score them and flag regressions (EVL-5, EVL-10).
 
-        Regressions are routed and planned like any finding; the canary and
-        queue alerts join this run's alerts. A dry run plans the sessions
-        and starts none.
+        Regressions are routed and planned like any finding, together with
+        the ones an earlier run's issue cap folded that still stand
+        (`nightly.take_folded`, issue #310); the canary and queue alerts join
+        this run's alerts. A dry run plans the sessions and starts none.
         """
         ev = self.deps.evals
         if ev is None:
@@ -1086,8 +1093,9 @@ class Run:
         self.eval_models = emod.eval_models(self.config)
         self.eval_versions = ev.versions()
         clock = lambda: smod.require_utc(self.deps.clock())  # noqa: E731
+        skills = self._eval_skills()
         step = nightly.EvalStep(
-            self.state, self._eval_skills(), self.eval_versions, self.eval_models,
+            self.state, skills, self.eval_versions, self.eval_models,
             run_case=lambda cli, case: ev.run_case(cli, case, self.root), grade_call=ev.grade_call,
             blocker=lambda cli: ev.blocker(clock(), self.state, cli), clock=clock, run_id=self.deps.run_id,
             canary_folder=os.path.join(self.root, '.held', nightly.CANARY),
@@ -1106,10 +1114,18 @@ class Run:
         except Exception as err:  # noqa: BLE001  a second signal never blocks routing or fails the run
             self._print('plugin-eval: stopped: %s' % type(err).__name__)
         nightly.add_plugin_evidence(step.findings, self.state)
+        self.evals_routed = False
+        again = nightly.take_folded(self.state, skills, self.dry_run)
+        self.findings += again
         routed = [rmod.route(found, self.root, checks.load_models(), today=self.now.date(), excluded=self.excluded)
-                  for found in step.findings]
+                  for found in step.findings + again]
         routed = [item for item in routed if item is not None]
+        for item in routed:
+            found = item.get('finding') or {}
+            if found.get('kind') == nightly.KIND_REGRESSION:
+                self.eval_routed[fmod.finding_fingerprint(found)] = found
         self.actions += amod.plan_findings(routed, self._open(), self.state, self.deps.private_names)
+        self.evals_routed = True
 
     def plugin_evals(self, step, ev, clock):
         """`claude plugin eval` for the skills scored on claude this run (EVL-9), after the trigger evals.
@@ -1598,7 +1614,10 @@ class Run:
         still fails. A finding of kind `upstream-change` is edge-triggered
         (the new source hash is already stored), so a dropped one is parked
         in `upstream_pending`, whatever its label, and the Mac half's
-        classifier routes it again on a later run.
+        classifier routes it again on a later run. An `eval-regression` is
+        raised once per trigger, so a dropped one is parked with
+        `nightly.park_folded` and the next Mac run routes it again
+        (issue #310).
         """
         smod.roll_day(self.state, self.now)
         issues = self.state['issues']
@@ -1620,6 +1639,8 @@ class Run:
                     fp = action.get('fingerprint')
                     if fp in routed:  # any label: an upstream finding can be routed as a `freshness` item
                         pending.setdefault(fp, copy.deepcopy(routed[fp]))
+                    elif fp in getattr(self, 'eval_routed', {}):
+                        nightly.park_folded(self.state, fp, self.eval_routed[fp])
             setattr(self, name, kept)
         return fold
 
@@ -1735,6 +1756,30 @@ class Run:
         pending = self.state['upstream_pending']
         for fp, found in self.base_state['upstream_pending'].items():
             pending.setdefault(fp, copy.deepcopy(found))
+
+    def keep_folded_regressions(self):
+        """Park again the eval regressions whose issue this run did not open (issue #310).
+
+        A regression is raised once per trigger, so one taken from
+        `state["evals"]["folded"]` or routed for the first time would be lost
+        when its delivery fails. The next Mac run routes it again; an open
+        issue dedupes it if it did land.
+        """
+        opened = {r.get('fingerprint') for r in self.results
+                  if r.get('op') in ('open_issue', 'reopen') and r.get('ok')}
+        base = ((self.base_state.get('evals') or {}).get(nightly.FOLDED_KEY)) or {}
+        evals = esched.section(self.state)
+        folded = evals.get(nightly.FOLDED_KEY)
+        if not isinstance(folded, dict):
+            folded = evals[nightly.FOLDED_KEY] = {}
+        # This run's finding first: it carries the latest score, and an
+        # older parked entry for the same skill and CLI would be stale.
+        for fp, found in self.eval_routed.items():
+            if fp not in opened:
+                nightly.park_folded(self.state, fp, found)
+        for fp, entry in base.items():
+            if fp not in opened:
+                folded.setdefault(fp, copy.deepcopy(entry))
 
     def announce(self):
         if self.dry_run:
@@ -1890,6 +1935,8 @@ class Run:
             e.split(':', 1)[0] in ('route', 'age actions', 'alerts', 'apply') for e in self.errors[before:])
         if undelivered and not self.dry_run:
             self.keep_upstream_edges()
+        if (undelivered or not self.evals_routed) and not self.dry_run and self.half == 'mac':
+            self.keep_folded_regressions()
         # Recorded last, so any failure above leaves this half's results failing.
         self.record_results()
         beat = self.heartbeat(smod.require_utc(self.deps.clock()))
