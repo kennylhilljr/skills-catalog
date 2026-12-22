@@ -582,6 +582,37 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(written['evals'][nightly.FOLDED_KEY][fp]['at'],
                          written['evals']['results'][self.SKILL]['claude']['at'])
 
+    def test_a_newer_regression_beats_an_older_parked_one_when_its_issue_fails(self):
+        fp = fmod.fingerprint('eval-regression', '%s:claude' % self.SKILL)
+        state = _baseline_state(only=self.SKILL)
+        old = {'kind': 'eval-regression', 'skill': self.SKILL, 'subject': '%s:claude' % self.SKILL,
+               'file': None, 'line': None, 'evidence': 'old', 'fix': None}
+        schedule.section(state)[nightly.FOLDED_KEY] = {fp: {'finding': old, 'at': '2000-01-01T00:00:00Z'}}
+        fake = RegressionOpenFails(state)
+        ok, _job, _ = self._run('mac', fake, Script(fires=self._low_fire()), config=self._unproven())
+        self.assertFalse(ok)
+        written = fake.written_state()
+        self.assertEqual(written['evals'][nightly.FOLDED_KEY][fp]['at'],
+                         written['evals']['results'][self.SKILL]['claude']['at'])
+        self.assertNotEqual(written['evals'][nightly.FOLDED_KEY][fp]['finding']['evidence'], 'old')
+
+    def test_a_failed_check_leaves_the_parked_regression_parked(self):
+        fp = fmod.fingerprint('eval-regression', '%s:claude' % self.SKILL)
+        fake = trun.FakeGitHub(self._capped(_baseline_state(only=self.SKILL)))
+        self._run('mac', fake, Script(fires=self._low_fire()), config=self._unproven())
+        state = copy.deepcopy(fake.written_state())
+        state['issues'] = {'day': '', 'opened': 0, 'storm_issue': None}
+        parked = state['evals'][nightly.FOLDED_KEY][fp]
+        fake2 = trun.FakeGitHub(state)
+
+        def broken(job):
+            raise RuntimeError('boom')
+
+        with mock.patch.object(runmod.Run, 'mac_checks', broken):
+            self._run('mac', fake2, Script(), config=self._unproven())
+        self.assertNotIn('freshness: eval-regression: %s:claude' % self.SKILL, trun._opened_titles(fake2))
+        self.assertEqual(fake2.written_state()['evals'][nightly.FOLDED_KEY][fp], parked)
+
     def test_a_dry_run_keeps_the_parked_regression(self):
         fake = trun.FakeGitHub(self._capped(_baseline_state(only=self.SKILL)))
         self._run('mac', fake, Script(fires=self._low_fire()), config=self._unproven())

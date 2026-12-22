@@ -1772,12 +1772,14 @@ class Run:
         folded = evals.get(nightly.FOLDED_KEY)
         if not isinstance(folded, dict):
             folded = evals[nightly.FOLDED_KEY] = {}
+        # This run's finding first: it carries the latest score, and an
+        # older parked entry for the same skill and CLI would be stale.
+        for fp, found in self.eval_routed.items():
+            if fp not in opened:
+                nightly.park_folded(self.state, fp, found)
         for fp, entry in base.items():
             if fp not in opened:
                 folded.setdefault(fp, copy.deepcopy(entry))
-        for fp, found in self.eval_routed.items():
-            if fp not in opened and fp not in folded:
-                nightly.park_folded(self.state, fp, found)
 
     def announce(self):
         if self.dry_run:

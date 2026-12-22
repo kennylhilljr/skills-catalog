@@ -283,7 +283,8 @@ def take_folded(state, skills, dry_run=False):
     `skills`: `{name: (folder, content hash)}`. One stands while its skill is
     in `skills` with the content its score was taken on, and the latest score
     of that skill and CLI is still the one it came from. Stale ones are
-    dropped.
+    dropped. One whose skill has no known content hash this run (its check
+    failed) stays parked and is not raised.
     """
     evals = (state or {}).get('evals') or {}
     folded = evals.get(FOLDED_KEY)
@@ -295,9 +296,11 @@ def take_folded(state, skills, dry_run=False):
         entry = folded[fp]
         finding = entry.get('finding') if isinstance(entry, dict) else None
         if isinstance(finding, dict) and finding.get('skill') in skills and finding.get('subject'):
+            current_hash = (skills[finding['skill']] or (None, None))[1]
+            if current_hash is None:
+                continue  # content unknown this run (a failed check): neither raised nor dropped
             cli = finding['subject'].rsplit(':', 1)[-1]
             latest = (results.get(finding['skill']) or {}).get(cli) or {}
-            current_hash = (skills[finding['skill']] or (None, None))[1]
             if latest.get('flags') and latest.get('at') == entry.get('at') and latest.get('hash') == current_hash:
                 out.append(copy.deepcopy(finding))
         if not dry_run:
