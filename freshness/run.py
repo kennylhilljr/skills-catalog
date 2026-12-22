@@ -878,6 +878,9 @@ class Run:
         self.calls = []     # names of the check functions called, for FRS-26 tests
         self.state = None
         self.items = []
+        # Upstream-change findings routed this run, by fingerprint, so
+        # `cap_finding_issues` can park the ones it folds again.
+        self.upstream_routed = {}
 
     # -- helpers ---------------------------------------------------------
 
@@ -1462,6 +1465,10 @@ class Run:
         if self.half == 'mac':
             routed += self.classify_pending(models, today)
         routed = [item for item in routed if item is not None]
+        for item in routed:
+            found = item.get('finding') or {}
+            if found.get('kind') == 'upstream-change':
+                self.upstream_routed[fmod.finding_fingerprint(found)] = found
         if not self.deps.private_list_ok:
             for item in routed:
                 if item.get('as') == 'pr':
@@ -1586,11 +1593,17 @@ class Run:
 
         Counts each new `freshness` or `upstream-change` issue against the
         same daily counter as the alert issues, and drops those past `cap`
-        from the planned actions. A dropped finding is planned again on the
-        next run, since no open item carries its fingerprint.
+        from the planned actions. A dropped `freshness` finding is
+        level-triggered and is planned again on the next run, since no open
+        item carries its fingerprint. An `upstream-change` finding is
+        edge-triggered (the new source hash is already stored), so a dropped
+        one is parked in `upstream_pending` and the Mac half's classifier
+        routes it again on a later run.
         """
         smod.roll_day(self.state, self.now)
         issues = self.state['issues']
+        pending = self.state.setdefault('upstream_pending', {})
+        routed = getattr(self, 'upstream_routed', {})
         fold = []
         for name in ('actions', 'advance'):
             kept = []
@@ -1604,6 +1617,9 @@ class Run:
                     kept.append(action)
                 else:
                     fold.append({'kind': label, 'subject': action.get('title') or action['fingerprint'][:12]})
+                    fp = action.get('fingerprint')
+                    if label == 'upstream-change' and fp in routed:
+                        pending.setdefault(fp, copy.deepcopy(routed[fp]))
             setattr(self, name, kept)
         return fold
 

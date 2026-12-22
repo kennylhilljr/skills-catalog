@@ -266,6 +266,39 @@ class IssueCapTests(unittest.TestCase):
         self.assertEqual(len(regular), amod.ISSUES_PER_DAY)
         self.assertEqual(len(self._storm(job2.actions)), 1)
 
+    def _upstream(self):
+        finding = {'kind': 'upstream-change', 'skill': 'anthropic-models-deprecations',
+                   'subject': 'anthropic-models-deprecations:abc', 'file': None, 'line': None,
+                   'evidence': 'diff', 'fix': None}
+        return finding, fmod.finding_fingerprint(finding)
+
+    def test_folded_upstream_change_is_parked_for_the_classifier(self):
+        """Issue #307: an edge-triggered upstream finding past the cap goes back to `upstream_pending`."""
+        finding, fp = self._upstream()
+        job, _ = _job(pipeline_proven=False)
+        job.upstream_routed = {fp: finding}
+        job.actions = [self._finding_issue(n) for n in range(3)]
+        job.actions.append(dict(self._finding_issue(9, 'upstream-change'), fingerprint=fp))
+        job.plan_alerts()
+        self.assertEqual(job.state['upstream_pending'][fp], finding)
+        self.assertIn('fix cap-9', self._storm(job.actions)[0]['body'])
+
+    def test_kept_upstream_change_is_not_parked(self):
+        finding, fp = self._upstream()
+        job, _ = _job(pipeline_proven=False)
+        job.upstream_routed = {fp: finding}
+        job.actions = [dict(self._finding_issue(9, 'upstream-change'), fingerprint=fp)]
+        job.actions += [self._finding_issue(n) for n in range(3)]
+        job.plan_alerts()
+        self.assertNotIn(fp, job.state['upstream_pending'])
+
+    def test_folded_freshness_issue_is_not_parked(self):
+        job, _ = _job(pipeline_proven=False)
+        job.upstream_routed = {}
+        job.actions = [self._finding_issue(n) for n in range(4)]
+        job.plan_alerts()
+        self.assertEqual(job.state.get('upstream_pending', {}), {})
+
 
 class ConfigTests(unittest.TestCase):
     def setUp(self):
