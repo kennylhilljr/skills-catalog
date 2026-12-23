@@ -30,9 +30,11 @@ Caps (EVL-13). Each case runs at most `CASE_RUNS_PER_TRIGGER` times per
 trigger. At most `eval_sessions_per_cli_per_day` sessions (tracked
 `freshness/config.json`, default 40) start per CLI per UTC day. A due skill
 that cannot start goes to the queue with the day it was first queued;
-`order` puts the queue first the next day. A skill queued for
-`QUEUE_ALERT_DAYS` days gives one `eval-queue` alert for the existing alert
-path (`freshness.alerts.plan_alerts`), which deduplicates by fingerprint.
+`order` puts the queue first the next day. Once any skill has been queued
+for `QUEUE_ALERT_DAYS` days, the whole queue gives one `eval-queue` alert
+for the existing alert path (`freshness.alerts.plan_alerts`), which
+deduplicates by fingerprint. The skills share one queue, so one alert, not
+one per skill, keeps a full re-evaluation from opening a storm.
 
 Yield (EVL-15). `may_start` is false while iwb's `work.lock` or `tick.lock`
 is held, or while a prbot review runs. iwb does not track prbot reviews
@@ -76,6 +78,7 @@ CASE_RUNS_PER_TRIGGER = 3
 TRIGGERS_KEPT = 32
 QUEUE_ALERT_DAYS = 3
 ALERT_KIND = 'eval-queue'
+ALERT_SUBJECT = 'queue'
 BACKOFF_FIRST_HOURS = 1
 BACKOFF_MAX_HOURS = 8
 
@@ -495,28 +498,46 @@ def days_queued(state, name, now):
 
 
 def queue_alerts(state, now):
-    """One `eval-queue` alert per skill queued for QUEUE_ALERT_DAYS days or more, for `alerts.plan_alerts`.
+    """One `eval-queue` alert for the whole queue once any skill has waited QUEUE_ALERT_DAYS days, for `alerts.plan_alerts`.
 
-    The subject is the skill name and the evidence names only the day it was
-    queued, so the fingerprint and the evidence stay the same on later days
-    and the alert path keeps one issue with no new comments.
+    The skills wait on one shared queue, so a CLI version or model change
+    that makes every skill due at once raises one alert, not one per skill.
+    The subject is always `ALERT_SUBJECT` and the evidence names only the
+    oldest valid queue day, so the fingerprint and the evidence stay the same
+    on later days and as more skills pass the limit, and the alert path keeps
+    one issue with no new comments. `what_happened` lists the waiting skills
+    as a snapshot from when the issue was opened. Returns `[]` when no skill
+    has waited that long.
     """
-    out = []
     queue = _view(state)['queue']
+    waiting = []
     for name in sorted(queue):
         days = days_queued(state, name, now)
-        if days is None or days < QUEUE_ALERT_DAYS:
-            continue
-        entry = queue[name]
-        out.append({
-            'kind': ALERT_KIND,
-            'subject': name,
-            'evidence': 'Queued since %s; reasons: %s.' % (entry['since'], ', '.join(entry.get('reasons') or []) or 'none'),
-            'what_happened': 'The evals of `%s` have waited %d or more days behind the daily session cap '
-                             '(EVL-13).' % (name, QUEUE_ALERT_DAYS),
-            'what_to_change': 'Raise `%s` in `freshness/config.json` or find what keeps the queue full; '
-                              'investigate; a no-code answer that names the fix is acceptable.' % CONFIG_KEY,
-            'files': list(ALERT_FILES),
-            'acceptance': ALERT_ACCEPTANCE,
-        })
-    return out
+        if days is not None and days >= QUEUE_ALERT_DAYS:
+            waiting.append(name)
+    if not waiting:
+        return []
+    days = []
+    for name in waiting:
+        try:
+            days.append(datetime.date.fromisoformat(queue[name]['since']))
+        except (TypeError, ValueError):
+            continue  # a damaged day never stops the pass
+    oldest = min(days).isoformat() if days else 'an unreadable day'
+    lines = []
+    for name in waiting:
+        reasons = queue[name].get('reasons')
+        reasons = [str(r) for r in reasons] if isinstance(reasons, list) else []
+        lines.append('- `%s`: %s' % (name, ', '.join(reasons) or 'none'))
+    return [{
+        'kind': ALERT_KIND,
+        'subject': ALERT_SUBJECT,
+        'evidence': 'Oldest waiting skill queued since %s.' % oldest,
+        'what_happened': '%d skill(s) have waited %d or more days behind the daily session cap (EVL-13). '
+                         'Waiting when this issue was opened (a snapshot; later runs do not update it):\n\n%s'
+                         % (len(waiting), QUEUE_ALERT_DAYS, '\n'.join(lines)),
+        'what_to_change': 'Raise `%s` in `freshness/config.json` or find what keeps the queue full; '
+                          'investigate; a no-code answer that names the fix is acceptable.' % CONFIG_KEY,
+        'files': list(ALERT_FILES),
+        'acceptance': ALERT_ACCEPTANCE,
+    }]

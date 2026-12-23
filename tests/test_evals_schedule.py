@@ -208,10 +208,11 @@ class CapTest(unittest.TestCase):
         self.assertEqual(E.days_queued(state, 'alpha', NOW + 2 * DAY), 2)
         state['evals']['queue']['alpha']['since'] = 'not-a-day'
         first = E.queue_alerts(state, NOW)
-        self.assertEqual([a['subject'] for a in first], ['alpha'])
+        self.assertEqual([a['subject'] for a in first], [E.ALERT_SUBJECT])
         self.assertEqual(E.queue_alerts(state, NOW + DAY), first)  # same alert, deduplicated
         E.enqueue(state, 'beta', ['content'], NOW)
         state['evals']['queue']['beta']['since'] = 5
+        self.assertEqual(len(E.queue_alerts(state, NOW)), 1)  # damaged days never raise
         self.assertEqual(sorted(n for n, _ in E.order({}, state)), ['alpha', 'beta'])  # no TypeError
 
     def test_queued_three_days_raises_one_deduplicated_alert(self):
@@ -220,15 +221,15 @@ class CapTest(unittest.TestCase):
         E.enqueue(state, 'beta', ['content'], NOW + DAY)
         self.assertEqual(E.queue_alerts(state, NOW + 2 * DAY), [])
         raised = E.queue_alerts(state, NOW + 3 * DAY)
-        self.assertEqual([(a['kind'], a['subject']) for a in raised], [('eval-queue', 'alpha')])
+        self.assertEqual([(a['kind'], a['subject']) for a in raised], [('eval-queue', E.ALERT_SUBJECT)])
 
         actions, state = A.plan_alerts(raised, [], [], state, 'run-1', NOW + 3 * DAY)
         opened = [a for a in actions if a['op'] == 'open_issue']
         self.assertEqual(len(opened), 1)
-        fp = F.fingerprint('eval-queue', 'alpha')
+        fp = F.fingerprint('eval-queue', E.ALERT_SUBJECT)
         self.assertEqual(opened[0]['fingerprint'], fp)
         self.assertIn('eval-queue', opened[0]['labels'])
-        self.assertTrue(opened[0]['title'].startswith('freshness-alert: eval-queue: alpha'))
+        self.assertTrue(opened[0]['title'].startswith('freshness-alert: eval-queue: ' + E.ALERT_SUBJECT))
 
         # Next day the same skill is still queued: same fingerprint, same evidence, no new issue or comment.
         later = NOW + 4 * DAY
@@ -238,6 +239,22 @@ class CapTest(unittest.TestCase):
         actions, state = A.plan_alerts(again, open_issues, [], state, 'run-2', later)
         self.assertEqual([a for a in actions if a['op'] in ('open_issue', 'comment') and a.get('fingerprint') == fp],
                          [])
+
+    def test_full_queue_raises_one_alert_not_a_storm(self):
+        # Regression for the storm of 2026-12-23: a CLI update queued every skill and each raised its own alert.
+        state = S.empty_state()
+        names = ['skill-%02d' % i for i in range(12)]
+        for name in names:
+            E.enqueue(state, name, ['cli-version:claude'], NOW)
+        raised = E.queue_alerts(state, NOW + 3 * DAY)
+        self.assertEqual(len(raised), 1)
+        for name in names:
+            self.assertIn(name, raised[0]['what_happened'])
+        actions, state = A.plan_alerts(raised, [], [], state, 'run-1', NOW + 3 * DAY)
+        opened = [a for a in actions if a['op'] == 'open_issue']
+        self.assertEqual(len(opened), 1)
+        self.assertTrue(opened[0]['title'].startswith('freshness-alert: eval-queue: '))
+        self.assertFalse([a for a in actions if (a.get('title') or '').startswith('freshness-alert: storm: ')])
 
 
 class YieldTest(unittest.TestCase):
