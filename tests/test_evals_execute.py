@@ -21,8 +21,10 @@ from freshness.evals import execute
 
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
+# -B: Apple's system Python writes bytecode to $HOME/Library/Caches, which
+# would land in the scratch home the fake lists.
 FAKE = textwrap.dedent('''\
-    #!{python}
+    #!{python} -B
     import json, os, sys
     if sys.argv[1:] == ['--version']:
         print({version!r})
@@ -47,6 +49,7 @@ FAKE = textwrap.dedent('''\
         'stdin': sys.stdin.read(), 'files': sorted(seen),
         'git': os.path.isdir('.git'), 'home_files': sorted(home_files),
         'config': open(os.path.join(codex_home, 'config.toml')).read() if codex_home else None,
+        'dont_write_bytecode': sys.dont_write_bytecode,
     }}
     with open({log!r}, 'a') as handle:
         handle.write(json.dumps(record) + '\\n')
@@ -404,6 +407,8 @@ class ExecutorTest(unittest.TestCase):
         self.run_case('codex')
         self.run_case('claude')
         codex, claude = self.calls()
+        for call in (codex, claude):
+            self.assertTrue(call['dont_write_bytecode'])
         self.assertNotEqual(codex['env']['HOME'], self.home)
         self.assertEqual(codex['env']['CODEX_HOME'], os.path.join(codex['env']['HOME'], '.codex'))
         self.assertEqual(codex['home_files'], ['.codex/auth.json', '.codex/config.toml'])
