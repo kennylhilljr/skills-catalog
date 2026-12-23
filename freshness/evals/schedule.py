@@ -503,9 +503,11 @@ def queue_alerts(state, now):
     The skills wait on one shared queue, so a CLI version or model change
     that makes every skill due at once raises one alert, not one per skill.
     The subject is always `ALERT_SUBJECT` and the evidence names only the
-    oldest valid queue day, so the fingerprint and the evidence stay the same
-    on later days and as more skills pass the limit, and the alert path keeps
-    one issue with no new comments. `what_happened` lists the waiting skills
+    oldest valid queue day, so the fingerprint stays the same and the
+    evidence stays the same on later days and as more skills pass the limit;
+    the alert path keeps one issue with no new comments. The evidence moves
+    only when the oldest queued skills leave the queue while later ones still
+    wait, which gives at most one dated comment. `what_happened` lists the waiting skills
     as a snapshot from when the issue was opened. Returns `[]` when no skill
     has waited that long.
     """
