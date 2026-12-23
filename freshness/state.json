@@ -5,7 +5,7 @@
       "clean_runs": [
         "actions-51128803394"
       ],
-      "closed_at": null,
+      "closed_at": "2026-12-22T18:59:55+00:00",
       "evidence_sha": "2df3e0903eb7b8941f44e7588cabe6061ae894854dce6f4a8d35d4b2db6374bf",
       "issue": 307,
       "kind": "storm",
@@ -97,6 +97,17 @@
       "last_reminder_at": null,
       "subject": "mac-job:mac"
     },
+    "d45ec942b2031833ebdf8ce1384e0f13a3acb3045101599e25fcc281463f22ba": {
+      "announced": true,
+      "clean_runs": [],
+      "closed_at": null,
+      "evidence_sha": "0c4e941754711dc34d1cf36b04026cd7dadc8eb3c8912c3abca6021656824fa4",
+      "issue": null,
+      "kind": "storm",
+      "last_comment_at": null,
+      "last_reminder_at": "2026-12-23T11:30:06+00:00",
+      "subject": "2026-12-23"
+    },
     "f1c569d5724783aea900c43b0fec88c50f3bc383ba28d91f348b401d1bb8820a": {
       "announced": false,
       "clean_runs": [],
@@ -114,19 +125,19 @@
     "unreachable": {}
   },
   "classifier": {
-    "calls": 9,
-    "day": "2026-12-22"
+    "calls": 6,
+    "day": "2026-12-23"
   },
   "cli": {
     "claude": {
-      "checked_at": "2026-12-22T11:45:28Z",
-      "installed": "2.1.352",
-      "latest": "2.1.355"
+      "checked_at": "2026-12-23T11:30:06Z",
+      "installed": "2.1.356",
+      "latest": "2.1.357"
     },
     "codex": {
-      "checked_at": "2026-12-22T11:45:28Z",
+      "checked_at": "2026-12-23T11:30:06Z",
       "installed": "0.178.0",
-      "latest": "0.179.0"
+      "latest": "0.180.0"
     }
   },
   "code_watch": {
@@ -138,16 +149,16 @@
     "backoff": {
       "claude": {
         "hours": 1,
-        "until": "2026-12-21T12:40:37+00:00"
+        "until": "2026-12-23T12:39:35+00:00"
       },
       "codex": {
-        "hours": 1,
-        "until": "2026-12-21T12:30:22+00:00"
+        "hours": 2,
+        "until": "2026-12-23T13:31:11+00:00"
       }
     },
     "partial": {
       "agent-debug": {
-        "base": "6c20afa233736b5e77917c852657ea892b43e40c6130a083f77e7be13f9a1e4c",
+        "base": "7f89a64fa75ab2c0411d72638db7711a904091bb9200ac4bbaaaa42ebf095588",
         "outcomes": {
           "claude": {
             "e1": [
@@ -169,17 +180,17 @@
             ],
             "n1": [
               {
-                "complete": false,
-                "fired": false,
-                "grade": null
-              },
-              {
                 "complete": true,
                 "fired": false,
                 "grade": null
               },
               {
                 "complete": false,
+                "fired": false,
+                "grade": null
+              },
+              {
+                "complete": true,
                 "fired": false,
                 "grade": null
               }
@@ -308,128 +319,77 @@
         "scored": [
           "claude"
         ],
-        "trigger": "6c20afa233736b5e77917c852657ea892b43e40c6130a083f77e7be13f9a1e4c"
+        "trigger": "7f89a64fa75ab2c0411d72638db7711a904091bb9200ac4bbaaaa42ebf095588"
       },
       "cross-review": {
-        "base": "143f9b4c1d6fcf497e9fae1a16b04f28e05b61a3c4ec9d0f4b67a8b615f1ec57",
+        "base": "048499280f14f6065bee1f7e1432f22b7663f04e9ff482045bcd39ceedb18438",
         "outcomes": {
           "claude": {
-            "p1": [
-              {
-                "complete": true,
-                "fired": true,
-                "grade": null
-              },
-              {
-                "complete": true,
-                "fired": true,
-                "grade": null
-              },
-              {
-                "complete": true,
-                "fired": true,
-                "grade": null
-              }
-            ],
-            "p2": [
-              {
-                "complete": true,
-                "fired": true,
-                "grade": null
-              },
-              {
-                "complete": true,
-                "fired": true,
-                "grade": null
-              },
-              {
-                "complete": true,
-                "fired": true,
-                "grade": null
-              }
-            ],
-            "p3": [
-              {
-                "complete": true,
-                "fired": true,
-                "grade": null
-              },
-              {
-                "complete": true,
-                "fired": true,
-                "grade": null
-              },
-              {
-                "complete": true,
-                "fired": true,
-                "grade": null
-              }
-            ],
-            "p4": []
+            "p1": []
           }
         },
         "scored": [],
-        "trigger": "143f9b4c1d6fcf497e9fae1a16b04f28e05b61a3c4ec9d0f4b67a8b615f1ec57"
+        "trigger": "048499280f14f6065bee1f7e1432f22b7663f04e9ff482045bcd39ceedb18438"
       },
       "ctxd-brief": {
-        "base": "267d6544bf1748423be85c765e169b72cb631a6e701a71e10994c6155ab5b4a0",
+        "base": "3fc095efbfe7bfceffd968d67924cb09d499b0cc47b79932e21a308115e655fa",
         "outcomes": {},
         "scored": [],
-        "trigger": "267d6544bf1748423be85c765e169b72cb631a6e701a71e10994c6155ab5b4a0"
+        "trigger": "3fc095efbfe7bfceffd968d67924cb09d499b0cc47b79932e21a308115e655fa"
       },
       "ears-notation": {
-        "base": "611f8582168cac81573d7d656d94e23f16cab77407f2b89b7be28097505deb39",
+        "base": "b95f83004d6e8a79122cfc068c429bfd5bbda9de9260b5f646a4ea1d5357cb36",
         "outcomes": {},
         "scored": [],
-        "trigger": "611f8582168cac81573d7d656d94e23f16cab77407f2b89b7be28097505deb39"
+        "trigger": "b95f83004d6e8a79122cfc068c429bfd5bbda9de9260b5f646a4ea1d5357cb36"
       },
       "ecc-operator": {
-        "base": "baf4ac08b665e80a152ce2bbd0b783dd922a4e4b8c132d7c820bc2e3efad19be",
+        "base": "94a68dd4ee2f5582459c3c26e7d4c0dd472f6828735e3a27d23ec1b64553842b",
         "outcomes": {},
         "scored": [],
-        "trigger": "baf4ac08b665e80a152ce2bbd0b783dd922a4e4b8c132d7c820bc2e3efad19be"
+        "trigger": "94a68dd4ee2f5582459c3c26e7d4c0dd472f6828735e3a27d23ec1b64553842b"
       },
       "new-agent": {
-        "base": "17d9302d0bf9556bfa3c02d2c0efaf818fb0b8915e46556f65b0fc33c0652c04",
+        "base": "64a6c836c13f1f14f5f209ec8052a144c76e0a443eaf931ab28e4a6fdb2322ac",
         "outcomes": {},
         "scored": [],
-        "trigger": "17d9302d0bf9556bfa3c02d2c0efaf818fb0b8915e46556f65b0fc33c0652c04"
+        "trigger": "64a6c836c13f1f14f5f209ec8052a144c76e0a443eaf931ab28e4a6fdb2322ac"
       },
       "new-mcp": {
-        "base": "c8c8339c6b47c00192a48242d5264295c4657d272526e8dfc1711d198a1d0565",
+        "base": "7d0d24575af808a0b8afdf1b89103416cf5fa18a561b30e789e85fdc4152107b",
         "outcomes": {},
         "scored": [],
-        "trigger": "c8c8339c6b47c00192a48242d5264295c4657d272526e8dfc1711d198a1d0565"
+        "trigger": "7d0d24575af808a0b8afdf1b89103416cf5fa18a561b30e789e85fdc4152107b"
       },
       "repo-matrix": {
-        "base": "118ed5b736f19792f88759291c7420145bbbd650711c3ccef733cca2069d889c",
+        "base": "d44abc1c57ad33710e6f4da13b837a1de75d28af25dcd4fa3cdbf617dbda514c",
         "outcomes": {},
         "scored": [],
-        "trigger": "118ed5b736f19792f88759291c7420145bbbd650711c3ccef733cca2069d889c"
+        "trigger": "d44abc1c57ad33710e6f4da13b837a1de75d28af25dcd4fa3cdbf617dbda514c"
       },
       "review-change": {
-        "base": "a61710bb9e9a926e7292ee1d3b65b72511d263147d2256f8f3db5fbe8861a7f9",
+        "base": "df4b0ce2ed8c836488b5e8ba7b7d9b427383a834c66d8115a66bde07aa3c6981",
         "outcomes": {},
         "scored": [],
-        "trigger": "a61710bb9e9a926e7292ee1d3b65b72511d263147d2256f8f3db5fbe8861a7f9"
+        "trigger": "df4b0ce2ed8c836488b5e8ba7b7d9b427383a834c66d8115a66bde07aa3c6981"
       },
       "security-review": {
-        "base": "fb399d87d33e7007193ac5a65df9f7eb10f0838ba59889d8fd93abb63f0849a8",
+        "base": "1525ede326a1f0ac34647d49ce0cd71023b9c940f66b73721462be94a368fc53",
         "outcomes": {},
         "scored": [],
-        "trigger": "fb399d87d33e7007193ac5a65df9f7eb10f0838ba59889d8fd93abb63f0849a8"
+        "trigger": "1525ede326a1f0ac34647d49ce0cd71023b9c940f66b73721462be94a368fc53"
       },
       "simplify-change": {
-        "base": "03e3076e8d997c7446002a5531b0ae5b2cc6ebedff2b53b748ac12631939733e",
+        "base": "2c2d2f99ba4281b7ab8bce1bbe2fbf14568baa852196d6f179539acb14917520",
         "outcomes": {},
         "scored": [],
-        "trigger": "03e3076e8d997c7446002a5531b0ae5b2cc6ebedff2b53b748ac12631939733e"
+        "trigger": "2c2d2f99ba4281b7ab8bce1bbe2fbf14568baa852196d6f179539acb14917520"
       },
       "verify-change": {
-        "base": "4bb053f5d6c279344013d35afe086174860e05821837464867bd8845f4d6ed91",
+        "base": "8b6c7672643b383a9985b60cdc4d96ca2f6b6361d93b87804dc724182bf70d0b",
         "outcomes": {},
         "scored": [],
-        "trigger": "4bb053f5d6c279344013d35afe086174860e05821837464867bd8845f4d6ed91"
+        "trigger": "8b6c7672643b383a9985b60cdc4d96ca2f6b6361d93b87804dc724182bf70d0b"
       }
     },
     "queue": {
@@ -516,8 +476,8 @@
     "results": {
       "agent-debug": {
         "claude": {
-          "at": "2026-12-21T11:38:48+00:00",
-          "cli_version": "2.1.352",
+          "at": "2026-12-23T11:39:24+00:00",
+          "cli_version": "2.1.356",
           "execution_fails": {
             "e1": 3
           },
@@ -549,7 +509,7 @@
             "p4": 3
           },
           "unscored": {
-            "n1": 2,
+            "n1": 1,
             "n4": 3
           }
         }
@@ -570,6 +530,20 @@
             "claude:p4": 3
           },
           "seq": 1
+        },
+        "7f89a64fa75ab2c0411d72638db7711a904091bb9200ac4bbaaaa42ebf095588": {
+          "cases": {
+            "claude:e1": 3,
+            "claude:n1": 3,
+            "claude:n2": 3,
+            "claude:n3": 3,
+            "claude:n4": 3,
+            "claude:p1": 3,
+            "claude:p2": 3,
+            "claude:p3": 3,
+            "claude:p4": 3
+          },
+          "seq": 2
         }
       },
       "cross-review": {
@@ -584,15 +558,18 @@
       }
     },
     "sessions": {
-      "day": "2026-12-21",
+      "day": "2026-12-23",
       "started": {
-        "claude": 38,
+        "claude": 29,
         "codex": 1
       }
     },
     "skills": {}
   },
   "findings": {
+    "009cb2aebb225d72413cfe6d4714cb7513b71d453d9c34ffed83bdb3889caed9": {
+      "evidence_sha": "7acb20214caa041e3645ea72a69663291ab60bbdd7382ddfd91a24c59863a3a1"
+    },
     "03c7a9d9a3249d85a3c6e4dfb115efd7d0c3bcd9d82efe8c25308865e67d6023": {
       "evidence_sha": "b8574924768416a0e38c4e4747d238d0f72351f1253fb8943176d47c094519b1"
     },
@@ -600,7 +577,7 @@
       "evidence_sha": "069b523644d8c24dbe63fca9fb8581fb9d9d03b23044dc732103a018a0b0c33b"
     },
     "0598050ce88713d960333e4caaa1b99b5ea584dcdfd80838d2b4c7363504d81d": {
-      "evidence_sha": "314c47ee80949547ad67d4073089200672134cf03c00c8ad6794089b7a8a7d0c"
+      "evidence_sha": "df7fddd2665237ff4d852c36237826b50bcb09cb5d43cfc8219f0eb732a9a5c3"
     },
     "066b83d6631ad090cbc3e1ab7a0c84981f1bda35e5de095fbc641e61690ab170": {
       "evidence_sha": "db7f4f86bfd03068d08ff7c1dd4076b8a89d2f4a248369b76a2c5bdf3160b920"
@@ -716,6 +693,9 @@
     "5721c22f70a499378086a30ff4ed58b9eec7056014a32e2f9945905555d0fa5e": {
       "evidence_sha": "0668e168710792913888fe0d3be98fa320bd61dde0a6958e8a1ef9e0c8308d85"
     },
+    "5866461d999034eb6e87c7825b7d040c173641f30e4bbcca22461fb3fcc965dd": {
+      "evidence_sha": "3a1728d018b34bd5696f9cb45c80091460513e5d7ba38edaca032f6c49403b6b"
+    },
     "5f262bb1c6e97ace2ce68f6da5033292328b8066329aadebe1bf9ae61f303d2d": {
       "evidence_sha": "1b3e749b46cd359613a68c002642fdc24ad65f87fc3360db13afb1f129b0c08d"
     },
@@ -724,6 +704,9 @@
     },
     "64ed64d6b17b7bea778f790081852e784ba2475435272daf42f138227594c04b": {
       "evidence_sha": "b2967e697f4a34f81adbece5ecfb4d0a658df1098a971ebe9bf14b8309a0cc70"
+    },
+    "6b0524f16e342f1fbb667d0905aba1d839b070653fab4535e9c4120b68a5c885": {
+      "evidence_sha": "b1a39a2ddc325fdc3aba3ef32da5ce213e08da0718f105a3775fb21a79702c04"
     },
     "6c2d58d94b9a8b447eb803f1d0a838b6cfdeba25f0579d57bf0901233563aa67": {
       "evidence_sha": "c1babf67590911bdda4806ad87db4bfd40e1e6cf915ef58a4260d77121c7b8a2"
@@ -763,6 +746,9 @@
     },
     "7cd0233e88155095cfc512ae406b7d4f88314c4670e999240a58a503870b398a": {
       "evidence_sha": "91f93edb445985d1ea5acbdbc346dbc69293adbdb2e3e8e7a91bfb338632d39a"
+    },
+    "7e8285aca52d56879b66616062b402bf5a7473d57da8cf77ddd9bb565ec7b127": {
+      "evidence_sha": "7dc059c407a34c08a11f6bef06a963e4436edaa474124704c787b90623647f6d"
     },
     "806f8d2a4ce42614b578a4bbd8e88ad55c24995e81c0019b601c8479fff18c17": {
       "evidence_sha": "6f229259e2ee02fc492d46a5dc9e52708b7e8006cda45242cd20a6cedf12fcf7"
@@ -818,6 +804,9 @@
     "a42129b9e2ae8e53d9a7ec3bec744016e522433395696646707993a1396251d8": {
       "evidence_sha": "77a182ab796d5395ef067e411ed8e745a026c28213d27785a7b5f8a6c611f6d1"
     },
+    "a481de3c379bc9dd96516351f93bb5d19061de9d3ee345a696653851a2422349": {
+      "evidence_sha": "fd2af409a51df3ef407f0bcbae2b5c188e852e5686c9a8e78606c48134287289"
+    },
     "a6d7edc39e2994e2f6e13704114433c88927a0a34b6f892230fe291f72330194": {
       "evidence_sha": "9dd960a6088a04baf647edff1c0cdb96e7f8eefae026dc1478a1741fd5bfdd81"
     },
@@ -832,6 +821,9 @@
     },
     "b126222335629b2448b52c8b0f650b16d41cdf68994357845b3a9798664e380b": {
       "evidence_sha": "4456858c6f4fe83bba679cba44c82ce868ce2be97eb1e65cdf7aacb982766830"
+    },
+    "b3a76e4e3d70b6d0c45d3fe184a944f4c6c1fd3068485877dd8349e97a65c51a": {
+      "evidence_sha": "785fac1621b3968ec42149bcd6b0afea333f8660efe1980f21b3a5d56c9af5ee"
     },
     "b3b79ea9aead537f7668ba348a8e97bd79f2198c5a252a9f18f7e6aea7935507": {
       "evidence_sha": "d9305a57e749140adbf77c16153380763a5c1204b2a631c4f74e1562a19e14e0"
@@ -876,7 +868,7 @@
       "evidence_sha": "e3c47ebec108e022d29cad6ac74badf93fa4748fc0a0b600bd394f8de2b37d68"
     },
     "e1d38fd0ab2b0fd6a1115e371d9706d5c6ebfa08c3b322697548a2cc9db50cd9": {
-      "evidence_sha": "9752528694a122a158ca76e432030ba2dbf78e8d236cdf139e6301ce6aeed195"
+      "evidence_sha": "16cdd3cec1025aaaf693f9f458e6d782801247485f95541e7cfadcf17ba4a141"
     },
     "e2ddcbddfd82ebfb89c5cf547da2390aebd6a48cace93ee42c13599bea806bac": {
       "evidence_sha": "fc7e9a0a759399052ccff9e103c68ae2b51f66988d2a0a19db26c70bc096e00c"
@@ -949,17 +941,19 @@
     },
     "mac": {
       "counts": {
-        "cli-lag": 1
+        "cli-lag": 1,
+        "eval-queue": 12,
+        "eval-regression": 1
       },
-      "end": "2026-12-22T13:26:55+00:00",
-      "last_success": "2026-12-22T13:26:55+00:00",
+      "end": "2026-12-23T11:39:44+00:00",
+      "last_success": "2026-12-23T11:39:44+00:00",
       "result": "ok",
-      "run_id": "mac-20261222T114526Z",
-      "start": "2026-12-22T11:45:28+00:00"
+      "run_id": "mac-20261223T113005Z",
+      "start": "2026-12-23T11:30:06+00:00"
     }
   },
   "issues": {
-    "day": "2026-12-22",
+    "day": "2026-12-23",
     "opened": 5,
     "storm_issue": null
   },
@@ -978,20 +972,12 @@
     }
   },
   "ops": {
-    "day": "2026-12-22",
+    "day": "2026-12-23",
     "digest_sent": false,
-    "dwell_groups": {
-      "freshness-issue-unpicked": {
-        "attend": [],
-        "fp": "9b1959547a90441abe904ceaeda2ce5c71e74ffe6492edf01b3f9685f5bb46f2",
-        "members": {
-          "9b1959547a90441abe904ceaeda2ce5c71e74ffe6492edf01b3f9685f5bb46f2": "announce"
-        }
-      }
-    },
+    "dwell_groups": {},
     "failed": [],
     "pending": [],
-    "sent": 2
+    "sent": 1
   },
   "pr_seen": {},
   "rereview": {
@@ -1003,230 +989,230 @@
       "actions_ok": true,
       "actions_run": "actions-51128803394",
       "evals_ok": false,
-      "mac_at": "2026-12-22T11:45:28+00:00",
+      "mac_at": "2026-12-23T11:30:06+00:00",
       "mac_hash": "5c495512c08bd66e435de5e973c99ba539304b7a6c13355afa8374143c465002",
       "mac_ok": true,
-      "mac_run": "mac-20261222T114526Z"
+      "mac_run": "mac-20261223T113005Z"
     },
     "cross-review": {
       "actions_hash": "29016a571180fcaadafbbec198630f611e0da0f748e1548b81b9979c8bb10f55",
       "actions_ok": true,
       "actions_run": "actions-51128803394",
       "evals_ok": false,
-      "mac_at": "2026-12-22T11:45:28+00:00",
+      "mac_at": "2026-12-23T11:30:06+00:00",
       "mac_hash": "29016a571180fcaadafbbec198630f611e0da0f748e1548b81b9979c8bb10f55",
       "mac_ok": true,
-      "mac_run": "mac-20261222T114526Z"
+      "mac_run": "mac-20261223T113005Z"
     },
     "ctxd-brief": {
       "actions_hash": "47c44beec1d3c4a096d54af7955f090ce9749e78144bdb6a60a404e25fceef28",
       "actions_ok": true,
       "actions_run": "actions-51128803394",
       "evals_ok": false,
-      "mac_at": "2026-12-22T11:45:28+00:00",
+      "mac_at": "2026-12-23T11:30:06+00:00",
       "mac_hash": "47c44beec1d3c4a096d54af7955f090ce9749e78144bdb6a60a404e25fceef28",
       "mac_ok": true,
-      "mac_run": "mac-20261222T114526Z"
+      "mac_run": "mac-20261223T113005Z"
     },
     "ears-notation": {
       "actions_hash": "f9a8052a0dafd0f285cf58addbcb90b2c4a0ab007417b38575ce447424546f2e",
       "actions_ok": true,
       "actions_run": "actions-51128803394",
       "evals_ok": false,
-      "mac_at": "2026-12-22T11:45:28+00:00",
+      "mac_at": "2026-12-23T11:30:06+00:00",
       "mac_hash": "f9a8052a0dafd0f285cf58addbcb90b2c4a0ab007417b38575ce447424546f2e",
       "mac_ok": true,
-      "mac_run": "mac-20261222T114526Z"
+      "mac_run": "mac-20261223T113005Z"
     },
     "ecc-operator": {
       "actions_hash": "bc5a54b0843337f6b9d2383586b73ee6e36b439989b412e6a4eb1d44aadc7d39",
       "actions_ok": true,
       "actions_run": "actions-51128803394",
       "evals_ok": false,
-      "mac_at": "2026-12-22T11:45:28+00:00",
+      "mac_at": "2026-12-23T11:30:06+00:00",
       "mac_hash": "bc5a54b0843337f6b9d2383586b73ee6e36b439989b412e6a4eb1d44aadc7d39",
       "mac_ok": true,
-      "mac_run": "mac-20261222T114526Z"
+      "mac_run": "mac-20261223T113005Z"
     },
     "new-agent": {
       "actions_hash": "d44b0e5c3394812374603896240e2f5b3ae2074b8b3af59924993a331b4f5dde",
       "actions_ok": true,
       "actions_run": "actions-51128803394",
       "evals_ok": false,
-      "mac_at": "2026-12-22T11:45:28+00:00",
+      "mac_at": "2026-12-23T11:30:06+00:00",
       "mac_hash": "d44b0e5c3394812374603896240e2f5b3ae2074b8b3af59924993a331b4f5dde",
       "mac_ok": true,
-      "mac_run": "mac-20261222T114526Z"
+      "mac_run": "mac-20261223T113005Z"
     },
     "new-mcp": {
       "actions_hash": "f7da05b86e62892d515a189818a46dc824e286aaf8c4767db80c62eff79ce3a5",
       "actions_ok": true,
       "actions_run": "actions-51128803394",
       "evals_ok": false,
-      "mac_at": "2026-12-22T11:45:28+00:00",
+      "mac_at": "2026-12-23T11:30:06+00:00",
       "mac_hash": "f7da05b86e62892d515a189818a46dc824e286aaf8c4767db80c62eff79ce3a5",
       "mac_ok": true,
-      "mac_run": "mac-20261222T114526Z"
+      "mac_run": "mac-20261223T113005Z"
     },
     "repo-matrix": {
       "actions_hash": "21f5acc5b2310cef44fb4385b3676b8ce542d2334e613aee9767fbfc92e0d799",
       "actions_ok": true,
       "actions_run": "actions-51128803394",
       "evals_ok": false,
-      "mac_at": "2026-12-22T11:45:28+00:00",
+      "mac_at": "2026-12-23T11:30:06+00:00",
       "mac_hash": "21f5acc5b2310cef44fb4385b3676b8ce542d2334e613aee9767fbfc92e0d799",
       "mac_ok": true,
-      "mac_run": "mac-20261222T114526Z"
+      "mac_run": "mac-20261223T113005Z"
     },
     "review-change": {
       "actions_hash": "45bb715f079fe0bc7d7317bef92b8505dab4b98dd2f5996b501bbdabd9b8233c",
       "actions_ok": true,
       "actions_run": "actions-51128803394",
       "evals_ok": false,
-      "mac_at": "2026-12-22T11:45:28+00:00",
+      "mac_at": "2026-12-23T11:30:06+00:00",
       "mac_hash": "45bb715f079fe0bc7d7317bef92b8505dab4b98dd2f5996b501bbdabd9b8233c",
       "mac_ok": true,
-      "mac_run": "mac-20261222T114526Z"
+      "mac_run": "mac-20261223T113005Z"
     },
     "sdd-adopt": {
       "actions_hash": "1284cef960a7b99e60b24fdb83560ca7dea1fb9265a406618e800306286fd3fe",
       "actions_ok": true,
       "actions_run": "actions-51128803394",
       "evals_ok": false,
-      "mac_at": "2026-12-22T11:45:28+00:00",
+      "mac_at": "2026-12-23T11:30:06+00:00",
       "mac_hash": "1284cef960a7b99e60b24fdb83560ca7dea1fb9265a406618e800306286fd3fe",
       "mac_ok": true,
-      "mac_run": "mac-20261222T114526Z"
+      "mac_run": "mac-20261223T113005Z"
     },
     "sdd-clarify": {
       "actions_hash": "2218dea7d26d4f5506d00d368b08d69841c0e605f3d90ee2df26f4f5e6cb915c",
       "actions_ok": true,
       "actions_run": "actions-51128803394",
       "evals_ok": false,
-      "mac_at": "2026-12-22T11:45:28+00:00",
+      "mac_at": "2026-12-23T11:30:06+00:00",
       "mac_hash": "2218dea7d26d4f5506d00d368b08d69841c0e605f3d90ee2df26f4f5e6cb915c",
       "mac_ok": true,
-      "mac_run": "mac-20261222T114526Z"
+      "mac_run": "mac-20261223T113005Z"
     },
     "sdd-hld": {
       "actions_hash": "3ee9b934792b3e92877d5a64506c115817b47e1c8014b7b560fae3a05e6ad287",
       "actions_ok": true,
       "actions_run": "actions-51128803394",
       "evals_ok": false,
-      "mac_at": "2026-12-22T11:45:28+00:00",
+      "mac_at": "2026-12-23T11:30:06+00:00",
       "mac_hash": "3ee9b934792b3e92877d5a64506c115817b47e1c8014b7b560fae3a05e6ad287",
       "mac_ok": true,
-      "mac_run": "mac-20261222T114526Z"
+      "mac_run": "mac-20261223T113005Z"
     },
     "sdd-implement": {
       "actions_hash": "8332d5b94c05b1518bf9cfee4d6dfb774d0b906a235d03f12c12c0b1e91e8738",
       "actions_ok": true,
       "actions_run": "actions-51128803394",
       "evals_ok": false,
-      "mac_at": "2026-12-22T11:45:28+00:00",
+      "mac_at": "2026-12-23T11:30:06+00:00",
       "mac_hash": "8332d5b94c05b1518bf9cfee4d6dfb774d0b906a235d03f12c12c0b1e91e8738",
       "mac_ok": true,
-      "mac_run": "mac-20261222T114526Z"
+      "mac_run": "mac-20261223T113005Z"
     },
     "sdd-intake": {
       "actions_hash": "78fa60cd5719fa34426d0a622141c3d5ba70656ecf7577dcaf6ab0b7313b8306",
       "actions_ok": true,
       "actions_run": "actions-51128803394",
       "evals_ok": false,
-      "mac_at": "2026-12-22T11:45:28+00:00",
+      "mac_at": "2026-12-23T11:30:06+00:00",
       "mac_hash": "78fa60cd5719fa34426d0a622141c3d5ba70656ecf7577dcaf6ab0b7313b8306",
       "mac_ok": true,
-      "mac_run": "mac-20261222T114526Z"
+      "mac_run": "mac-20261223T113005Z"
     },
     "sdd-lld": {
       "actions_hash": "3cd43e6eb34c98b7da200e7c6c9a5487db822e6ef6d3f1a5dbad80802f8a1497",
       "actions_ok": true,
       "actions_run": "actions-51128803394",
       "evals_ok": false,
-      "mac_at": "2026-12-22T11:45:28+00:00",
+      "mac_at": "2026-12-23T11:30:06+00:00",
       "mac_hash": "3cd43e6eb34c98b7da200e7c6c9a5487db822e6ef6d3f1a5dbad80802f8a1497",
       "mac_ok": true,
-      "mac_run": "mac-20261222T114526Z"
+      "mac_run": "mac-20261223T113005Z"
     },
     "sdd-spec": {
       "actions_hash": "b276bf73cf36482bf90db62c2013918677f9cd54cae574f8f23b0868e960f899",
       "actions_ok": true,
       "actions_run": "actions-51128803394",
       "evals_ok": false,
-      "mac_at": "2026-12-22T11:45:28+00:00",
+      "mac_at": "2026-12-23T11:30:06+00:00",
       "mac_hash": "b276bf73cf36482bf90db62c2013918677f9cd54cae574f8f23b0868e960f899",
       "mac_ok": true,
-      "mac_run": "mac-20261222T114526Z"
+      "mac_run": "mac-20261223T113005Z"
     },
     "sdd-tasks": {
       "actions_hash": "64f53cf5a25ffed3bccc6c0b5d222a89a9538a3fef4694360b68ec809bf6d1f0",
       "actions_ok": true,
       "actions_run": "actions-51128803394",
       "evals_ok": false,
-      "mac_at": "2026-12-22T11:45:28+00:00",
+      "mac_at": "2026-12-23T11:30:06+00:00",
       "mac_hash": "64f53cf5a25ffed3bccc6c0b5d222a89a9538a3fef4694360b68ec809bf6d1f0",
       "mac_ok": true,
-      "mac_run": "mac-20261222T114526Z"
+      "mac_run": "mac-20261223T113005Z"
     },
     "sdd-triage": {
       "actions_hash": "e1c86cdde374e4eccf05fcb444626a5d644c8b06502d1d9a15996ab6b0299f85",
       "actions_ok": true,
       "actions_run": "actions-51128803394",
       "evals_ok": false,
-      "mac_at": "2026-12-22T11:45:28+00:00",
+      "mac_at": "2026-12-23T11:30:06+00:00",
       "mac_hash": "e1c86cdde374e4eccf05fcb444626a5d644c8b06502d1d9a15996ab6b0299f85",
       "mac_ok": true,
-      "mac_run": "mac-20261222T114526Z"
+      "mac_run": "mac-20261223T113005Z"
     },
     "sdd-verify": {
       "actions_hash": "55613d881aac7de8aea113e5480478c82d3e28cd0516174f9d2ec3e147103686",
       "actions_ok": true,
       "actions_run": "actions-51128803394",
       "evals_ok": false,
-      "mac_at": "2026-12-22T11:45:28+00:00",
+      "mac_at": "2026-12-23T11:30:06+00:00",
       "mac_hash": "55613d881aac7de8aea113e5480478c82d3e28cd0516174f9d2ec3e147103686",
       "mac_ok": true,
-      "mac_run": "mac-20261222T114526Z"
+      "mac_run": "mac-20261223T113005Z"
     },
     "security-review": {
       "actions_hash": "69219ddb4fae2909e98bd041d3a98d60d1df2f2018e1d7362e4132709dee53d8",
       "actions_ok": true,
       "actions_run": "actions-51128803394",
       "evals_ok": false,
-      "mac_at": "2026-12-22T11:45:28+00:00",
+      "mac_at": "2026-12-23T11:30:06+00:00",
       "mac_hash": "69219ddb4fae2909e98bd041d3a98d60d1df2f2018e1d7362e4132709dee53d8",
       "mac_ok": true,
-      "mac_run": "mac-20261222T114526Z"
+      "mac_run": "mac-20261223T113005Z"
     },
     "simplify-change": {
       "actions_hash": "fac3aa16b4837a729351fee007197f7903dd0aff6b65792883ee9e62f98b034a",
       "actions_ok": true,
       "actions_run": "actions-51128803394",
       "evals_ok": false,
-      "mac_at": "2026-12-22T11:45:28+00:00",
+      "mac_at": "2026-12-23T11:30:06+00:00",
       "mac_hash": "fac3aa16b4837a729351fee007197f7903dd0aff6b65792883ee9e62f98b034a",
       "mac_ok": true,
-      "mac_run": "mac-20261222T114526Z"
+      "mac_run": "mac-20261223T113005Z"
     },
     "verify-change": {
       "actions_hash": "93531497ac3d45880d09bd7554d23eab7ab78e022d250cf1987d0757c4d9ab6b",
       "actions_ok": true,
       "actions_run": "actions-51128803394",
       "evals_ok": false,
-      "mac_at": "2026-12-22T11:45:28+00:00",
+      "mac_at": "2026-12-23T11:30:06+00:00",
       "mac_hash": "93531497ac3d45880d09bd7554d23eab7ab78e022d250cf1987d0757c4d9ab6b",
       "mac_ok": true,
-      "mac_run": "mac-20261222T114526Z"
+      "mac_run": "mac-20261223T113005Z"
     },
     "zz-canary": {
       "actions_hash": "89ba9581110566b11ae794b2aa34d6a5638ca842037c7ac244cd2c1d98910c7c",
       "actions_ok": false,
       "actions_run": "actions-51128803394",
       "evals_ok": false,
-      "mac_at": "2026-12-22T11:45:28+00:00",
+      "mac_at": "2026-12-23T11:30:06+00:00",
       "mac_hash": "89ba9581110566b11ae794b2aa34d6a5638ca842037c7ac244cd2c1d98910c7c",
       "mac_ok": true,
-      "mac_run": "mac-20261222T114526Z"
+      "mac_run": "mac-20261223T113005Z"
     }
   },
   "sources": {
@@ -1389,60 +1375,5 @@
       "since": "2026-12-18T11:59:24+00:00"
     }
   },
-  "upstream_pending": {
-    "009cb2aebb225d72413cfe6d4714cb7513b71d453d9c34ffed83bdb3889caed9": {
-      "evidence": "--- anthropic-models-overview (stored)\n+++ anthropic-models-overview (fetched)\n@@ -1,5 +1,5 @@\n ## Latest models\n \n-If you’re unsure which model to use, start with [Claude Opus 5.6](https://platform.claude.com/docs/en/models/opus-5-6/overview) for most workloads. Use [Claude Fable 5.2](https://platform.claude.com/docs/en/models/fable-5-2/overview) for demanding reasoning and long-horizon agentic work, or when your evals on Claude Opus 5.6 at higher effort still fall short. All current models support text and image input, text output, multilingual capabilities, vision, and tool use. If your organization uses zero data retention, check the [data retention requirements](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements) before you choose Claude Opus 5.6 or Claude Fable 5.2.\n+If you’re unsure which model to use, start with [Claude Opus 5.6](https://platform.claude.com/docs/en/models/opus-5-6/overview) for most workloads. Use [Claude Fable 5.2](https://platform.claude.com/docs/en/models/fable-5-2/overview) for demanding reasoning and long-horizon agentic work, or when your evals on Claude Opus 5.6 at higher effort still fall short. All current models support text and image input, text output, multilingual capabilities, and tool use. If your organization uses zero data retention, check the [data retention requirements](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements) before you choose Claude Opus 5.6 or Claude Fable 5.2.\n \n | Feature | Claude Fable 5.2 | Claude Opus 5.6 | Claude Sonnet 5.6 | Claude Haiku 5.5 |\n@@ -45,5 +45,5 @@\n ## All models\n \n-Older models might still be available, but where possible, you should default to the [latest models](https://platform.claude.com/docs/en/models/overview#latest-models-comparison). To move to a newer model, see the [migration guides](https://platform.claude.com/docs/en/about-claude/models/migration-guide). For retirement dates, see [model deprecations](https://platform.claude.com/docs/en/about-claude/model-deprecations).\n+Older models might still be available, but where possible, you should default to the [latest models](https://platform.claude.com/docs/en/models/overview#latest-models-comparison). To move to a newer model, see [Migration guides](https://platform.claude.com/docs/en/about-claude/models/migration-guide). For retirement dates, see [Model deprecations](https://platform.claude.com/docs/en/about-claude/model-deprecations).\n \n | Model | Capabilities: Context window | Capabilities: Max output | Base tokens: Input | Base tokens: Output |",
-      "file": null,
-      "fix": null,
-      "kind": "upstream-change",
-      "line": null,
-      "skill": "anthropic-models-overview",
-      "subject": "anthropic-models-overview:55def5bcbfb59a83bb51ff517a235b7e9e60d76586f23a548167435d20f44654"
-    },
-    "5866461d999034eb6e87c7825b7d040c173641f30e4bbcca22461fb3fcc965dd": {
-      "evidence": "--- claude-code-tools (stored)\n+++ claude-code-tools (fetched)\n@@ -16,4 +16,5 @@\n Grep\n ListAgents\n+ListConnectors\n ListMcpResourcesTool\n ListPlugins\n@@ -28,8 +29,10 @@\n Read\n ReadMcpResourceTool\n+ReadNotifications\n RemoteTrigger\n REPL\n ReportFindings\n ScheduleWakeup\n+SearchMcpRegistry\n SearchPlugins\n SearchSkills\n@@ -40,4 +43,5 @@\n Skill\n SubagentHandback\n+SuggestConnectors\n SuggestPluginInstall\n SuggestSkills",
-      "file": null,
-      "fix": null,
-      "kind": "upstream-change",
-      "line": null,
-      "skill": "claude-code-tools",
-      "subject": "claude-code-tools:4362fb37fe835f361d3a44e929e38be2733dddeef5a2ee44c54530e0b2a5c860"
-    },
-    "6b0524f16e342f1fbb667d0905aba1d839b070653fab4535e9c4120b68a5c885": {
-      "evidence": "--- claude-code-releases-github (stored)\n+++ claude-code-releases-github (fetched)\n@@ -1,2 +1,4 @@\n+v2.1.355 2026-12-22\n+\n v2.1.354 2026-12-21\n   - Fixed `claude -p --json-schema` and workflow agents with a schema reporting success when the content filter stopped the reply (regression in 2.1.353)\n@@ -180,26 +182,2 @@\n   - Changed `OTEL_LOG_TOOL_DETAILS` to also put the names of the tools offered to the model on OpenTelemetry trace spans\n   - Changed `claude plugin validate` to report files in a plugin's `bin/` folder as a note, not a warning, so `--strict` no longer fails on them\n-\n-v2.1.345 2026-12-10\n-  - Added automatic model switching for messages that safeguards flag as cryptanalysis: Fable 5.2 switches to Fable 5.1, and Opus 5.5 to Opus 5\n-  - Added `model` and `context_window.context_window_size` to what tool, permission and Stop hooks receive\n-  - Added to OpenTelemetry: `canonical_model`, which names a model the same way on every provider, each request's cost and context window size, and an event for plugins that don't load\n-  - Fixed conversations staying stuck on \"Prompt is too long\" when your MCP tools are too large for one request (anthropics/claude-code#102389)\n-  - Fixed plugins being uninstalled after a rename when their marketplace can't be read, and no longer loading after a marketplace's update brought a bad `marketplace.json`\n-  - Fixed `claude plugin install` failing for official plugins on a computer where you had never opened Claude Code\n-  - Fixed plugin marketplaces on Bitbucket failing over SSH after Bitbucket's move from bitbucket.org to ssh.bitbucket.org\n-  - Fixed \"Unknown skill\" errors when Claude calls a skill it just saved with Write or Edit in an existing skills folder\n-  - Fixed auto mode blocking ordinary work as if it were a way around tools that Claude Code itself had turned off, such as PowerShell on Windows\n-  - Fixed small or narrow windows hiding the selected option in questions and `/model`, \"don't ask again\" in prompts for MCP tools, and long setting names in `/config`\n-  - Changed auto mode to ignore approvals from hooks of skills, commands and agents; hooks in your settings and plugins can still approve\n-  - Changed the sandbox to look for `@anthropic-ai/sandbox-runtime` on your PATH; if Java tools lose the network, reinstall it with `--prefix ~/.npm-global`\n-  - Self-hosted runner: Added log lines and metrics on how long each step of a session's start takes, and on tool calls that a failing `PreToolUse` hook didn't check\n-  - Self-hosted runner: Added warnings when Anthropic stops trying to start a runner for a session, and when `--exec-path` names a file that can't be run\n-  - Self-hosted runner: Fixed sessions with `--push-outcome-on-release` losing their commits after a slow push\n-  - Self-hosted runner: Changed resumed sessions on a kept disk with `--push-outcome-on-release`: old copies of files can undo a teammate's work when you commit. Use a new disk for each session\n-  - Self-hosted runner: Changed (breaking) what Claude Code passes to git. If you put your own `git` script in git's place and it blocks what it doesn't know, sessions and plugin installs can fail\n-  - Self-hosted runner: Changed (breaking) who can edit a runner's `--base-dir` on macOS and Linux: other sandboxed sessions must start in it, or allow it in user or managed settings\n-  - Self-hosted runner: Changed (breaking) runners with `--hooks-dir`: the runner or a session can now fail to start if that folder hangs or errors for 60 seconds\n-  - Self-hosted runner: Changed (breaking, in 2.1.283) a wrapper's `--system-prompt` or `--append-system-prompt` text to add to the server's prompt. To replace it, use the flag's `-file` form\n-  - Self-hosted runner: Changed `--push-outcome-on-release`: a slow push can hold its session for up to 15 minutes. Give a runner at least 110 seconds to stop\n-  - [VSCode] Added tools that let Claude see your recent terminal commands with their output, and list your open tabs; permission rules can make each ask, or turn it off",
-      "file": null,
-      "fix": null,
-      "kind": "upstream-change",
-      "line": null,
-      "skill": "claude-code-releases-github",
-      "subject": "claude-code-releases-github:19c317498d9f45580ca0b846da70ee942d9ceb8d623811f814e6ef0c370fb25f"
-    },
-    "7e8285aca52d56879b66616062b402bf5a7473d57da8cf77ddd9bb565ec7b127": {
-      "evidence": "--- claude-code-releases-npm (stored)\n+++ claude-code-releases-npm (fetched)\n@@ -1 +1 @@\n-latest: 2.1.354\n+latest: 2.1.355",
-      "file": null,
-      "fix": null,
-      "kind": "upstream-change",
-      "line": null,
-      "skill": "claude-code-releases-npm",
-      "subject": "claude-code-releases-npm:3bcd9ff5ebfdbd17fca0c64577ed196df0cd5f44717ce57fd442b261ada6f11b"
-    },
-    "a481de3c379bc9dd96516351f93bb5d19061de9d3ee345a696653851a2422349": {
-      "evidence": "--- openai-models (stored)\n+++ openai-models (fetched)\n@@ -44,4 +44,5 @@\n Advanced cyber models for defenders\n \n+- [GPT-6.2 Cyber](/api/docs/models/gpt-6.2-cyber.md): Investigate vulnerabilities in code and binaries, then verify fixes.\n - [GPT-6 Cyber](/api/docs/models/gpt-6-cyber.md): Investigate a vulnerability, reproduce it in an authorized test environment, or verify a fix.\n - [GPT-5.6 Cyber](/api/docs/models/gpt-5.6-cyber.md): Cybersecurity model for authorized vulnerability research and security testing.",
-      "file": null,
-      "fix": null,
-      "kind": "upstream-change",
-      "line": null,
-      "skill": "openai-models",
-      "subject": "openai-models:b276731c9148e241da40a2e9fd32ac9e138ba68a844762ce7cd8964c525f0e32"
-    },
-    "b3a76e4e3d70b6d0c45d3fe184a944f4c6c1fd3068485877dd8349e97a65c51a": {
-      "evidence": "--- fastmcp-pypi (stored)\n+++ fastmcp-pypi (fetched)\n@@ -1,3 +1,4 @@\n-latest: 4.2.10\n+latest: 4.2.11\n+4.2.11\n 4.2.11a1 (pre-release)\n 4.2.10\n@@ -48,4 +49,5 @@\n 4.0.0a2 (pre-release)\n 4.0.0a1 (pre-release)\n+3.4.17\n 3.4.16\n 3.4.15",
-      "file": null,
-      "fix": null,
-      "kind": "upstream-change",
-      "line": null,
-      "skill": "fastmcp-pypi",
-      "subject": "fastmcp-pypi:24c8fa5dc91b951c7d8dd4a4737c92ad6307a0a52dfe0e023a73f6100de94e13"
-    }
-  }
+  "upstream_pending": {}
 }
