@@ -8,6 +8,7 @@ network, no CLI session, nothing outside a temporary folder.
 import copy
 import datetime
 import fcntl
+import glob
 import json
 import os
 import subprocess
@@ -168,11 +169,24 @@ class CapTest(unittest.TestCase):
         self.assertEqual(E.session_cap({}), 40)
         with open(os.path.join(REPO, 'freshness', 'config.json'), encoding='utf-8') as handle:
             config = json.load(handle)
-        self.assertEqual(E.session_cap(config), 40)
+        self.assertEqual(E.session_cap(config), 120)
         R.load_config(os.path.join(REPO, 'freshness', 'config.json'))  # the runner still accepts the file
         for bad in (0, -1, True, '40'):
             with self.assertRaises(ValueError):
                 E.session_cap({E.CONFIG_KEY: bad})
+
+    def test_configured_cap_covers_a_full_re_evaluation_in_three_days(self):
+        # Issue #325: every skill due at once must be able to finish before the 3-day queue alert.
+        with open(os.path.join(REPO, 'freshness', 'config.json'), encoding='utf-8') as handle:
+            cap = E.session_cap(json.load(handle))
+        cases = 0
+        for path in glob.glob(os.path.join(REPO, 'skills', '*', 'evals.json')):
+            with open(path, encoding='utf-8') as handle:
+                data = json.load(handle)
+            cases += sum(len(data.get(section, [])) for section in ('positive', 'negative', 'execution'))
+        self.assertGreater(cases, 0)
+        # One session of each day's cap goes to the canary.
+        self.assertGreaterEqual(E.QUEUE_ALERT_DAYS * (cap - 1), E.CASE_RUNS_PER_TRIGGER * cases)
 
     def test_41st_session_refused_while_other_cli_runs_then_queue_drains_first(self):
         config = {E.CONFIG_KEY: 40}
