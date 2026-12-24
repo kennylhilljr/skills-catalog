@@ -71,8 +71,19 @@
       "issue": 299,
       "kind": "dwell",
       "last_comment_at": "2026-12-22T17:54:19+00:00",
-      "last_reminder_at": "2026-12-22T11:45:28+00:00",
+      "last_reminder_at": "2026-12-24T11:30:06+00:00",
       "subject": "freshness-issue-unpicked:277"
+    },
+    "ab2cc3b2c7dc3e7e852f9eeed6a0246c56b1d3dd217fb85e875a4270bc22b887": {
+      "announced": true,
+      "clean_runs": [],
+      "closed_at": null,
+      "evidence_sha": "a2c1f5205e61e62db396221b9365ef2310ae2b6f45180e9f32f69dc832964e3b",
+      "issue": null,
+      "kind": "eval-queue",
+      "last_comment_at": null,
+      "last_reminder_at": "2026-12-24T11:30:06+00:00",
+      "subject": "queue"
     },
     "ad585da67e2e85a47ebf90e6534edbb60f379c3b6ca0cc2b65421003e0c98385": {
       "announced": false,
@@ -98,14 +109,16 @@
       "subject": "mac-job:mac"
     },
     "d45ec942b2031833ebdf8ce1384e0f13a3acb3045101599e25fcc281463f22ba": {
-      "announced": false,
-      "clean_runs": [],
+      "announced": true,
+      "clean_runs": [
+        "mac-20261224T113005Z"
+      ],
       "closed_at": null,
       "evidence_sha": "9b6087feb9cae1362e1fb89a8cdd767811b3c9a525355c41ad3949a61e0bdbe0",
       "issue": 317,
       "kind": "storm",
       "last_comment_at": "2026-12-23T17:47:57+00:00",
-      "last_reminder_at": null,
+      "last_reminder_at": "2026-12-24T11:30:06+00:00",
       "subject": "2026-12-23"
     },
     "f1c569d5724783aea900c43b0fec88c50f3bc383ba28d91f348b401d1bb8820a": {
@@ -125,17 +138,17 @@
     "unreachable": {}
   },
   "classifier": {
-    "calls": 6,
-    "day": "2026-12-23"
+    "calls": 4,
+    "day": "2026-12-24"
   },
   "cli": {
     "claude": {
-      "checked_at": "2026-12-23T11:30:06Z",
-      "installed": "2.1.356",
-      "latest": "2.1.357"
+      "checked_at": "2026-12-24T11:30:06Z",
+      "installed": "2.1.358",
+      "latest": "2.1.358"
     },
     "codex": {
-      "checked_at": "2026-12-23T11:30:06Z",
+      "checked_at": "2026-12-24T11:30:06Z",
       "installed": "0.178.0",
       "latest": "0.180.0"
     }
@@ -675,6 +688,9 @@
     "4f2a3b2e84b3abb35b7b735ff6953a9af97fb5e77494b1f4271d3e5798476cde": {
       "evidence_sha": "1c5c84d8cc63ab7f96c109634a7eef406b5bddc3b0f5dffcdb9ee37f3ad6aeb6"
     },
+    "4f5e9fb25f284addf986733650c1a08981f334db0084de070b4a197752aac062": {
+      "evidence_sha": "b22f56aa563ef3c955feb844665415302bb2976485783ba258e20536668d1baf"
+    },
     "5056f27f28b533a8faabf6a4634a0008b5689cbdaa8322c43fa262472eca147a": {
       "evidence_sha": "b41e8dd68d1277f0f1b4bfb459730d45957e71a7e820c1ca53b9f50b9b82b9c3"
     },
@@ -695,6 +711,9 @@
     },
     "5866461d999034eb6e87c7825b7d040c173641f30e4bbcca22461fb3fcc965dd": {
       "evidence_sha": "3a1728d018b34bd5696f9cb45c80091460513e5d7ba38edaca032f6c49403b6b"
+    },
+    "5c6764009f3fc3498f6de2691c47d77f6b49c10ccebabf0b847a65cfe95ddebb": {
+      "evidence_sha": "aa88fb02be8771738aa70eabc36158f70f1b1dea4106de5fd30e6edb4bafa3c1"
     },
     "5f262bb1c6e97ace2ce68f6da5033292328b8066329aadebe1bf9ae61f303d2d": {
       "evidence_sha": "1b3e749b46cd359613a68c002642fdc24ad65f87fc3360db13afb1f129b0c08d"
@@ -722,6 +741,9 @@
     },
     "736c2e73ae175a902620bf77f69a06d4acd90f140571eda21436bf822d0c52ce": {
       "evidence_sha": "c06565ad23e6e4448ef069ca9ab7eaff5948a58bb8343c908b427763e7708c8d"
+    },
+    "75670684f3019e4c7d1c0d7a012630550a3a92520d66f64e0cd3ad4ef8502e9e": {
+      "evidence_sha": "414adad097055bde8312add62cf2432c4abce4a1e3031279aacbc8a66b9ad211"
     },
     "75897fb694ad2bac33a10a66dee86a3b99c3c0924b0fc5bedb4ca593bb77a9bc": {
       "evidence_sha": "c707e67fda82fd8125cffa6387a811cb9f76aeaedc847a9c2443ec1a151b2d3d"
@@ -837,6 +859,9 @@
     "bab6963f46a1a4600c05e261a9c6b458fbd63360e9e26d7f3cea944bc22ea2a3": {
       "evidence_sha": "b4f3f221ddc3302950e8fa4ce0bd0484d6696da94dcbdfbcceb35ecef566ca38"
     },
+    "c6a98977843733a5c515b8541e792675f0057ace9b8cf5ad420cd0dee5fd86f0": {
+      "evidence_sha": "3aaebff6530aae432841da7b0284fe143a988f91446c9d8aeea99034d1ae3cd3"
+    },
     "c89e305ef1e84fe659eaf5fe29ef0b552eccb8f03b7ef67e94b3ffa57596ba4b": {
       "evidence_sha": "166e4074849dd6e9ffacecdbf2cf69bde5cee89cda5d7f36f98202f4f4350944"
     },
@@ -942,20 +967,20 @@
     "mac": {
       "counts": {
         "cli-lag": 1,
-        "eval-queue": 12,
-        "eval-regression": 1
+        "eval-queue": 1
       },
-      "end": "2026-12-23T11:39:44+00:00",
-      "last_success": "2026-12-23T11:39:44+00:00",
+      "end": "2026-12-24T11:31:00+00:00",
+      "last_success": "2026-12-24T11:31:00+00:00",
       "result": "ok",
-      "run_id": "mac-20261223T113005Z",
-      "start": "2026-12-23T11:30:06+00:00"
+      "run_id": "mac-20261224T113005Z",
+      "sha": "dbaaff06ebde8a2aec2ee5367296941e9d47d5f3",
+      "start": "2026-12-24T11:30:06+00:00"
     }
   },
   "issues": {
-    "day": "2026-12-23",
+    "day": "2026-12-24",
     "opened": 5,
-    "storm_issue": 317
+    "storm_issue": null
   },
   "links": {
     "https://github.com/kennylhilljr/skills-catalog/blob/main/.held/zz-canary/never-created.md": {
@@ -972,12 +997,20 @@
     }
   },
   "ops": {
-    "day": "2026-12-23",
+    "day": "2026-12-24",
     "digest_sent": false,
-    "dwell_groups": {},
+    "dwell_groups": {
+      "freshness-issue-unpicked": {
+        "attend": [],
+        "fp": "9b1959547a90441abe904ceaeda2ce5c71e74ffe6492edf01b3f9685f5bb46f2",
+        "members": {
+          "9b1959547a90441abe904ceaeda2ce5c71e74ffe6492edf01b3f9685f5bb46f2": "reminder"
+        }
+      }
+    },
     "failed": [],
     "pending": [],
-    "sent": 1
+    "sent": 3
   },
   "pr_seen": {},
   "rereview": {
@@ -989,230 +1022,230 @@
       "actions_ok": true,
       "actions_run": "actions-51398553485",
       "evals_ok": false,
-      "mac_at": "2026-12-23T11:30:06+00:00",
-      "mac_hash": "5c495512c08bd66e435de5e973c99ba539304b7a6c13355afa8374143c465002",
+      "mac_at": "2026-12-24T11:30:06+00:00",
+      "mac_hash": "0e5b74f5823f484db5dc22c5bc2895a0bd4ff02bcc3418231d875d7e1a85bc2e",
       "mac_ok": true,
-      "mac_run": "mac-20261223T113005Z"
+      "mac_run": "mac-20261224T113005Z"
     },
     "cross-review": {
       "actions_hash": "29016a571180fcaadafbbec198630f611e0da0f748e1548b81b9979c8bb10f55",
       "actions_ok": true,
       "actions_run": "actions-51398553485",
       "evals_ok": false,
-      "mac_at": "2026-12-23T11:30:06+00:00",
+      "mac_at": "2026-12-24T11:30:06+00:00",
       "mac_hash": "29016a571180fcaadafbbec198630f611e0da0f748e1548b81b9979c8bb10f55",
       "mac_ok": true,
-      "mac_run": "mac-20261223T113005Z"
+      "mac_run": "mac-20261224T113005Z"
     },
     "ctxd-brief": {
       "actions_hash": "47c44beec1d3c4a096d54af7955f090ce9749e78144bdb6a60a404e25fceef28",
       "actions_ok": true,
       "actions_run": "actions-51398553485",
       "evals_ok": false,
-      "mac_at": "2026-12-23T11:30:06+00:00",
+      "mac_at": "2026-12-24T11:30:06+00:00",
       "mac_hash": "47c44beec1d3c4a096d54af7955f090ce9749e78144bdb6a60a404e25fceef28",
       "mac_ok": true,
-      "mac_run": "mac-20261223T113005Z"
+      "mac_run": "mac-20261224T113005Z"
     },
     "ears-notation": {
       "actions_hash": "f9a8052a0dafd0f285cf58addbcb90b2c4a0ab007417b38575ce447424546f2e",
       "actions_ok": true,
       "actions_run": "actions-51398553485",
       "evals_ok": false,
-      "mac_at": "2026-12-23T11:30:06+00:00",
+      "mac_at": "2026-12-24T11:30:06+00:00",
       "mac_hash": "f9a8052a0dafd0f285cf58addbcb90b2c4a0ab007417b38575ce447424546f2e",
       "mac_ok": true,
-      "mac_run": "mac-20261223T113005Z"
+      "mac_run": "mac-20261224T113005Z"
     },
     "ecc-operator": {
       "actions_hash": "bc5a54b0843337f6b9d2383586b73ee6e36b439989b412e6a4eb1d44aadc7d39",
       "actions_ok": true,
       "actions_run": "actions-51398553485",
       "evals_ok": false,
-      "mac_at": "2026-12-23T11:30:06+00:00",
+      "mac_at": "2026-12-24T11:30:06+00:00",
       "mac_hash": "bc5a54b0843337f6b9d2383586b73ee6e36b439989b412e6a4eb1d44aadc7d39",
       "mac_ok": true,
-      "mac_run": "mac-20261223T113005Z"
+      "mac_run": "mac-20261224T113005Z"
     },
     "new-agent": {
       "actions_hash": "d44b0e5c3394812374603896240e2f5b3ae2074b8b3af59924993a331b4f5dde",
       "actions_ok": true,
       "actions_run": "actions-51398553485",
       "evals_ok": false,
-      "mac_at": "2026-12-23T11:30:06+00:00",
+      "mac_at": "2026-12-24T11:30:06+00:00",
       "mac_hash": "d44b0e5c3394812374603896240e2f5b3ae2074b8b3af59924993a331b4f5dde",
       "mac_ok": true,
-      "mac_run": "mac-20261223T113005Z"
+      "mac_run": "mac-20261224T113005Z"
     },
     "new-mcp": {
       "actions_hash": "f7da05b86e62892d515a189818a46dc824e286aaf8c4767db80c62eff79ce3a5",
       "actions_ok": true,
       "actions_run": "actions-51398553485",
       "evals_ok": false,
-      "mac_at": "2026-12-23T11:30:06+00:00",
+      "mac_at": "2026-12-24T11:30:06+00:00",
       "mac_hash": "f7da05b86e62892d515a189818a46dc824e286aaf8c4767db80c62eff79ce3a5",
       "mac_ok": true,
-      "mac_run": "mac-20261223T113005Z"
+      "mac_run": "mac-20261224T113005Z"
     },
     "repo-matrix": {
       "actions_hash": "21f5acc5b2310cef44fb4385b3676b8ce542d2334e613aee9767fbfc92e0d799",
       "actions_ok": true,
       "actions_run": "actions-51398553485",
       "evals_ok": false,
-      "mac_at": "2026-12-23T11:30:06+00:00",
+      "mac_at": "2026-12-24T11:30:06+00:00",
       "mac_hash": "21f5acc5b2310cef44fb4385b3676b8ce542d2334e613aee9767fbfc92e0d799",
       "mac_ok": true,
-      "mac_run": "mac-20261223T113005Z"
+      "mac_run": "mac-20261224T113005Z"
     },
     "review-change": {
       "actions_hash": "45bb715f079fe0bc7d7317bef92b8505dab4b98dd2f5996b501bbdabd9b8233c",
       "actions_ok": true,
       "actions_run": "actions-51398553485",
       "evals_ok": false,
-      "mac_at": "2026-12-23T11:30:06+00:00",
+      "mac_at": "2026-12-24T11:30:06+00:00",
       "mac_hash": "45bb715f079fe0bc7d7317bef92b8505dab4b98dd2f5996b501bbdabd9b8233c",
       "mac_ok": true,
-      "mac_run": "mac-20261223T113005Z"
+      "mac_run": "mac-20261224T113005Z"
     },
     "sdd-adopt": {
       "actions_hash": "1284cef960a7b99e60b24fdb83560ca7dea1fb9265a406618e800306286fd3fe",
       "actions_ok": true,
       "actions_run": "actions-51398553485",
       "evals_ok": false,
-      "mac_at": "2026-12-23T11:30:06+00:00",
+      "mac_at": "2026-12-24T11:30:06+00:00",
       "mac_hash": "1284cef960a7b99e60b24fdb83560ca7dea1fb9265a406618e800306286fd3fe",
       "mac_ok": true,
-      "mac_run": "mac-20261223T113005Z"
+      "mac_run": "mac-20261224T113005Z"
     },
     "sdd-clarify": {
       "actions_hash": "2218dea7d26d4f5506d00d368b08d69841c0e605f3d90ee2df26f4f5e6cb915c",
       "actions_ok": true,
       "actions_run": "actions-51398553485",
       "evals_ok": false,
-      "mac_at": "2026-12-23T11:30:06+00:00",
+      "mac_at": "2026-12-24T11:30:06+00:00",
       "mac_hash": "2218dea7d26d4f5506d00d368b08d69841c0e605f3d90ee2df26f4f5e6cb915c",
       "mac_ok": true,
-      "mac_run": "mac-20261223T113005Z"
+      "mac_run": "mac-20261224T113005Z"
     },
     "sdd-hld": {
       "actions_hash": "3ee9b934792b3e92877d5a64506c115817b47e1c8014b7b560fae3a05e6ad287",
       "actions_ok": true,
       "actions_run": "actions-51398553485",
       "evals_ok": false,
-      "mac_at": "2026-12-23T11:30:06+00:00",
+      "mac_at": "2026-12-24T11:30:06+00:00",
       "mac_hash": "3ee9b934792b3e92877d5a64506c115817b47e1c8014b7b560fae3a05e6ad287",
       "mac_ok": true,
-      "mac_run": "mac-20261223T113005Z"
+      "mac_run": "mac-20261224T113005Z"
     },
     "sdd-implement": {
       "actions_hash": "8332d5b94c05b1518bf9cfee4d6dfb774d0b906a235d03f12c12c0b1e91e8738",
       "actions_ok": true,
       "actions_run": "actions-51398553485",
       "evals_ok": false,
-      "mac_at": "2026-12-23T11:30:06+00:00",
+      "mac_at": "2026-12-24T11:30:06+00:00",
       "mac_hash": "8332d5b94c05b1518bf9cfee4d6dfb774d0b906a235d03f12c12c0b1e91e8738",
       "mac_ok": true,
-      "mac_run": "mac-20261223T113005Z"
+      "mac_run": "mac-20261224T113005Z"
     },
     "sdd-intake": {
       "actions_hash": "78fa60cd5719fa34426d0a622141c3d5ba70656ecf7577dcaf6ab0b7313b8306",
       "actions_ok": true,
       "actions_run": "actions-51398553485",
       "evals_ok": false,
-      "mac_at": "2026-12-23T11:30:06+00:00",
+      "mac_at": "2026-12-24T11:30:06+00:00",
       "mac_hash": "78fa60cd5719fa34426d0a622141c3d5ba70656ecf7577dcaf6ab0b7313b8306",
       "mac_ok": true,
-      "mac_run": "mac-20261223T113005Z"
+      "mac_run": "mac-20261224T113005Z"
     },
     "sdd-lld": {
       "actions_hash": "3cd43e6eb34c98b7da200e7c6c9a5487db822e6ef6d3f1a5dbad80802f8a1497",
       "actions_ok": true,
       "actions_run": "actions-51398553485",
       "evals_ok": false,
-      "mac_at": "2026-12-23T11:30:06+00:00",
+      "mac_at": "2026-12-24T11:30:06+00:00",
       "mac_hash": "3cd43e6eb34c98b7da200e7c6c9a5487db822e6ef6d3f1a5dbad80802f8a1497",
       "mac_ok": true,
-      "mac_run": "mac-20261223T113005Z"
+      "mac_run": "mac-20261224T113005Z"
     },
     "sdd-spec": {
       "actions_hash": "b276bf73cf36482bf90db62c2013918677f9cd54cae574f8f23b0868e960f899",
       "actions_ok": true,
       "actions_run": "actions-51398553485",
       "evals_ok": false,
-      "mac_at": "2026-12-23T11:30:06+00:00",
+      "mac_at": "2026-12-24T11:30:06+00:00",
       "mac_hash": "b276bf73cf36482bf90db62c2013918677f9cd54cae574f8f23b0868e960f899",
       "mac_ok": true,
-      "mac_run": "mac-20261223T113005Z"
+      "mac_run": "mac-20261224T113005Z"
     },
     "sdd-tasks": {
       "actions_hash": "64f53cf5a25ffed3bccc6c0b5d222a89a9538a3fef4694360b68ec809bf6d1f0",
       "actions_ok": true,
       "actions_run": "actions-51398553485",
       "evals_ok": false,
-      "mac_at": "2026-12-23T11:30:06+00:00",
+      "mac_at": "2026-12-24T11:30:06+00:00",
       "mac_hash": "64f53cf5a25ffed3bccc6c0b5d222a89a9538a3fef4694360b68ec809bf6d1f0",
       "mac_ok": true,
-      "mac_run": "mac-20261223T113005Z"
+      "mac_run": "mac-20261224T113005Z"
     },
     "sdd-triage": {
       "actions_hash": "e1c86cdde374e4eccf05fcb444626a5d644c8b06502d1d9a15996ab6b0299f85",
       "actions_ok": true,
       "actions_run": "actions-51398553485",
       "evals_ok": false,
-      "mac_at": "2026-12-23T11:30:06+00:00",
+      "mac_at": "2026-12-24T11:30:06+00:00",
       "mac_hash": "e1c86cdde374e4eccf05fcb444626a5d644c8b06502d1d9a15996ab6b0299f85",
       "mac_ok": true,
-      "mac_run": "mac-20261223T113005Z"
+      "mac_run": "mac-20261224T113005Z"
     },
     "sdd-verify": {
       "actions_hash": "55613d881aac7de8aea113e5480478c82d3e28cd0516174f9d2ec3e147103686",
       "actions_ok": true,
       "actions_run": "actions-51398553485",
       "evals_ok": false,
-      "mac_at": "2026-12-23T11:30:06+00:00",
+      "mac_at": "2026-12-24T11:30:06+00:00",
       "mac_hash": "55613d881aac7de8aea113e5480478c82d3e28cd0516174f9d2ec3e147103686",
       "mac_ok": true,
-      "mac_run": "mac-20261223T113005Z"
+      "mac_run": "mac-20261224T113005Z"
     },
     "security-review": {
       "actions_hash": "69219ddb4fae2909e98bd041d3a98d60d1df2f2018e1d7362e4132709dee53d8",
       "actions_ok": true,
       "actions_run": "actions-51398553485",
       "evals_ok": false,
-      "mac_at": "2026-12-23T11:30:06+00:00",
+      "mac_at": "2026-12-24T11:30:06+00:00",
       "mac_hash": "69219ddb4fae2909e98bd041d3a98d60d1df2f2018e1d7362e4132709dee53d8",
       "mac_ok": true,
-      "mac_run": "mac-20261223T113005Z"
+      "mac_run": "mac-20261224T113005Z"
     },
     "simplify-change": {
       "actions_hash": "fac3aa16b4837a729351fee007197f7903dd0aff6b65792883ee9e62f98b034a",
       "actions_ok": true,
       "actions_run": "actions-51398553485",
       "evals_ok": false,
-      "mac_at": "2026-12-23T11:30:06+00:00",
+      "mac_at": "2026-12-24T11:30:06+00:00",
       "mac_hash": "fac3aa16b4837a729351fee007197f7903dd0aff6b65792883ee9e62f98b034a",
       "mac_ok": true,
-      "mac_run": "mac-20261223T113005Z"
+      "mac_run": "mac-20261224T113005Z"
     },
     "verify-change": {
       "actions_hash": "93531497ac3d45880d09bd7554d23eab7ab78e022d250cf1987d0757c4d9ab6b",
       "actions_ok": true,
       "actions_run": "actions-51398553485",
       "evals_ok": false,
-      "mac_at": "2026-12-23T11:30:06+00:00",
+      "mac_at": "2026-12-24T11:30:06+00:00",
       "mac_hash": "93531497ac3d45880d09bd7554d23eab7ab78e022d250cf1987d0757c4d9ab6b",
       "mac_ok": true,
-      "mac_run": "mac-20261223T113005Z"
+      "mac_run": "mac-20261224T113005Z"
     },
     "zz-canary": {
       "actions_hash": "89ba9581110566b11ae794b2aa34d6a5638ca842037c7ac244cd2c1d98910c7c",
       "actions_ok": false,
       "actions_run": "actions-51398553485",
       "evals_ok": false,
-      "mac_at": "2026-12-23T11:30:06+00:00",
+      "mac_at": "2026-12-24T11:30:06+00:00",
       "mac_hash": "89ba9581110566b11ae794b2aa34d6a5638ca842037c7ac244cd2c1d98910c7c",
       "mac_ok": true,
-      "mac_run": "mac-20261223T113005Z"
+      "mac_run": "mac-20261224T113005Z"
     }
   },
   "sources": {
@@ -1375,42 +1408,5 @@
       "since": "2026-12-18T11:59:24+00:00"
     }
   },
-  "upstream_pending": {
-    "4f5e9fb25f284addf986733650c1a08981f334db0084de070b4a197752aac062": {
-      "evidence": "--- codex-releases-npm (stored)\n+++ codex-releases-npm (fetched)\n@@ -1 +1 @@\n-latest: 0.179.0\n+latest: 0.180.0",
-      "file": null,
-      "fix": null,
-      "kind": "upstream-change",
-      "line": null,
-      "skill": "codex-releases-npm",
-      "subject": "codex-releases-npm:9e22b0a25ea91f70fcc1db37a86410db58ca1f4da81b38fe7aebc5c578096480"
-    },
-    "5c6764009f3fc3498f6de2691c47d77f6b49c10ccebabf0b847a65cfe95ddebb": {
-      "evidence": "--- claude-code-releases-github (stored)\n+++ claude-code-releases-github (fetched)\n@@ -1,2 +1,6 @@\n+v2.1.357 2026-12-23\n+\n+v2.1.356 2026-12-22\n+\n v2.1.355 2026-12-22\n \n@@ -142,42 +146,2 @@\n   - Self-hosted runner: Changed (breaking) `--nested-model-access` to work as in 2.1.346: no nested model access under server-managed settings or Anthropic-managed git\n   - Self-hosted runner: Changed (breaking) what those git reads need from your own `git` wrapper: it must allow `--exec-path`, `rev-parse` and `config`, and pass on `PATH` and `GIT_*` variables\n-\n-v2.1.347 2026-12-14\n-  - Added `/desktop` and `claude --desktop` for people signed in with an API key or a Console account; `/desktop` asks before it copies your session to Claude Desktop\n-  - Added skills from MCP servers (beta) on Bedrock, Vertex, Foundry and other clouds, though not in `claude -p`, if an admin sets `disableDirectMcpSkills` to `false` in managed settings\n-  - Added MCP tasks (long-running tool calls) in forks, in subagents in VS Code and Claude Desktop, and in both apps on Bedrock, Vertex and Foundry; `CLAUDE_CODE_DISABLE_MCP_TASKS=1` turns them off\n-  - Added search to Claude's Artifact tool, so that it can find your artifacts by title\n-  - Added a warning when removing a plugin marketplace or running `claude plugin prune` can't delete a plugin's saved options or secrets\n-  - Fixed MCP tools missing or out of date for a whole session when an HTTP server's first list of them is cut off, or they change while Claude Code loads them\n-  - Fixed messages from a channel (`--channels`) being lost in the terminal when it sent them before Claude Code had listed its tools\n-  - Fixed `claude --continue` in a worktree opening an old copy of a Claude Desktop conversation, and `/resume` listing a stopped background conversation twice or giving Claude an old `CLAUDE.md`\n-  - Fixed `/rewind` leaving agents running that the removed messages had started, and not saying when a file has no usable backup; `--rewind-files` now exits with status 1 if that left nothing restored\n-  - Fixed subagents and tools being unable to open images that you send while Claude is working\n-  - Fixed prices such as `$20` in skills and commands being overwritten by arguments; `$N` is now one digit, so use `$ARGUMENTS[10]` for later ones (anthropics/claude-code#87109)\n-  - Fixed plugins in your own `enabledPlugins` settings not loading when they weren't on your computer yet (anthropics/claude-code#76759), and claude.ai plugins never loading in short `claude -p` runs\n-  - Fixed sessions with `--plugin-dir`, `--mcp-config` or `--agents` still being refused after an admin removed `disableSideloadFlags` from server-managed settings\n-  - Fixed `SessionStart` hook messages not showing after `/clear`, plain text from `mcp_tool` hooks on a prompt not reaching Claude, and plugin `InstructionsLoaded` hooks not running as `claude -p` starts\n-  - Fixed plan mode in `claude -p` spending turns looking for a tool that isn't there before it gives the plan\n-  - Fixed for mods: messages that a compaction hook removed came back on resume, tool calls from some third-party models were lost, and claude.ai connectors asked for a second sign-in\n-  - Improved compaction on Bedrock, Vertex and Foundry, and with telemetry off: Claude is told which skills were cut short, so that it can load them again\n-  - Changed `claude remote-control --only-plugins claude-science`: root can use it with `--dangerously-skip-sandbox`, it asks about GPUs where there's a job scheduler, and most updates don't make it ask\n-  - Changed a `$N` written after one or two capitals, such as `ID$1`, to stay as written in skills and commands; use `$ARGUMENTS[1]` instead\n-  - Changed Claude's `PATH` for the new `rm` check: if Bazel 8 or earlier rebuilds as you and Claude take turns, set `--action_env=PATH=<your PATH>` and `--host_action_env=PATH=<your PATH>` in its config\n-  - Self-hosted runner: Added secret rotation without a restart: the orchestrator picks up a new secret from `--environment-secret-file`\n-  - Self-hosted runner: Changed (breaking) sessions with `--nested-model-access` and server-managed settings: an older Claude Code started inside one is refused. Update it, or turn the option off\n-\n-v2.1.346 2026-12-11\n-  - Added a warning to `claude plugin uninstall` and `/plugin` when a plugin's saved options or secrets may not have been deleted, with what to do next\n-  - Added `error.type`, request settings and tool names to OpenTelemetry spans. Failed turns now have the status error, so check dashboards and alerts that count it\n-  - Fixed picking a built-in command such as `/login` in the `/` menu running a skill of the same name\n-  - Fixed skills with `context: fork` reporting only success when their agent hit `maxTurns`, or when `general-purpose` ran because their agent wasn't loaded\n-  - Fixed Claude not seeing changes to an MCP server's tools until it reconnects, when the server doesn't declare `tools.listChanged`\n-  - Fixed `claude plugin eval` in a terminal using an `ANTHROPIC_API_KEY` that you declined, instead of your claude.ai login\n-  - Fixed `cp` and `sed` asking for permission to edit files in skill, agent, command and `--plugin-dir` folders when they only read them\n-  - Fixed requests with tools failing on Bedrock when the endpoint refuses the `eager_input_streaming` field\n-  - Fixed plugin marketplaces on Bitbucket failing over SSH on a computer that trusts only one of `bitbucket.org` and `ssh.bitbucket.org`\n-  - Fixed the error for adding an Anthropic web address as a plugin marketplace, which now names the official marketplace to add instead (anthropics/claude-code#64795)\n-  - Changed `claude -p` with text or JSON output to exit with status 1, not 0, when a skill or custom command can't build its prompt, such as when its shell command fails\n-  - Changed results of background MCP tools over 50,000 characters to be saved to a file, to use less context; a tool can raise this with `anthropic/maxResultSizeChars`\n-  - Changed `OTEL_LOG_TOOL_DETAILS` to also put the names of the tools offered to the model on OpenTelemetry trace spans\n-  - Changed `claude plugin validate` to report files in a plugin's `bin/` folder as a note, not a warning, so `--strict` no longer fails on them",
-      "file": null,
-      "fix": null,
-      "kind": "upstream-change",
-      "line": null,
-      "skill": "claude-code-releases-github",
-      "subject": "claude-code-releases-github:82ff714f22d4d0239071121f74d6b5bf2805565e9d79e8daae0ef487de6557b3"
-    },
-    "75670684f3019e4c7d1c0d7a012630550a3a92520d66f64e0cd3ad4ef8502e9e": {
-      "evidence": "--- claude-code-releases-npm (stored)\n+++ claude-code-releases-npm (fetched)\n@@ -1 +1 @@\n-latest: 2.1.355\n+latest: 2.1.357",
-      "file": null,
-      "fix": null,
-      "kind": "upstream-change",
-      "line": null,
-      "skill": "claude-code-releases-npm",
-      "subject": "claude-code-releases-npm:4d05ae8ce0fd6aa0d6e542c96536cc937840c231cc589d2df09e959d37681658"
-    },
-    "c6a98977843733a5c515b8541e792675f0057ace9b8cf5ad420cd0dee5fd86f0": {
-      "evidence": "--- codex-releases-github (stored)\n+++ codex-releases-github (fetched)\n@@ -1,24 +1,30 @@\n-rust-v0.179.0 2026-12-17\n-  - Restore MCP tools on subsequent turns after temporary HTTP startup failures. (#67948)\n-  - Refresh the `$openai-docs` skill’s model migration and prompting guidance, including how to update reasoning and Fast mode settings. (#67984)\n-  - #67955 Defer MCP resource tools for models that opt in @dylan-hurd-oai\n-  - #67973 Support isolated dynamic tools in app-server `thread/start` @Aismit\n-  - #67977 Let `skills.list` discover host skills without exposing local paths @adaley-openai\n-  - #67980 Add `--log-dir` for direct app-server launches @bc-openai\n-  - #68000 Give idle cloud plugin prewarming a full lookup budget @jaychen-openai\n-  - #68024 Keep remote plugin cache writes serialized and bound receipt reads @TAFOYA-OAI\n-  - #68032 Configure skill tool deferral and description length per model @paris-oai\n-  - #68038 Tag MCP discovery metrics with the session protocol flag and transport @tsarlandie-oai\n-  - #68042 Report remote plugin archive download failures separately from verification @caseysilver-oai\n-  - #68072 Encode local plugin mentions as links in TUI prompts @bc-openai\n-  - #68087 Keep tool search available on Codex model catalog misses @charliemarsh-oai\n-  - #68098 Reuse MCP tool catalogs across turns without retaining live bindings @apanasenko-oai\n-  - #68119 Preserve `--approve-for-me` when leaving the resume picker with Esc @etraut-openai\n-  - #68147 Tag executor skill catalog metrics by discovery version @TAFOYA-OAI\n-  - #68262 Use the step context as the single source of turn state for tool calls @jif-oai\n-  - #68274 Allow `skills.read` to resolve unlisted skills by exact name @adaley-openai\n-  - #68281 Start cloud plugin discovery during child turn startup @bromano-oai\n-  - #68307 Avoid serializing the tool inventory twice for WebSocket requests @dkovalenko-oai\n-  - #68348 List skills across enabled authorities by default @adaley-openai\n-  - #68354 Hide redundant authority labels in the grouped skill catalog @adaley-openai\n-  - #68365 Add subagent flags for new local `codex exec` threads @bc-openai\n+rust-v0.180.0 2026-12-23\n+  - Set reasoning effort with `--effort` in `codex exec` and `codex review`. Local runs also support `--verbosity` and `--reasoning-summary`. (#68370, #68374, #68378)\n+  - #68370 Add `--effort` to `codex exec` and `codex review` @bc-openai\n+  - #68372 Support MCP tool calls that return tasks @callie-openai\n+  - #68374 Add `--verbosity` to local `codex exec` and `codex review` @bc-openai\n+  - #68378 Add `--reasoning-summary` to local `exec` and `review` @bc-openai\n+  - #68392 Add opt-in support for mixed output from direct MCP tool calls @shaqayeq-openai\n+  - #68559 Borrow response items when building tool calls @jif-oai\n+  - #68630 Remove the redundant `Sandboxable` trait from tool runtimes @ioanbudea-OAI\n+  - #68690 Prefer `--effort` in the TypeScript SDK when the CLI supports it @bc-openai\n+  - #68696 Add `--forced-login-method` to `codex app-server` @bc-openai\n+  - #68702 Hide redundant `skills.read` handles in the host skill catalog @adaley-openai\n+  - #68719 Distinguish delegations and automation prompts from tool results @charliemarsh-oai\n+  - #68727 Skip rendering top-level instructions for incremental tool windows @dkovalenko-oai\n+  - #68728 Cache top-level tool declarations and hashes within a turn @dkovalenko-oai\n+  - #68753 Show numeric bounds in Code Mode tool input signatures @bz-openai\n+  - #68763 Cache Cloud skills per connection in the TUI @bc-openai\n+  - #68854 Scope Guardian scoring to the model selection that issued each tool call @charliemarsh-oai\n+  - #68914 Add `--service-tier` to `codex exec` for new local conversations @bc-openai\n+  - #68927 Keep only the latest tool call label in TUI transcript groups @bc-openai\n+  - #68935 Add `--approvals-reviewer` to local `codex exec` commands @bc-openai\n+  - #68943 Omit cloud and executor skill paths in read-by-name catalogs @adaley-openai\n+  - #68944 Add `--web-search` to local `codex exec` commands @bc-openai\n+  - #68961 Share the tool-start history snapshot with MCP metadata contributors @pakrym-oai\n+  - #68972 Show live progress for MCP tool calls backed by tasks @callie-openai\n+  - #68988 Hide `--worktree` from help for commands that reject it @etraut-openai\n+  - #69001 Deduplicate bundled and hosted `review-agent` skills @willwang-openai\n+  - #69008 Stage remote plugin bundles and receipts together before activation @TAFOYA-OAI\n+  - #69018 Let models opt in to history and notes tools in Code Mode @won-openai\n+  - #69031 Add two-phase reconciliation for cached remote plugins @TAFOYA-OAI",
-      "file": null,
-      "fix": null,
-      "kind": "upstream-change",
-      "line": null,
-      "skill": "codex-releases-github",
-      "subject": "codex-releases-github:92c7ce86628994bb590d8bf5a556c99360eef03006787e74f0eac58991bf41ad"
-    }
-  }
+  "upstream_pending": {}
 }
