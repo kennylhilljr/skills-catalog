@@ -22,7 +22,7 @@
     {
       "name": "cross-review",
       "path": "skills/cross-review",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "owner": "pr-review-bots",
       "targets": [
         "claude",
@@ -31,7 +31,7 @@
       "consumers": "all",
       "last_verified": "2026-11-11",
       "files": {
-        "SKILL.md": "4f5c9eb1b0fff2e645030b2054d3c01e5ffd4ee98481d4ab42a42c6880e743e2",
+        "SKILL.md": "2feaf6eee4188b03cfa6f72684ca116b894136b658f582e1a72607587964d0fa",
         "evals.json": "8f0c3d3b82408748bed0ff9f528ff5f6571294f6184c46ce789c6302e398d961",
         "evals/fake-prbot/README.md": "e0300a2b032b8edb2585f40cfed983e46d79bf35d29cc9e44ab7c01532d63ea7",
         "evals/fake-prbot/bin/prbot": "9b3b39d95f8df36f7d79e56643f8ae53a1075aba412f266d81537a393ea250d5"

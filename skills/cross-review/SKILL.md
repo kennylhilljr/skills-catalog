@@ -1,8 +1,8 @@
 ---
 name: cross-review
-description: Review a pull request in Kenny's (kennylhilljr) GitHub repos and post feedback as the right bot. Use when asked to review a PR, reply to review comments, post any comment on a PR or issue, or open a PR of your own. Codex reviews what Claude wrote and Claude reviews what Codex wrote; feedback is posted as claude-pr-gh[bot] or codex-pr-gh[bot], never under Kenny's account.
+description: Review a pull request in Kenny's (kennylhilljr) GitHub repos and post feedback as the right bot. Use when asked to review a PR, reply to review comments, post any comment on a PR or issue, or open a PR of your own. Codex reviews what Claude wrote and Claude reviews what Codex wrote, or stands in while the other is out of usage; feedback is posted as claude-pr-gh[bot] or codex-pr-gh[bot], never under Kenny's account.
 metadata:
-  catalog-version: "1.0.3"
+  catalog-version: "1.0.4"
   catalog-owner: "pr-review-bots"
   catalog-provenance: "own"
   catalog-targets: "claude,codex"
@@ -25,7 +25,7 @@ Know which agent you are. If you are Claude, your bot is `claude`. If you are Co
    prbot review <number> -R <owner/repo> --route-only
    ```
 
-   It prints who wrote the PR and who reviews it: the other agent, unless a `review:claude` or `review:codex` label or the user says otherwise.
+   It prints who wrote the PR and who reviews it: the other agent, unless a `review:claude` or `review:codex` label or the user says otherwise. When that agent is off or out of usage, it prints a `Stand-in review:` line and the remaining agent reviews.
 
 2. If it exits with code 3, it could not tell who wrote the PR. Ask the user which agent should review it. Do not guess, and do not default to yourself.
 
@@ -37,7 +37,7 @@ Know which agent you are. If you are Claude, your bot is `claude`. If you are Co
 
    Add `--reviewer claude`, `--reviewer codex` or `--reviewer both` only when the user asked for a specific reviewer or answered step 2. Use `--dry-run` to show the user the review before posting it.
 
-4. Report the link prbot prints. If the reviewer fails, for example on a usage limit, say so. Do not substitute a self-review unless the user asks for one.
+4. Report the link prbot prints, and say when it was a stand-in review. prbot picks the stand-in itself; if the review fails or both agents are off, say so. Do not substitute a review of your own unless the user asks for one.
 
 Run from a checkout of the repository when one exists, so the reviewer can read files beyond the diff.
 
@@ -95,3 +95,4 @@ New commits on open, non-draft PRs are picked up by `prbot watch` every 5 minute
 | 1.0.1 | 2026-11-11 | Imported into skills-catalog from pr-review-bots `skills/cross-review` at `a79c80f`; the Anthropic co-author address is described instead of quoted |
 | 1.0.2 | 2026-11-19 | Synced the `@codex` exception from pr-review-bots: only a bare `@codex` trigger (alone or followed by whitespace) in a plain comment or close comment stays on Kenny's account; `gh pr review` always goes through the bot |
 | 1.0.3 | 2026-12-17 | Adds evals.json (EVL-1) |
+| 1.0.4 | 2026-12-24 | Synced the stand-in review from pr-review-bots: prbot lets the other agent review when one is off or out of usage, and the report says so |
