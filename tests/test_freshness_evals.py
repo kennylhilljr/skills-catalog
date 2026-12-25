@@ -849,6 +849,23 @@ class PartialProgressTest(unittest.TestCase):
         for cli in nightly.CLIS:
             self.assertEqual(self._case_calls(script, cli), self.CASES)
 
+    def test_an_upstream_hit_behind_a_lock_reruns_a_completed_skill(self):
+        state = smod.empty_state()
+        self._step(Script(), state)
+        self.assertNotIn('demo', state['evals']['partial'])
+        script = Script()
+        step = nightly.EvalStep(state, {'demo': (self.folder, 'h1')}, dict(VERSIONS), dict(MODELS),
+                                run_case=script.run_case, grade_call=script.grade_call,
+                                blocker=lambda cli: 'held: work.lock', clock=lambda: NOW, run_id='mac-2',
+                                canary_folder=self.canary, upstream_hits={'demo': ['fp1']})
+        step.run()
+        self.assertEqual(script.calls, [])
+        script = Script()
+        self._step(script, state)
+        for cli in nightly.CLIS:
+            self.assertEqual(self._case_calls(script, cli), self.CASES)
+        self.assertNotIn('demo', state['evals']['queue'])
+
     def test_a_partial_without_cli_keys_resets_on_a_new_trigger(self):
         state = self._capped()
         del state['evals']['partial']['demo']['keys']

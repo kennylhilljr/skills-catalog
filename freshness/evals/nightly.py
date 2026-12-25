@@ -592,7 +592,7 @@ class EvalStep:
         # before anything can end the run early.
         partials = self._partials()
         for name, _reasons in ordered:
-            if name in partials and self.upstream_hits.get(name):
+            if self.upstream_hits.get(name):
                 partials[name] = self._partial(name, self.skills[name][1])
         reason = self.blocker(None)
         if reason:
