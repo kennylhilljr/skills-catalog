@@ -28,6 +28,9 @@ One eval run (`EvalStep.run`)
    lock stops the whole run, a CLI at its cap or in backoff is skipped. A
    skill that could not finish on both CLIs keeps its outcomes so far in
    `state["evals"]["partial"]` and waits in the queue for the next run.
+   When its trigger changes before it finishes, a CLI whose own inputs
+   (content hash, CLI version, model) did not change keeps its outcomes and
+   score there; a new upstream finding or a content change resets both.
 4. A CLI that finished every case of a skill gets one score in
    `state["evals"]["results"][skill][cli]`, and a passing score is also kept
    in `state["evals"]["passes"][skill][cli]` as the baseline for the next
@@ -104,7 +107,7 @@ KIND_CANARY = 'eval-canary'
 
 RESULTS_KEY = 'results'    # state["evals"]["results"][skill][cli] = latest score
 PASSES_KEY = 'passes'      # state["evals"]["passes"][skill][cli] = last passing score
-PARTIAL_KEY = 'partial'    # state["evals"]["partial"][skill] = {"trigger", "base", "outcomes", "scored"}
+PARTIAL_KEY = 'partial'    # state["evals"]["partial"][skill] = {"trigger", "base", "keys", "outcomes", "scored"}
 FOLDED_KEY = 'folded'      # state["evals"]["folded"][fp] = {"finding", "at"}: a regression the issue cap folded
 
 # A CLI that stops on its usage limit says so in its output; such a session
@@ -407,6 +410,28 @@ class EvalStep:
             trigger = partial['trigger']
         return trigger, base
 
+    def _partial(self, name, content_hash):
+        """The progress of `name` this run starts from; `state` is not changed.
+
+        `keys[cli]` identifies the inputs of that CLI alone. When the trigger
+        changed, a CLI with the same key keeps its outcomes and score, so a
+        new version of the other CLI does not run it again. An upstream
+        finding named this run resets both.
+        """
+        trigger, base = self._trigger(name, content_hash)
+        keys = {cli: schedule.trigger_key(content_hash, {cli: self.versions.get(cli)},
+                                          {cli: self.models.get(cli)}) for cli in CLIS}
+        stored = ((self.state.get('evals') or {}).get(PARTIAL_KEY) or {}).get(name)
+        if not isinstance(stored, dict):
+            stored = {}
+        if stored.get('trigger') == trigger:
+            return dict(stored, keys=keys)  # same trigger, so the same inputs
+        before = {} if self.upstream_hits.get(name) else stored.get('keys') or {}
+        kept = [cli for cli in CLIS if before.get(cli) == keys[cli]]
+        return {'trigger': trigger, 'base': base, 'keys': keys,
+                'outcomes': {cli: v for cli, v in (stored.get('outcomes') or {}).items() if cli in kept},
+                'scored': [cli for cli in stored.get('scored') or () if cli in kept]}
+
     def _partials(self):
         evals = self._evals()
         if not isinstance(evals.get(PARTIAL_KEY), dict):
@@ -427,10 +452,13 @@ class EvalStep:
         for name, reasons in ordered:
             folder, content_hash = self.skills[name]
             cases = load_cases(folder) or []
-            trigger, _base = self._trigger(name, content_hash)
+            partial = self._partial(name, content_hash)
             for cli in CLIS:
-                count = sum(schedule.case_runs_left(self.state, name, run_key(cli, case['id']), trigger)
-                            for _section, case in cases)
+                done = partial['outcomes'].get(cli) or {}
+                count = 0 if cli in partial['scored'] else sum(
+                    min(schedule.case_runs_left(self.state, name, run_key(cli, case['id']), partial['trigger']),
+                        schedule.CASE_RUNS_PER_TRIGGER - len(done.get(case['id']) or ()))
+                    for _section, case in cases)
                 total += count
                 self.out('evals: would run %s on %s: %d sessions (%s)' % (name, cli, count, ', '.join(reasons)))
         self.out('evals: %d skills due, %d sessions planned, none started (dry run)' % (len(ordered), total))
@@ -575,10 +603,8 @@ class EvalStep:
             if not cases:
                 self.errors.append('%s has no readable evals.json (EVL-1)' % name)
                 continue
-            trigger, base = self._trigger(name, content_hash)
-            partial = partials.get(name)
-            if not isinstance(partial, dict) or partial.get('trigger') != trigger:
-                partial = partials[name] = {'trigger': trigger, 'base': base, 'outcomes': {}, 'scored': []}
+            partial = partials[name] = self._partial(name, content_hash)
+            trigger = partial['trigger']
             for cli in CLIS:
                 if stopped or cli in partial['scored'] or cli not in self.active:
                     continue

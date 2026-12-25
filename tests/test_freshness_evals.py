@@ -47,6 +47,7 @@ class Script:
         self.passes = passes or (lambda cli, skill, cid, n: True)
         self.canary = canary or (lambda cli: True)
         self.limited = set(limited)
+        self.versions = dict(VERSIONS)
         self.calls = []
         self.counts = {}
 
@@ -55,7 +56,7 @@ class Script:
         n = self.counts.get((cli, skill, cid), 0)
         self.counts[(cli, skill, cid)] = n + 1
         self.calls.append((cli, skill, cid))
-        record = {'cli': cli, 'cli_version': VERSIONS[cli], 'model': MODELS[cli], 'case_id': skill + '/' + cid,
+        record = {'cli': cli, 'cli_version': self.versions[cli], 'model': MODELS[cli], 'case_id': skill + '/' + cid,
                   'trace_lines': [], 'exit': 0, 'seconds': 0.1}
         if (cli, skill, cid) in self.limited:
             record['trace_lines'] = ['{"type":"error","message":"You have hit your usage limit"}']
@@ -758,6 +759,94 @@ class RunnerTests(unittest.TestCase):
         self.assertTrue(ok, job.errors)
         self.assertNotIn('evals', job.calls)
         self.assertFalse(any(e.get('evals_ok') for e in fake.written_state()['results'].values()))
+
+
+class PartialProgressTest(unittest.TestCase):
+    """A skill Codex finished while Claude was capped keeps that progress (#325)."""
+
+    setUp = StepTests.setUp
+    _step = StepTests._step
+
+    CASES = 6 * 3
+
+    def _capped(self, cli_blocked='claude'):
+        state = smod.empty_state()
+        self._step(Script(), state, blocker=lambda cli: 'cap' if cli == cli_blocked else None)
+        self.assertEqual(state['evals']['partial']['demo']['scored'], ['codex'])
+        return state
+
+    def _case_calls(self, script, cli):
+        return len([c for c in script.calls if c[0] == cli and c[1] == 'demo'])
+
+    def _new_claude(self, state, **kwargs):
+        script = Script()
+        script.versions['claude'] = '2.1.999'
+        step = self._step(script, state, versions=script.versions, **kwargs)
+        self.assertEqual(step.errors, [])
+        return script, step
+
+    def test_a_claude_version_change_does_not_rerun_codex(self):
+        state = self._capped()
+        codex = copy.deepcopy(state['evals']['results']['demo']['codex'])
+        script, _step = self._new_claude(state)
+        self.assertEqual(self._case_calls(script, 'codex'), 0)
+        self.assertIn(('codex', nightly.CANARY, 'p1'), script.calls)
+        self.assertEqual(self._case_calls(script, 'claude'), self.CASES)
+        self.assertEqual(state['evals']['results']['demo']['codex'], codex)
+        self.assertNotIn('demo', state['evals']['queue'])
+        self.assertNotIn('demo', state['evals']['partial'])
+        self.assertEqual(state['evals']['skills']['demo']['cli']['claude'], '2.1.999')
+
+    def test_unfinished_codex_outcomes_are_kept(self):
+        state = smod.empty_state()
+        script = Script()
+        # Two canaries, then 5 Codex case runs before Codex is capped too.
+        self._step(script, state, blocker=lambda cli: 'cap' if cli == 'claude' and script.calls
+                   or cli == 'codex' and len(script.calls) >= 6 else None)
+        done = self._case_calls(script, 'codex')
+        self.assertTrue(0 < done < self.CASES)
+        script, _step = self._new_claude(state)
+        self.assertEqual(self._case_calls(script, 'codex'), self.CASES - done)
+
+    def test_a_dry_run_plans_no_codex_sessions(self):
+        state = self._capped()
+        before = copy.deepcopy(state)
+        _script, step = self._new_claude(state, dry_run=True)
+        self.assertTrue(any('demo on codex: 0 sessions' in line for line in step.printed))
+        self.assertTrue(any('demo on claude: %d sessions' % self.CASES in line for line in step.printed))
+        self.assertEqual(state, before)
+
+    def test_a_content_change_reruns_both_clis(self):
+        state = self._capped()
+        script = Script()
+        self._step(script, state, hash_='h2')
+        for cli in nightly.CLIS:
+            self.assertEqual(self._case_calls(script, cli), self.CASES)
+            self.assertEqual(state['evals']['results']['demo'][cli]['hash'], 'h2')
+
+    def test_an_upstream_hit_reruns_both_clis(self):
+        state = self._capped()
+        script = Script()
+        step = nightly.EvalStep(state, {'demo': (self.folder, 'h1')}, dict(VERSIONS), dict(MODELS),
+                                run_case=script.run_case, grade_call=script.grade_call,
+                                blocker=lambda cli: None, clock=lambda: NOW, run_id='mac-2',
+                                canary_folder=self.canary, upstream_hits={'demo': ['fp1']})
+        step.run()
+        for cli in nightly.CLIS:
+            self.assertEqual(self._case_calls(script, cli), self.CASES)
+
+    def test_a_partial_without_cli_keys_resets_on_a_new_trigger(self):
+        state = self._capped()
+        del state['evals']['partial']['demo']['keys']
+        script, _step = self._new_claude(state)
+        self.assertEqual(self._case_calls(script, 'codex'), self.CASES)
+
+    def test_a_partial_without_cli_keys_gets_them_on_an_unchanged_run(self):
+        state = self._capped()
+        del state['evals']['partial']['demo']['keys']
+        self._step(Script(), state, blocker=lambda cli: 'cap' if cli == 'claude' else None)
+        script, _step = self._new_claude(state)
+        self.assertEqual(self._case_calls(script, 'codex'), 0)
 
 
 class AdvanceTests(unittest.TestCase):
