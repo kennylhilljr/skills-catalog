@@ -49,7 +49,7 @@ When an agent misbehaves (wrong output, an endless loop, tool errors, truncated 
 
 After running through the checklist, the final answer must include:
 - The first checklist item that failed, by number and title (for example "4. Loop termination conditions")
-- Exact evidence (log line, message structure, token count). Cite code by file and line number (for example `path/to/file.py:12`), and quote the log line when there is one
+- Exact evidence (log line, message structure, token count). Cite code by file and line number (for example `path/to/file.py:12`), and quote the relevant log excerpt when there is one. Redact secrets, tokens, credentials and personal data in any quoted evidence as `[REDACTED]`, keeping the error text and line reference
 - One concrete fix to apply
 - How to verify the fix worked, such as rerunning the agent and confirming the logged error is gone
 
@@ -61,4 +61,4 @@ After running through the checklist, the final answer must include:
 | 1.0.1 | 2026-11-26 | Shortened the first sentence of the description to 200 characters or fewer (freshness FRS-7) |
 | 1.0.2 | 2026-12-17 | Adds evals.json (EVL-1) |
 | 1.0.3 | 2026-12-22 | Description also names an agent that fails or errors on every run, an API 400 and reading the agent's code and run log, so it fires on that case (EVL-5, #297) |
-| 1.0.4 | 2026-12-25 | Output format asks for the failed checklist item by number and title, code evidence by file and line number, and a verification step (#331) |
+| 1.0.4 | 2026-12-25 | Output format asks for the failed checklist item by number and title, code evidence by file and line number, and a verification step; quoted evidence is redacted (#331) |
