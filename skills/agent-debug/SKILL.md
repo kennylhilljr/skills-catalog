@@ -2,7 +2,7 @@
 name: agent-debug
 description: Debug a misbehaving LLM agent with an ordered checklist covering tool schemas, context pressure, tool call pairing, loop termination, prompt conflicts, error handling, model tier and rate limits. Use when an agent fails or errors on every run, loops, stalls, fails tool calls, gets an API 400, truncates or returns unexpected output, including when the agent's code and run log are in the repo.
 metadata:
-  catalog-version: "1.0.3"
+  catalog-version: "1.0.4"
   catalog-owner: "kennylhilljr"
   catalog-provenance: "own"
   catalog-targets: "claude,codex"
@@ -47,11 +47,11 @@ When an agent misbehaves (wrong output, an endless loop, tool errors, truncated 
 
 ## Output format
 
-After running through the checklist, report:
-- Which check failed first
-- Exact evidence (log line, message structure, token count)
+After running through the checklist, the final answer must include:
+- The first checklist item that failed, by number and title (for example "4. Loop termination conditions")
+- Exact evidence (log line, message structure, token count). Cite code by file and line number (for example `path/to/file.py:12`), and quote the log line when there is one
 - One concrete fix to apply
-- How to verify the fix worked
+- How to verify the fix worked, such as rerunning the agent and confirming the logged error is gone
 
 ## Changelog
 
@@ -61,3 +61,4 @@ After running through the checklist, report:
 | 1.0.1 | 2026-11-26 | Shortened the first sentence of the description to 200 characters or fewer (freshness FRS-7) |
 | 1.0.2 | 2026-12-17 | Adds evals.json (EVL-1) |
 | 1.0.3 | 2026-12-22 | Description also names an agent that fails or errors on every run, an API 400 and reading the agent's code and run log, so it fires on that case (EVL-5, #297) |
+| 1.0.4 | 2026-12-25 | Output format asks for the failed checklist item by number and title, code evidence by file and line number, and a verification step (#331) |
