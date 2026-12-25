@@ -588,6 +588,12 @@ class EvalStep:
             self.print_plan(ordered)
             return
         now = smod.require_utc(self.clock())
+        # An upstream finding is named in one run only, so its reset is saved
+        # before anything can end the run early.
+        partials = self._partials()
+        for name, _reasons in ordered:
+            if name in partials and self.upstream_hits.get(name):
+                partials[name] = self._partial(name, self.skills[name][1])
         reason = self.blocker(None)
         if reason:
             self.out('evals: not started, pipeline work holds priority: %s (EVL-15)' % reason)
@@ -596,7 +602,6 @@ class EvalStep:
             return
         self.run_canary()
         stopped = False
-        partials = self._partials()
         for name, reasons in ordered:
             folder, content_hash = self.skills[name]
             cases = load_cases(folder)

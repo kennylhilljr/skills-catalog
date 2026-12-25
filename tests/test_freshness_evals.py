@@ -835,6 +835,20 @@ class PartialProgressTest(unittest.TestCase):
         for cli in nightly.CLIS:
             self.assertEqual(self._case_calls(script, cli), self.CASES)
 
+    def test_an_upstream_hit_behind_a_lock_still_reruns_both_clis(self):
+        state = self._capped()
+        script = Script()
+        step = nightly.EvalStep(state, {'demo': (self.folder, 'h1')}, dict(VERSIONS), dict(MODELS),
+                                run_case=script.run_case, grade_call=script.grade_call,
+                                blocker=lambda cli: 'held: work.lock', clock=lambda: NOW, run_id='mac-2',
+                                canary_folder=self.canary, upstream_hits={'demo': ['fp1']})
+        step.run()
+        self.assertEqual(script.calls, [])
+        # The finding is not named again, and Claude was upgraded in the meantime.
+        script, _step = self._new_claude(state)
+        for cli in nightly.CLIS:
+            self.assertEqual(self._case_calls(script, cli), self.CASES)
+
     def test_a_partial_without_cli_keys_resets_on_a_new_trigger(self):
         state = self._capped()
         del state['evals']['partial']['demo']['keys']
