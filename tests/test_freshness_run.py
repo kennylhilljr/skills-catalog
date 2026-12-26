@@ -283,6 +283,18 @@ class ActionsHalfTests(unittest.TestCase):
         self.assertNotIn('freshness-state', json.dumps([b for m, p, b in fake.requests
                                                         if m == 'POST' and p.endswith('/pulls')]))
 
+    def test_state_commit_credits_the_owner_once(self):
+        """FRS-24: the commit made through cas_write_state carries the trailer once."""
+        trailer = 'Co-authored-by: Kenny <29928292+kennylhilljr@users.noreply.github.com>'
+        for state in (None, smod.empty_state()):
+            fake = FakeGitHub(state)
+            gh = ghmod.GitHub(REPO, 'test-' + 'token', transport=fake)
+            parent = None if state is None else fake.state_sha
+            self.assertTrue(runmod.cas_write_state(gh, '{}\n', parent, 'state (FRS-24)'))
+            messages = [b['message'] for m, p, b in fake.requests
+                        if m == 'POST' and p.endswith('/git/commits')]
+            self.assertEqual(messages, ['state (FRS-24)\n\n' + trailer])
+
     def test_no_write_targets_main(self):
         fake = FakeGitHub()
         _execute('actions', fake)
