@@ -761,6 +761,73 @@ class RunnerTests(unittest.TestCase):
         self.assertFalse(any(e.get('evals_ok') for e in fake.written_state()['results'].values()))
 
 
+class QueueBlockerTest(unittest.TestCase):
+    """A queued skill records and prints what blocked each CLI that has not scored it (#325)."""
+
+    setUp = StepTests.setUp
+    _step = StepTests._step
+
+    def _blocked(self, state):
+        return state['evals']['queue']['demo'].get('blocked')
+
+    def test_a_cap_is_recorded_for_the_capped_cli_only(self):
+        state = smod.empty_state()
+        cap = 'cap: codex reached 120 sessions today'
+        step = self._step(Script(), state, blocker=lambda cli: cap if cli == 'codex' else None)
+        self.assertEqual(self._blocked(state), {'codex': cap})
+        self.assertIn('evals: demo queued: codex: ' + cap, step.printed)
+
+    def test_a_canary_that_did_not_fire_is_recorded(self):
+        state = smod.empty_state()
+        self._step(Script(canary=lambda cli: cli != 'codex'), state)
+        self.assertEqual(self._blocked(state), {'codex': 'canary did not fire'})
+
+    def test_a_usage_limit_on_a_case_or_the_canary_is_recorded(self):
+        for skill in ('demo', nightly.CANARY):
+            state = smod.empty_state()
+            self._step(Script(limited={('codex', skill, 'p1')}), state)
+            self.assertEqual(self._blocked(state), {'codex': 'usage limit'}, skill)
+
+    def test_a_lock_before_the_start_is_recorded_for_each_unscored_cli(self):
+        state = smod.empty_state()
+        self._step(Script(), state, blocker=lambda cli: 'held: work.lock')
+        self.assertEqual(self._blocked(state), {cli: 'held: work.lock' for cli in nightly.CLIS})
+        state = smod.empty_state()
+        self._step(Script(), state, blocker=lambda cli: 'cap' if cli == 'claude' else None)
+        self._step(Script(), state, blocker=lambda cli: 'held: tick.lock')
+        self.assertEqual(self._blocked(state), {'claude': 'held: tick.lock'})
+
+    def test_a_lock_mid_run_keeps_the_earlier_blocker_of_the_other_cli(self):
+        state = smod.empty_state()
+        script = Script(canary=lambda cli: cli != 'codex')
+        self._step(script, state,
+                   blocker=lambda cli: 'held: tick.lock' if cli is None and len(script.calls) >= 6 else None)
+        self.assertEqual(self._blocked(state), {'claude': 'held: tick.lock', 'codex': 'canary did not fire'})
+
+    def test_a_failed_session_is_recorded_without_the_error_text(self):
+        for skill, expected in ((nightly.CANARY, 'canary session failed'), ('demo', 'session failed')):
+            script = Script()
+            real = script.run_case
+
+            def run_case(cli, case, root=None):
+                if cli == 'claude' and case['skill'] == skill:
+                    raise nightly.execute.ExecuteError('cannot read /private/place')
+                return real(cli, case, root)
+            script.run_case = run_case
+            state = smod.empty_state()
+            step = self._step(script, state)
+            self.assertEqual(self._blocked(state), {'claude': expected})
+            alert = schedule.queue_alerts(state, NOW + datetime.timedelta(days=3))[0]
+            self.assertNotIn('/private/place', json.dumps([state['evals']['queue'], alert, step.printed]))
+
+    def test_unreadable_cases_replace_the_blocker_of_a_queued_skill(self):
+        state = smod.empty_state()
+        self._step(Script(), state, blocker=lambda cli: 'held: work.lock')
+        os.remove(os.path.join(self.folder, 'evals.json'))
+        self._step(Script(), state)
+        self.assertEqual(self._blocked(state), {cli: 'no readable evals.json' for cli in nightly.CLIS})
+
+
 class PartialProgressTest(unittest.TestCase):
     """A skill Codex finished while Claude was capped keeps that progress (#325)."""
 

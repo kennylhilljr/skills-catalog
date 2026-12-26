@@ -31,6 +31,8 @@ One eval run (`EvalStep.run`)
    When its trigger changes before it finishes, a CLI whose own inputs
    (content hash, CLI version, model) did not change keeps its outcomes and
    score there; a new upstream finding or a content change resets both.
+   Each queued skill records, and prints, what blocked every CLI that has not
+   scored it: a `blocker` string or fixed text, never an error message.
 4. A CLI that finished every case of a skill gets one score in
    `state["evals"]["results"][skill][cli]`, and a passing score is also kept
    in `state["evals"]["passes"][skill][cli]` as the baseline for the next
@@ -380,6 +382,8 @@ class EvalStep:
         self.canary = {}      # cli -> True (fired) | False (did not fire)
         self.sessions = 0
         self.active = []
+        self.blocked = {}     # cli -> why it is not used or stopped this run (published: no error text)
+        self.pipeline_lock = None  # the lock that stopped the whole run
         self.scored = []      # (name, cli) scored this run
 
     # -- planning ----------------------------------------------------------
@@ -438,6 +442,13 @@ class EvalStep:
             evals[PARTIAL_KEY] = {}
         return evals[PARTIAL_KEY]
 
+    def _queue(self, name, reasons, partial, now, why=None):
+        """Queue `name` with what blocked each CLI that has not scored it; `why` covers a CLI with no own reason."""
+        blocked = {cli: self.blocked.get(cli) or why for cli in CLIS if cli not in partial['scored']}
+        blocked = {cli: reason for cli, reason in blocked.items() if reason}
+        schedule.enqueue(self.state, name, reasons, now, blocked=blocked)
+        self.out('evals: %s queued: %s' % (name, schedule.blocked_text(blocked)))
+
     def print_plan(self, ordered):
         canary_cases = load_cases(self.canary_folder) or []
         self.out('evals: would run the zz-canary positive case once on %s first (EVL-10)'
@@ -479,6 +490,7 @@ class EvalStep:
         return record, parsed, limited
 
     def _start_failed(self, cli, err):
+        self.blocked[cli] = 'session failed'
         self.errors.append('%s session failed: %s' % (cli, err))
         if cli in self.active:
             self.active.remove(cli)
@@ -487,11 +499,13 @@ class EvalStep:
         cases = [c for s, c in (load_cases(self.canary_folder) or []) if s == 'positive']
         if not cases:
             self.errors.append('the zz-canary evals.json has no positive case (EVL-10)')
+            self.blocked.update(dict.fromkeys(CLIS, 'no canary case'))
             return
         case = dict(cases[0], skill=CANARY)
         for cli in CLIS:
             reason = self.blocker(cli)
             if reason:
+                self.blocked[cli] = reason
                 self.out('evals: %s not used this run: %s' % (cli, reason))
                 continue
             try:
@@ -499,10 +513,12 @@ class EvalStep:
             except execute.ExecuteError as err:
                 # The harness could not even start the canary: as broken as a canary that did not fire.
                 self._start_failed(cli, err)
+                self.blocked[cli] = 'canary session failed'
                 self.canary[cli] = False
                 self.alerts.append(canary_alert(cli, self.run_id, 'the session failed: %s' % err))
                 continue
             if limited:
+                self.blocked[cli] = 'usage limit'
                 self.out('evals: %s hit its usage limit on the canary; backing off (EVL-15)' % cli)
                 continue
             fired = CANARY in (parsed.get('fired') or ())
@@ -510,6 +526,7 @@ class EvalStep:
             if fired:
                 self.active.append(cli)
             else:
+                self.blocked[cli] = 'canary did not fire'
                 why = parsed.get('reason') or 'trace complete, no fire'
                 self.errors.append('the zz-canary did not fire on %s (EVL-10)' % cli)
                 self.alerts.append(canary_alert(cli, self.run_id, why))
@@ -534,10 +551,12 @@ class EvalStep:
                     and schedule.case_runs_left(self.state, name, key, trigger) > 0:
                 reason = self.blocker(None)
                 if reason:
+                    self.pipeline_lock = reason
                     self.out('evals: stopped, pipeline work holds priority: %s (EVL-15)' % reason)
                     raise StopIteration
                 reason = self.blocker(cli)
                 if reason:
+                    self.blocked[cli] = reason
                     self.out('evals: %s stopped: %s' % (cli, reason))
                     self.active.remove(cli)
                     return False
@@ -548,6 +567,7 @@ class EvalStep:
                     return False
                 if limited:
                     # Not a run of the case: it keeps its 3 runs for after the backoff.
+                    self.blocked[cli] = 'usage limit'
                     self.out('evals: %s hit its usage limit; backing off (EVL-15)' % cli)
                     self.active.remove(cli)
                     return False
@@ -598,25 +618,26 @@ class EvalStep:
         if reason:
             self.out('evals: not started, pipeline work holds priority: %s (EVL-15)' % reason)
             for name, reasons in ordered:
-                schedule.enqueue(self.state, name, reasons, now)
+                self._queue(name, reasons, self._partial(name, self.skills[name][1]), now, reason)
             return
         self.run_canary()
-        stopped = False
         for name, reasons in ordered:
             folder, content_hash = self.skills[name]
             cases = load_cases(folder)
             if not cases:
                 self.errors.append('%s has no readable evals.json (EVL-1)' % name)
+                if name in self._evals()['queue']:
+                    schedule.enqueue(self.state, name, reasons, now,
+                                     blocked=dict.fromkeys(CLIS, 'no readable evals.json'))
                 continue
             partial = partials[name] = self._partial(name, content_hash)
             trigger = partial['trigger']
             for cli in CLIS:
-                if stopped or cli in partial['scored'] or cli not in self.active:
+                if self.pipeline_lock or cli in partial['scored'] or cli not in self.active:
                     continue
                 try:
                     done = self._run_cli(name, cases, cli, trigger, partial)
                 except StopIteration:
-                    stopped = True
                     break
                 if done:
                     self._finish_cli(name, cases, cli, content_hash, partial)
@@ -625,7 +646,7 @@ class EvalStep:
                                      smod.require_utc(self.clock()))
                 partials.pop(name, None)
             else:
-                schedule.enqueue(self.state, name, reasons, now)
+                self._queue(name, reasons, partial, now, self.pipeline_lock)
 
     def canary_clean(self):
         """True when the canary ran and fired on both CLIs this run, so `eval-canary` alerts may close."""

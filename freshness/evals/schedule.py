@@ -11,7 +11,8 @@ State section, `state["evals"]`::
     skills[name] = {"hash": str, "cli": {cli: version}, "models": {cli: model},
                     "at": iso}                 # the inputs of the last eval
     runs[name][trigger] = {"seq": int, "cases": {case_id: int}}   # last TRIGGERS_KEPT
-    queue[name] = {"since": "YYYY-MM-DD", "reasons": [reason]}
+    queue[name] = {"since": "YYYY-MM-DD", "reasons": [reason],
+                   "blocked": {cli: why}}      # from the last run that left it queued
     sessions = {"day": "YYYY-MM-DD", "started": {cli: int}}
     backoff[cli] = {"hours": int, "until": iso}
 
@@ -458,13 +459,20 @@ def may_start(now, state=None, cli=None, config=None, local_config=None, process
 # Queue (EVL-13)
 
 
-def enqueue(state, name, reasons, now):
-    """Hold `name` for a later day; the day it was first queued is kept and the reasons are merged."""
+def enqueue(state, name, reasons, now, blocked=None):
+    """Hold `name` for a later day; the day it was first queued is kept and the reasons are merged.
+
+    `blocked`: `{cli: why it did not score the skill}`, replacing the previous
+    value. It is published in the alert, so pass only fixed text or `blocker`
+    strings, never an error message.
+    """
     queue = section(state)['queue']
     entry = queue.get(name)
     if not isinstance(entry, dict) or not entry.get('since'):
         entry = queue[name] = {'since': smod.day_of(now), 'reasons': []}
     entry['reasons'] = sorted(set(entry.get('reasons') or []) | set(reasons or []))
+    if blocked is not None:
+        entry['blocked'] = dict(blocked)
     return state
 
 
@@ -497,6 +505,13 @@ def days_queued(state, name, now):
     return (smod.require_utc(now).date() - since).days
 
 
+def blocked_text(blocked):
+    """A queue entry's `blocked` value as `cli: why; cli: why`."""
+    if not isinstance(blocked, dict) or not blocked:
+        return 'not recorded'
+    return '; '.join('%s: %s' % (cli, blocked[cli]) for cli in sorted(blocked))
+
+
 def queue_alerts(state, now):
     """One `eval-queue` alert for the whole queue once any skill has waited QUEUE_ALERT_DAYS days, for `alerts.plan_alerts`.
 
@@ -508,8 +523,8 @@ def queue_alerts(state, now):
     the alert path keeps one issue with no new comments. The evidence moves
     only when the oldest queued skills leave the queue while later ones still
     wait, which gives at most one dated comment. `what_happened` lists the waiting skills
-    as a snapshot from when the issue was opened. Returns `[]` when no skill
-    has waited that long.
+    and what blocked each CLI, as a snapshot from when the issue was opened.
+    Returns `[]` when no skill has waited that long.
     """
     queue = _view(state)['queue']
     waiting = []
@@ -530,16 +545,19 @@ def queue_alerts(state, now):
     for name in waiting:
         reasons = queue[name].get('reasons')
         reasons = [str(r) for r in reasons] if isinstance(reasons, list) else []
-        lines.append('- `%s`: %s' % (name, ', '.join(reasons) or 'none'))
+        lines.append('- `%s`: %s; blocked: %s' % (name, ', '.join(reasons) or 'none',
+                                                  blocked_text(queue[name].get('blocked'))))
     return [{
         'kind': ALERT_KIND,
         'subject': ALERT_SUBJECT,
         'evidence': 'Oldest waiting skill queued since %s.' % oldest,
-        'what_happened': '%d skill(s) have waited %d or more days behind the daily session cap (EVL-13). '
-                         'Waiting when this issue was opened (a snapshot; later runs do not update it):\n\n%s'
+        'what_happened': '%d skill(s) have waited %d or more days in the eval queue (EVL-13). '
+                         'Waiting when this issue was opened, with what blocked each CLI on the last run that '
+                         'recorded it (a snapshot; later runs do not update it):\n\n%s'
                          % (len(waiting), QUEUE_ALERT_DAYS, '\n'.join(lines)),
-        'what_to_change': 'Raise `%s` in `freshness/config.json` or find what keeps the queue full; '
-                          'investigate; a no-code answer that names the fix is acceptable.' % CONFIG_KEY,
+        'what_to_change': 'Fix what blocks the CLIs above; raise `%s` in `freshness/config.json` only when '
+                          'the blocker is the cap; investigate; a no-code answer that names the fix is '
+                          'acceptable.' % CONFIG_KEY,
         'files': list(ALERT_FILES),
         'acceptance': ALERT_ACCEPTANCE,
     }]

@@ -254,6 +254,25 @@ class CapTest(unittest.TestCase):
         self.assertEqual([a for a in actions if a['op'] in ('open_issue', 'comment') and a.get('fingerprint') == fp],
                          [])
 
+    def test_the_alert_lists_the_latest_blockers_of_each_skill(self):
+        state = S.empty_state()
+        E.enqueue(state, 'alpha', ['content'], NOW, blocked={'claude': 'cap: claude reached 120 sessions today'})
+        E.enqueue(state, 'alpha', ['content'], NOW + DAY,
+                  blocked={'codex': 'canary did not fire', 'claude': 'usage limit'})
+        E.enqueue(state, 'beta', ['content'], NOW)
+        entry = state['evals']['queue']['alpha']
+        self.assertEqual(entry['since'], '2026-12-01')
+        self.assertEqual(entry['blocked'], {'claude': 'usage limit', 'codex': 'canary did not fire'})
+        E.enqueue(state, 'alpha', ['upstream'], NOW + 2 * DAY, blocked={'codex': 'session failed'})
+        self.assertEqual(entry['blocked'], {'codex': 'session failed'})  # replaced, not merged
+        alert = E.queue_alerts(state, NOW + 3 * DAY)[0]
+        self.assertIn('- `alpha`: content, upstream; blocked: codex: session failed', alert['what_happened'])
+        self.assertIn('- `beta`: content; blocked: not recorded', alert['what_happened'])
+        self.assertNotIn('behind the daily session cap', alert['what_happened'])
+        self.assertEqual(alert['evidence'], 'Oldest waiting skill queued since 2026-12-01.')
+        entry['blocked'] = 'damaged'
+        self.assertIn('blocked: not recorded', E.queue_alerts(state, NOW + 3 * DAY)[0]['what_happened'])
+
     def test_full_queue_raises_one_alert_not_a_storm(self):
         # Regression for the storm of 2026-12-23: a CLI update queued every skill and each raised its own alert.
         state = S.empty_state()
