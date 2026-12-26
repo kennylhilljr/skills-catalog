@@ -89,6 +89,7 @@ def _load(name, filename):
 
 bump_plan = _load('bump_plan_for_bump_consumers', 'bump_plan.py')
 bump_consumer = _load('bump_consumer_for_bump_consumers', 'bump_consumer.py')
+commit_trailer = _load('commit_trailer_for_bump_consumers', 'commit_trailer.py')
 
 CATALOG_URL = bump_consumer.CATALOG_URL
 SHARED = bump_consumer.SHARED
@@ -522,8 +523,9 @@ def bump_one(entry, tag, *, token, dry_run, excluded, freshness, out,
         _git(dest, ['checkout', '--quiet', '-B', BRANCH], env)
         _git(dest, ['-c', 'user.name=' + name, '-c', 'user.email=' + email,
                     '-c', 'commit.gpgsign=false', 'commit', '--quiet', '--no-verify',
-                    '-m', '%s\n\nBumps %s to %s (BMP-1, BMP-3). Opened by the bump bot, '
-                          'which never merges (BMP-4, INV-5).' % (title, SHARED, tag)], env)
+                    '-m', commit_trailer.with_trailer(
+                        '%s\n\nBumps %s to %s (BMP-1, BMP-3). Opened by the bump bot, '
+                        'which never merges (BMP-4, INV-5).' % (title, SHARED, tag))], env)
         remote_sha, tree, subject = remote_branch(dest, url, env, protocol_flags)
         # A concurrent run may have pushed a newer tag since the PR was read;
         # its commit subject names that tag, so never lease over it.

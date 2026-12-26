@@ -27,6 +27,8 @@ NOW = datetime.datetime(2026, 11, 18, 12, 0, tzinfo=datetime.timezone.utc)
 # Built at runtime so the repo never holds a token-like literal.
 TOKEN = 'test' + '-token-' + 'abc123'
 FP = fmod.fingerprint('deprecated-model', 'skills/demo/SKILL.md:old-model')
+TRAILER = 'Co-authored-by: Kenny <29928292+kennylhilljr@users.noreply.github.com>'
+STATE_TITLE = 'freshness: state (FRS-24, FRS-25, FRS-27)'
 
 
 class FakeGitHub:
@@ -141,6 +143,11 @@ class FakeGitHub:
     def tree_of(self, ref):
         tree = self.objects[self.objects[self.refs[ref]]['tree']]['tree']
         return {e['path']: e for e in tree}
+
+
+def commit_messages(fake):
+    return [body['message'] for method, path, body in fake.requests
+            if method == 'POST' and path.endswith('/git/commits')]
 
 
 def make_github(default_branch='main'):
@@ -308,6 +315,28 @@ class Inv5Test(unittest.TestCase):
         with self.assertRaises(gmod.GitHubError):
             gh.write_state('3\n')
         self.assertEqual(gh.read_state()[0], '2\n')
+
+    def test_pr_commits_credit_the_owner_once(self):
+        """FRS-12: open_pr and update_pr commits end with the trailer; titles are unchanged."""
+        gh, fake = make_github()
+        branch = fmod.branch_name(FP)
+        gh.apply([{'op': 'open_pr', 'fingerprint': FP, 'title': 't', 'body': 'b', 'labels': [],
+                   'files': {'a.txt': '1\n'}, 'branch': branch}])
+        results = gh.apply([{'op': 'update_pr', 'fingerprint': FP, 'number': 1,
+                             'files': {'a.txt': '2\n'}, 'branch': branch}])
+        self.assertTrue(results[0]['ok'], results)
+        self.assertEqual(commit_messages(fake), ['t (FRS-12)\n\n' + TRAILER] * 2)
+        self.assertEqual(fake.issues[1]['title'], 't')
+        self.assertEqual(fake.issues[1]['body'], 'b')
+
+    def test_state_commits_credit_the_owner_once(self):
+        """FRS-24: the first and a later state write carry the trailer exactly once."""
+        gh, fake = make_github()
+        gh.write_state('1\n')
+        gh.write_state('2\n')
+        gh.write_state('3\n', message='state (FRS-24)\n\n' + TRAILER)
+        self.assertEqual(commit_messages(fake), [STATE_TITLE + '\n\n' + TRAILER] * 2
+                         + ['state (FRS-24)\n\n' + TRAILER])
 
     def test_token_never_in_errors(self):
         gh, fake = make_github()

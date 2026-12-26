@@ -36,13 +36,21 @@ Python 3.9+, standard library only. Importing has no side effects.
 import base64
 import datetime
 import http.client
+import importlib.util
 import json
+import os
 import re
 import urllib.error
 import urllib.parse
 import urllib.request
 
 from . import finding as fmod
+
+_TRAILER_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                             'tools', 'commit_trailer.py')
+_spec = importlib.util.spec_from_file_location('freshness_github_commit_trailer', _TRAILER_PATH)
+_trailer = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_trailer)
 
 API = 'https://api.github.com'
 USER_AGENT = 'skills-catalog-freshness'
@@ -329,7 +337,7 @@ class GitHub:
             tree_body['base_tree'] = base_tree
         _, tree = self._request('POST', '/git/trees', tree_body)
         _, commit = self._request('POST', '/git/commits', {
-            'message': message, 'tree': tree['sha'], 'parents': [parent] if parent else []})
+            'message': _trailer.with_trailer(message), 'tree': tree['sha'], 'parents': [parent] if parent else []})
         return commit['sha']
 
     def _set_ref(self, ref, sha, force):

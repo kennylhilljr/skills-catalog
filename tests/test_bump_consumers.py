@@ -450,6 +450,20 @@ class RunTests(BumpConsumersTestCase):
         changed = git(self.bares[A], 'diff', '--name-only', 'main', runner.BRANCH).split()
         self.assertEqual(changed, [SHARED])
 
+    def test_bump_commit_credits_the_owner_once(self):
+        """BMP-1, BMP-3: the trailer is on the commit, not in the PR title or body."""
+        trailer = 'Co-authored-by: Kenny <29928292+kennylhilljr@users.noreply.github.com>'
+        for tag in (T2, T3):  # the first commit, then the newer tag's
+            self.assertEqual(self.run_tool(tag, only=A), 0, self.lines)
+            message = git(self.bares[A], 'log', '-1', '--format=%B', runner.BRANCH).rstrip('\n')
+            self.assertTrue(message.endswith('\n\n' + trailer), message)
+            self.assertEqual(message.count(trailer), 1, message)
+            self.assertEqual(git(self.bares[A], 'log', '-1', '--format=%s', runner.BRANCH).strip(),
+                             'skills: bump shared to ' + tag)
+            pr = self.fake.prs(A)[0]
+            self.assertNotIn(trailer, pr['title'])
+            self.assertNotIn(trailer, pr['body'])
+
     def test_label_only_when_the_consumer_has_it(self):
         self.fake.labels.add((A, 'skills-bump'))
         self.run_tool(T2)
