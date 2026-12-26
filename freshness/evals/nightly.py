@@ -442,9 +442,13 @@ class EvalStep:
             evals[PARTIAL_KEY] = {}
         return evals[PARTIAL_KEY]
 
-    def _queue(self, name, reasons, partial, now, why=None):
-        """Queue `name` with what blocked each CLI that has not scored it; `why` covers a CLI with no own reason."""
-        blocked = {cli: self.blocked.get(cli) or why for cli in CLIS if cli not in partial['scored']}
+    def _queue(self, name, reasons, partial, now, why=None, skill_why=None):
+        """Queue `name` with what blocked each CLI that has not scored it.
+
+        `why` covers a CLI with no reason of its own; `skill_why` stops the
+        skill on every CLI, so it replaces a CLI's own reason.
+        """
+        blocked = {cli: skill_why or self.blocked.get(cli) or why for cli in CLIS if cli not in partial['scored']}
         blocked = {cli: reason for cli, reason in blocked.items() if reason}
         schedule.enqueue(self.state, name, reasons, now, blocked=blocked)
         self.out('evals: %s queued: %s' % (name, schedule.blocked_text(blocked)))
@@ -627,8 +631,8 @@ class EvalStep:
             if not cases:
                 self.errors.append('%s has no readable evals.json (EVL-1)' % name)
                 if name in self._evals()['queue']:
-                    schedule.enqueue(self.state, name, reasons, now,
-                                     blocked=dict.fromkeys(CLIS, 'no readable evals.json'))
+                    self._queue(name, reasons, self._partial(name, content_hash), now,
+                                skill_why='no readable evals.json')
                 continue
             partial = partials[name] = self._partial(name, content_hash)
             trigger = partial['trigger']

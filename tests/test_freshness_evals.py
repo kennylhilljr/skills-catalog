@@ -828,6 +828,17 @@ class QueueBlockerTest(unittest.TestCase):
         self.assertEqual(self._blocked(state), {cli: 'no readable evals.json' for cli in nightly.CLIS})
 
 
+    def test_unreadable_cases_of_a_partly_scored_skill_block_only_the_unscored_cli(self):
+        state = smod.empty_state()
+        self._step(Script(), state, blocker=lambda cli: 'cap' if cli == 'claude' else None)
+        self.assertEqual(state['evals']['partial']['demo']['scored'], ['codex'])
+        os.remove(os.path.join(self.folder, 'evals.json'))
+        step = self._step(Script(), state)
+        self.assertEqual(self._blocked(state), {'claude': 'no readable evals.json'})
+        self.assertIn('evals: demo queued: claude: no readable evals.json', step.printed)
+        self.assertEqual(state['evals']['partial']['demo']['scored'], ['codex'])
+
+
 class PartialProgressTest(unittest.TestCase):
     """A skill Codex finished while Claude was capped keeps that progress (#325)."""
 
