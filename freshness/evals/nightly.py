@@ -24,8 +24,12 @@ One eval run (`EvalStep.run`)
 3. Each due skill runs every case of its `evals.json` up to
    `CASE_RUNS_PER_TRIGGER` times per CLI through part 4 (`run_case`), and
    part 3 parses each trace and grades the completed execution traces.
-   Before every session `blocker` (part 5) is asked: a held iwb or prbot
-   lock stops the whole run, a CLI at its cap or in backoff is skipped. A
+   Before every session `blocker` (part 5) is asked. While it reports
+   pipeline work (a held iwb or prbot lock, or a running review), a run with
+   `sleep` asks again every `WAIT_POLL_SECONDS`, for at most
+   `WAIT_BUDGET_SECONDS` in total; this applies before the canary too. Work
+   that is still there after that stops the whole run. A CLI at its cap or in
+   backoff is skipped without waiting. A
    skill that could not finish on both CLIs keeps its outcomes so far in
    `state["evals"]["partial"]` and waits in the queue for the next run.
    When its trigger changes before it finishes, a CLI whose own inputs
@@ -103,6 +107,10 @@ REGRESSION_DROP = 25
 NEGATIVE_MAX_FIRES = 1
 EXECUTION_FAIL_RUNS = 2
 PASS_MIN_FIRE_RATE = 50
+
+WAIT_POLL_SECONDS = 60
+WAIT_BUDGET_SECONDS = 2 * 60 * 60  # in total per run
+_PIPELINE_REASONS = ('held:', 'running:')  # `schedule.yield_reason`
 
 KIND_REGRESSION = 'eval-regression'
 KIND_CANARY = 'eval-canary'
@@ -358,10 +366,11 @@ class EvalStep:
     (part 4), `grade_call(prompt) -> reply` (the grader), `blocker(cli)`
     -> reason or None (part 5, `cli=None` asks only about the pipeline locks),
     `clock()` -> aware UTC time. `canary_folder` holds the canary's evals.json.
+    `sleep(seconds)` waits for pipeline work to finish; None never waits.
     """
 
     def __init__(self, state, skills, versions, models, run_case, grade_call, blocker, clock, run_id,
-                 canary_folder, upstream_hits=None, dry_run=False, out=None):
+                 canary_folder, upstream_hits=None, dry_run=False, out=None, sleep=None):
         # A dry run plans against a copy, so it changes nothing.
         self.state = copy.deepcopy(state) if dry_run else state
         self.skills = skills
@@ -376,6 +385,8 @@ class EvalStep:
         self.upstream_hits = upstream_hits or {}
         self.dry_run = dry_run
         self.out = out or (lambda text: None)
+        self.sleep = sleep
+        self.wait_left = WAIT_BUDGET_SECONDS
         self.findings = []
         self.alerts = []
         self.errors = []
@@ -480,6 +491,20 @@ class EvalStep:
 
     # -- sessions ------------------------------------------------------------
 
+    def _blocker(self, cli):
+        """`blocker(cli)`, after waiting out pipeline work while the run's wait budget lasts (EVL-15)."""
+        reason = self.blocker(cli)
+        waited = False
+        while reason and reason.startswith(_PIPELINE_REASONS) and self.sleep is not None and self.wait_left > 0:
+            if not waited:
+                self.out('evals: waiting for pipeline work: %s (EVL-15)' % reason)
+                waited = True
+            seconds = min(WAIT_POLL_SECONDS, self.wait_left)
+            self.sleep(seconds)
+            self.wait_left -= seconds
+            reason = self.blocker(cli)
+        return reason
+
     def _session(self, cli, case):
         """Start one session (counted against the day's cap) and return `(record, parsed, usage_limit)`."""
         now = smod.require_utc(self.clock())
@@ -507,7 +532,7 @@ class EvalStep:
             return
         case = dict(cases[0], skill=CANARY)
         for cli in CLIS:
-            reason = self.blocker(cli)
+            reason = self._blocker(cli)
             if reason:
                 self.blocked[cli] = reason
                 self.out('evals: %s not used this run: %s' % (cli, reason))
@@ -553,12 +578,12 @@ class EvalStep:
             key = run_key(cli, case['id'])
             while len(runs) < schedule.CASE_RUNS_PER_TRIGGER \
                     and schedule.case_runs_left(self.state, name, key, trigger) > 0:
-                reason = self.blocker(None)
+                reason = self._blocker(None)
                 if reason:
                     self.pipeline_lock = reason
                     self.out('evals: stopped, pipeline work holds priority: %s (EVL-15)' % reason)
                     raise StopIteration
-                reason = self.blocker(cli)
+                reason = self._blocker(cli)
                 if reason:
                     self.blocked[cli] = reason
                     self.out('evals: %s stopped: %s' % (cli, reason))
@@ -611,14 +636,14 @@ class EvalStep:
         if self.dry_run:
             self.print_plan(ordered)
             return
-        now = smod.require_utc(self.clock())
         # An upstream finding is named in one run only, so its reset is saved
         # before anything can end the run early.
         partials = self._partials()
         for name, _reasons in ordered:
             if self.upstream_hits.get(name):
                 partials[name] = self._partial(name, self.skills[name][1])
-        reason = self.blocker(None)
+        reason = self._blocker(None)
+        now = smod.require_utc(self.clock())
         if reason:
             self.out('evals: not started, pipeline work holds priority: %s (EVL-15)' % reason)
             for name, reasons in ordered:
