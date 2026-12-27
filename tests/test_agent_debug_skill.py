@@ -34,8 +34,14 @@ class OutputFormatTest(unittest.TestCase):
         self.assertIn('without editing files', output_section())
         self.assertNotIn('fix it before continuing', read_skill().split('## Changelog')[0])
 
-    def test_verification_names_the_logged_error(self):
-        self.assertIn('name the logged error that should disappear', output_section())
+    def test_verification_names_the_logged_error_when_there_is_one(self):
+        self.assertIn('if a logged error exists, name the one that should disappear', output_section())
+
+    def test_verification_without_a_logged_error_names_a_success_condition(self):
+        section = output_section()
+        self.assertIn('otherwise name an observable success condition', section)
+        self.assertIn('iteration limit', section)
+        self.assertIn('expected output', section)
 
 
 if __name__ == '__main__':

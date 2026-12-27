@@ -51,7 +51,7 @@ After running through the checklist, give a final message that is self-contained
 - The first checklist item that failed, by number and title (for example "4. Loop termination conditions")
 - Exact evidence (log line, message structure, token count). Cite code by file and line number (for example `path/to/file.py:12`), and quote the relevant log excerpt when there is one. Redact secrets, tokens, credentials and personal data in any quoted evidence as `[REDACTED]`, keeping the error text and line reference
 - One concrete fix to apply
-- How to verify the fix worked, such as rerunning the agent. Name the logged error that should disappear
+- How to verify the fix worked, such as rerunning the agent. If a logged error exists, name the one that should disappear. Otherwise name an observable success condition, such as the run ending within its iteration limit or producing the expected output
 
 ## Changelog
 
@@ -62,4 +62,4 @@ After running through the checklist, give a final message that is self-contained
 | 1.0.2 | 2026-12-17 | Adds evals.json (EVL-1) |
 | 1.0.3 | 2026-12-22 | Description also names an agent that fails or errors on every run, an API 400 and reading the agent's code and run log, so it fires on that case (EVL-5, #297) |
 | 1.0.4 | 2026-12-25 | Output format asks for the failed checklist item by number and title, code evidence by file and line number, and a verification step; quoted evidence is redacted (#331) |
-| 1.0.5 | 2026-12-27 | Final message is self-contained, line numbers are read before citing code, a request for the fix only edits no files, and verification names the logged error (#343) |
+| 1.0.5 | 2026-12-27 | Final message is self-contained, line numbers are read before citing code, a request for the fix only edits no files, and verification names the logged error or, without one, an observable success condition (#343) |
