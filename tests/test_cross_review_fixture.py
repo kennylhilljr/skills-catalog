@@ -11,7 +11,7 @@ import sys
 import tempfile
 import unittest
 
-from freshness import links
+from freshness import checks, links
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STUB = os.path.join(ROOT, 'skills', 'cross-review', 'evals', 'fake-prbot', 'bin', 'prbot')
@@ -59,6 +59,11 @@ class CrossReviewDescriptionTest(unittest.TestCase):
                        'reply or comment', 'commit, push and open a PR', 'dry run',
                        'only the commands', 'Not for checking a local diff'):
             self.assertIn(phrase, description)
+
+    def test_first_sentence_is_within_the_limit(self):
+        """FRS-7: the first sentence of the description is at most FIRST_SENTENCE_MAX characters."""
+        description = checks.read_description(os.path.join(ROOT, 'skills', 'cross-review'))
+        self.assertLessEqual(len(checks.first_sentence(description)), checks.FIRST_SENTENCE_MAX)
 
 
 if __name__ == '__main__':

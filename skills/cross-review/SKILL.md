@@ -1,6 +1,6 @@
 ---
 name: cross-review
-description: Use when asked to review a PR by number in Kenny's (kennylhilljr) GitHub repos, asked which agent should review it (routing), to draft or post a reply or comment on a PR or issue there, or to commit, push and open a PR. Applies even for a dry run, a routing check that posts nothing, or when only the commands are wanted; read this skill before running or quoting any prbot, gh or git command for these. Codex reviews what Claude wrote and Claude reviews what Codex wrote, or stands in while the other is out of usage; feedback is posted as claude-pr-gh[bot] or codex-pr-gh[bot], never under Kenny's account. Not for checking a local diff or a self-review when there is nothing to post.
+description: Use when asked to review a PR by number in Kenny's (kennylhilljr) GitHub repos, or asked which agent should review it (routing). Also use to draft or post a reply or comment on a PR or issue there, or to commit, push and open a PR. Applies even for a dry run, a routing check that posts nothing, or when only the commands are wanted; read this skill before running or quoting any prbot, gh or git command for these. Codex reviews what Claude wrote and Claude reviews what Codex wrote, or stands in while the other is out of usage; feedback is posted as claude-pr-gh[bot] or codex-pr-gh[bot], never under Kenny's account. Not for checking a local diff or a self-review when there is nothing to post.
 metadata:
   catalog-version: "1.0.5"
   catalog-owner: "pr-review-bots"
