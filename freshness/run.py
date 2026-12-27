@@ -1099,7 +1099,7 @@ class Run:
             run_case=lambda cli, case: ev.run_case(cli, case, self.root), grade_call=ev.grade_call,
             blocker=lambda cli: ev.blocker(clock(), self.state, cli), clock=clock, run_id=self.deps.run_id,
             canary_folder=os.path.join(self.root, '.held', nightly.CANARY),
-            upstream_hits=self.upstream_hits, dry_run=self.dry_run, out=self._print)
+            upstream_hits=self.upstream_hits, dry_run=self.dry_run, out=self._print, sleep=self.deps.sleep)
         try:
             step.run()
         finally:

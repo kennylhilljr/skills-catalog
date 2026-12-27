@@ -111,12 +111,12 @@ class StepTests(unittest.TestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
 
-    def _step(self, script, state, blocker=None, dry_run=False, hash_='h1', versions=VERSIONS):
+    def _step(self, script, state, blocker=None, dry_run=False, hash_='h1', versions=VERSIONS, sleep=None):
         out = []
         step = nightly.EvalStep(state, {'demo': (self.folder, hash_)}, dict(versions), dict(MODELS),
                                 run_case=script.run_case, grade_call=script.grade_call,
                                 blocker=blocker or (lambda cli: None), clock=lambda: NOW, run_id='mac-1',
-                                canary_folder=self.canary, dry_run=dry_run, out=out.append)
+                                canary_folder=self.canary, dry_run=dry_run, out=out.append, sleep=sleep)
         step.run()
         step.printed = out
         return step
@@ -276,6 +276,53 @@ class StepTests(unittest.TestCase):
         self.assertEqual(script.calls, [])
         self.assertEqual(state['evals']['queue']['demo']['reasons'], ['content'])
         self.assertEqual(step.errors, [])
+
+    def test_a_released_lock_resumes_the_run(self):
+        # Held before the canary (the first check) and again after 6 sessions (mid run).
+        for held_at in (0, 6):
+            script, state, slept = Script(), smod.empty_state(), []
+
+            def blocker(cli, script=script, slept=slept, held_at=held_at):
+                return 'held: work.lock' if len(script.calls) == held_at and len(slept) < 3 else None
+            step = self._step(script, state, blocker=blocker, sleep=slept.append)
+            self.assertEqual(slept, [60, 60, 60], held_at)
+            self.assertEqual(step.sessions, 2 * (6 * 3 + 1))
+            self.assertNotIn('demo', state['evals']['queue'])
+            self.assertIn('evals: waiting for pipeline work: held: work.lock (EVL-15)', step.printed)
+
+    def test_an_exhausted_wait_budget_still_queues_the_skill(self):
+        for reason in ('held: tick.lock', 'running: prbot review'):
+            script, state, slept = Script(), smod.empty_state(), []
+            self._step(script, state, blocker=lambda cli: reason, sleep=slept.append)
+            self.assertEqual(sum(slept), 2 * 60 * 60)
+            self.assertEqual(script.calls, [])
+            self.assertEqual(state['evals']['queue']['demo']['blocked'], {cli: reason for cli in nightly.CLIS})
+
+    def test_no_session_starts_while_the_lock_is_held(self):
+        script, state, slept, held = Script(), smod.empty_state(), [], []
+        real = script.run_case
+
+        def run_case(cli, case, root=None):
+            self.assertFalse(held[-1], 'a session started while the lock was held')
+            return real(cli, case, root)
+        script.run_case = run_case
+
+        def blocker(cli):
+            # Every other session finds the lock held for one poll; after 10 sessions it stays held.
+            n = len(script.calls)
+            held.append(n >= 10 or (n % 2 == 0 and len(slept) <= n // 2))
+            return 'held: work.lock' if held[-1] else None
+        self._step(script, state, blocker=blocker, sleep=slept.append)
+        self.assertEqual(len(script.calls), 10)
+        self.assertEqual(sum(slept), 2 * 60 * 60)  # one budget for the whole run
+        self.assertIn('demo', state['evals']['queue'])
+
+    def test_a_cap_or_backoff_does_not_wait(self):
+        for reason in ('cap: claude reached 120 sessions today', 'backoff: claude until 2026-12-27T01:00:00Z'):
+            slept = []
+            self._step(Script(), smod.empty_state(), blocker=lambda cli: reason if cli else None,
+                       sleep=slept.append)
+            self.assertEqual(slept, [], reason)
 
     def test_a_lock_taken_mid_run_stops_and_the_next_run_resumes(self):
         script = Script()
@@ -475,6 +522,14 @@ class RunnerTests(unittest.TestCase):
     def _low_fire(self):
         skill = self.SKILL
         return lambda cli, s, cid, n: cid.startswith('p') and (s != skill or cli != 'claude' or n == 0 and cid == 'p1')
+
+    def test_the_mac_half_waits_with_the_injected_sleep(self):
+        slept = []
+        fake = trun.FakeGitHub(_baseline_state(only=self.SKILL))
+        deps = trun._deps(fake, 'mac', cli_run=trun.FakeCli(), evals=FakeEvals(Script(), 'held: work.lock'),
+                          sleep=slept.append)
+        runmod.Run('mac', deps, root=ROOT).execute()
+        self.assertEqual(sum(slept), nightly.WAIT_BUDGET_SECONDS)
 
     def test_a_regression_opens_one_issue_and_a_second_run_updates_it(self):
         fake = trun.FakeGitHub(_baseline_state(only=self.SKILL))
