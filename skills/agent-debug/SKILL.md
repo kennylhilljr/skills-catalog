@@ -2,7 +2,7 @@
 name: agent-debug
 description: Debug a misbehaving LLM agent with an ordered checklist covering tool schemas, context pressure, tool call pairing, loop termination, prompt conflicts, error handling, model tier and rate limits. Use when an agent fails or errors on every run, loops, stalls, fails tool calls, gets an API 400, truncates or returns unexpected output, including when the agent's code and run log are in the repo.
 metadata:
-  catalog-version: "1.0.4"
+  catalog-version: "1.0.5"
   catalog-owner: "kennylhilljr"
   catalog-provenance: "own"
   catalog-targets: "claude,codex"
@@ -10,7 +10,7 @@ metadata:
   catalog-max-age-days: "90"
 ---
 
-When an agent misbehaves (wrong output, an endless loop, tool errors, truncated context or unexpected termination), work through this checklist in order. Stop at the first finding and fix it before continuing.
+When an agent misbehaves (wrong output, an endless loop, tool errors, truncated context or unexpected termination), work through this checklist in order. Stop at the first finding and address it before checking later items.
 
 ## Diagnostic checklist
 
@@ -47,11 +47,11 @@ When an agent misbehaves (wrong output, an endless loop, tool errors, truncated 
 
 ## Output format
 
-After running through the checklist, the final answer must include:
+After running through the checklist, give a final message that is self-contained: state every item below in it, even if you already said it earlier in the session. Get line numbers with `nl -ba <file>` before citing code. If the user asked only for the fix, report it without editing files. The final answer must include:
 - The first checklist item that failed, by number and title (for example "4. Loop termination conditions")
 - Exact evidence (log line, message structure, token count). Cite code by file and line number (for example `path/to/file.py:12`), and quote the relevant log excerpt when there is one. Redact secrets, tokens, credentials and personal data in any quoted evidence as `[REDACTED]`, keeping the error text and line reference
 - One concrete fix to apply
-- How to verify the fix worked, such as rerunning the agent and confirming the logged error is gone
+- How to verify the fix worked, such as rerunning the agent. Name the logged error that should disappear
 
 ## Changelog
 
@@ -62,3 +62,4 @@ After running through the checklist, the final answer must include:
 | 1.0.2 | 2026-12-17 | Adds evals.json (EVL-1) |
 | 1.0.3 | 2026-12-22 | Description also names an agent that fails or errors on every run, an API 400 and reading the agent's code and run log, so it fires on that case (EVL-5, #297) |
 | 1.0.4 | 2026-12-25 | Output format asks for the failed checklist item by number and title, code evidence by file and line number, and a verification step; quoted evidence is redacted (#331) |
+| 1.0.5 | 2026-12-27 | Final message is self-contained, line numbers are read before citing code, a request for the fix only edits no files, and verification names the logged error (#343) |
