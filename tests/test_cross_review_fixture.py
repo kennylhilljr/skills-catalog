@@ -47,6 +47,19 @@ class CrossReviewFixtureTest(unittest.TestCase):
             )
             self.assertEqual(routed.returncode, 3, routed.stderr)
 
+class CrossReviewDescriptionTest(unittest.TestCase):
+
+    def test_description_names_the_eval_triggers(self):
+        """EVL-1: the description names what the positive prompts ask and excludes local-only review."""
+        with open(os.path.join(ROOT, 'skills', 'cross-review', 'SKILL.md'), encoding='utf-8') as handle:
+            line = next(row for row in handle if row.startswith('description:'))
+        description = line[len('description:'):].strip()
+        self.assertLessEqual(len(description), 1024)
+        for phrase in ('Use when asked to review a PR by number', 'which agent should review',
+                       'reply or comment', 'commit, push and open a PR', 'dry run',
+                       'only the commands', 'Not for checking a local diff'):
+            self.assertIn(phrase, description)
+
 
 if __name__ == '__main__':
     unittest.main()

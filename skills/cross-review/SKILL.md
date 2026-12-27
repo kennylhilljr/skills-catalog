@@ -1,8 +1,8 @@
 ---
 name: cross-review
-description: Review a pull request in Kenny's (kennylhilljr) GitHub repos and post feedback as the right bot. Use when asked to review a PR, reply to review comments, post any comment on a PR or issue, or open a PR of your own. Codex reviews what Claude wrote and Claude reviews what Codex wrote, or stands in while the other is out of usage; feedback is posted as claude-pr-gh[bot] or codex-pr-gh[bot], never under Kenny's account.
+description: Use when asked to review a PR by number in Kenny's (kennylhilljr) GitHub repos, asked which agent should review it (routing), to draft or post a reply or comment on a PR or issue there, or to commit, push and open a PR. Applies even for a dry run, a routing check that posts nothing, or when only the commands are wanted; read this skill before running or quoting any prbot, gh or git command for these. Codex reviews what Claude wrote and Claude reviews what Codex wrote, or stands in while the other is out of usage; feedback is posted as claude-pr-gh[bot] or codex-pr-gh[bot], never under Kenny's account. Not for checking a local diff or a self-review when there is nothing to post.
 metadata:
-  catalog-version: "1.0.4"
+  catalog-version: "1.0.5"
   catalog-owner: "pr-review-bots"
   catalog-provenance: "own"
   catalog-targets: "claude,codex"
@@ -96,3 +96,4 @@ New commits on open, non-draft PRs are picked up by `prbot watch` every 5 minute
 | 1.0.2 | 2026-11-19 | Synced the `@codex` exception from pr-review-bots: only a bare `@codex` trigger (alone or followed by whitespace) in a plain comment or close comment stays on Kenny's account; `gh pr review` always goes through the bot |
 | 1.0.3 | 2026-12-17 | Adds evals.json (EVL-1) |
 | 1.0.4 | 2026-12-24 | Synced the stand-in review from pr-review-bots: prbot lets the other agent review when one is off or out of usage, and the report says so |
+| 1.0.5 | 2026-12-27 | Description front-loads the triggers (review by PR number, routing, replies, opening a PR, dry runs) and excludes local-only review, after the codex eval fired below the pass bar (#344) |
