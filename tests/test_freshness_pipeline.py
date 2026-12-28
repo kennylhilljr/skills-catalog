@@ -190,6 +190,32 @@ class StageWatchTests(unittest.TestCase):
         job.stage_watch()
         self.assertEqual((job.alerts, job.actions, fake.event_reads), ([], [], []))
 
+    def test_no_code_answer_is_not_stuck(self):
+        """PIP-3: the false alarm on issue #303, where iwb answered `bot:no-code`, is gone: no alert, comment or event read."""
+        issue = _issue(303, ['freshness', 'bot:no-code'], _ago(days=5))
+        events = {303: [_label_event('bot:queued', _ago(days=5)), _label_event('bot:no-code', _ago(days=4)),
+                        _label_event('bot:queued', _ago(days=4), 'unlabeled')]}
+        job, fake = _job(items=[issue], events=events)
+        job.stage_watch()
+        self.assertEqual(job.alerts, [])
+        self.assertEqual(job.actions, [])
+        self.assertEqual(fake.event_reads, [])
+
+    def test_no_code_answer_drops_an_old_record(self):
+        """PIP-3: an issue stuck before it was answered `bot:no-code` (the #304 case) loses its stage_watch record."""
+        queued = _issue(304, ['freshness', 'bot:queued'], _ago(days=5))
+        events = {304: [_label_event('bot:queued', _ago(days=5))]}
+        job, _ = _job(items=[queued], events=events)
+        job.stage_watch()
+        job._apply(job.actions)
+        self.assertIn('304', job.state[runmod.STAGE_KEY])
+        answered = _issue(304, ['freshness', 'bot:no-code'], _ago(days=5))
+        job2, _ = _job(state=job.state, items=[answered], events=events)
+        job2.stage_watch()
+        self.assertEqual(job2.alerts, [])
+        self.assertEqual(job2.actions, [])
+        self.assertEqual(job2.state[runmod.STAGE_KEY], {})
+
 
 class IssueCapTests(unittest.TestCase):
     def _finding_issue(self, n, label='freshness'):

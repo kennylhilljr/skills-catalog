@@ -385,7 +385,7 @@ The Mac job writes its results to a `freshness/state.json` and opens PRs and iss
 | Mac half running code that is not current `main` (the Mac checkout is updated by hand) | 3 days since the Actions half first saw the Mac heartbeat commit differ from `main` (behind, ahead, diverged, unknown, or no commit); a move to another stale commit keeps the start | alert (7.8) |
 | A watched source failing to fetch | 3 consecutive runs | issue |
 | Freshness PR open without review | 7 days | ping on the PR, then an issue |
-| Freshness issue not picked up by iwb (after M5) | 3 days | issue comment + Slack message (7.8) |
+| Freshness issue not picked up by iwb, or stuck in one iwb stage (after M5); issues labeled `bot:needs-kenny`, `bot:stop` or `bot:no-code` are not watched | 3 days | issue comment + Slack message (7.8) |
 | Skill past max age | 14 days in `re-review` | marked `stale` + Slack message (7.8) |
 | Bump PR open in a consumer | 7 days | Slack message (7.8) |
 
