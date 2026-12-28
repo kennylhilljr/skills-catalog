@@ -143,10 +143,11 @@ CODE_STALE_FIX = ('Bring the Mac checkout that launchd runs to `main`: `git pull
 
 # PIP-3: the iwb stage labels the stage watch reads, the labels of the bot
 # issues it watches, and the labels that take an issue out of the watch.
+# `bot:no-code` is iwb's finished answer (no code change to make), so such an issue is not stuck.
 STAGE_LABELS = ('bot:queued', 'bot:planned', 'bot:approved', 'bot:in-progress', 'bot:pr-open', 'bot:blocked',
                 'bot:needs-info')
 STAGE_WATCHED = ('freshness', 'lesson', 'upstream-change')
-STAGE_SKIP = ('bot:needs-kenny', 'bot:stop')
+STAGE_SKIP = ('bot:needs-kenny', 'bot:stop', 'bot:no-code')
 STAGE_KEY = 'stage_watch'  # state["stage_watch"][str(issue number)] = {"since", "commented_at"}
 
 # PIP-4: until one canary issue went through iwb (`pipeline_proven`), at most
@@ -1322,7 +1323,7 @@ class Run:
         """Comment once on, and raise a dwell alert for, each bot issue stuck in one iwb stage (PIP-3).
 
         Watches open bot issues labeled `freshness`, `lesson` or
-        `upstream-change`, except `bot:needs-kenny` and `bot:stop` ones. The
+        `upstream-change`, except `bot:needs-kenny`, `bot:stop` and `bot:no-code` ones. The
         comment is posted once per stuck stage; a later stage change starts
         the watch again. The alert goes through `plan_alerts`, so the Mac
         half sends the ops message (FRS-23).
