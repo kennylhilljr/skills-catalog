@@ -40,7 +40,7 @@
     {
       "name": "ctxd-brief",
       "path": "skills/ctxd-brief",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "owner": "kennylhilljr",
       "targets": [
         "claude",
@@ -49,7 +49,7 @@
       "consumers": "all",
       "last_verified": "2026-11-11",
       "files": {
-        "SKILL.md": "c799755d3d97e7e47624f7ce75686a61a511bfd92d927347a484d51a8dbb8821",
+        "SKILL.md": "2333e67ce0b6cff8e827f3c39932f5471d53c3f66d22f6db7daf0586304bd7ea",
         "evals.json": "14e3af2cccfd0c87152a8fd7b9737e4cc06b91a916b2db82e2e10752453c20aa",
         "evals/fake-ctxd/README.md": "eb1c62595efbb75c19c0da8fb26aa4913f94581d7527f81300bdb425ec5359a8",
         "evals/fake-ctxd/bin/ctxd": "28f38b41937981e8bb20528372597a31e4c9d152b85b00fc58c538102dd1183f"
