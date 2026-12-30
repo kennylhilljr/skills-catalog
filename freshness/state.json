@@ -43,10 +43,10 @@
       "announced": true,
       "clean_runs": [],
       "closed_at": null,
-      "evidence_sha": "a59e84db072b119f2cb156d6faeaa7c37d6de3e9756c456f78cfb9f9c12d9ee8",
+      "evidence_sha": "0f88eac11f0b73d1823f658b23f14b421724186fdd556677626e5e7d6f2dcb29",
       "issue": 353,
       "kind": "eval-canary",
-      "last_comment_at": null,
+      "last_comment_at": "2026-12-30T11:36:17+00:00",
       "last_reminder_at": "2026-12-29T12:24:25+00:00",
       "subject": "zz-canary:codex"
     },
@@ -235,17 +235,17 @@
     }
   },
   "classifier": {
-    "calls": 0,
-    "day": "2026-12-29"
+    "calls": 2,
+    "day": "2026-12-30"
   },
   "cli": {
     "claude": {
-      "checked_at": "2026-12-29T12:24:25Z",
+      "checked_at": "2026-12-30T11:36:17Z",
       "installed": "2.1.358",
       "latest": "2.1.358"
     },
     "codex": {
-      "checked_at": "2026-12-29T12:24:25Z",
+      "checked_at": "2026-12-30T11:36:17Z",
       "installed": "0.178.0",
       "latest": "0.180.0"
     }
@@ -259,7 +259,7 @@
     "backoff": {
       "claude": {
         "hours": 1,
-        "until": "2026-12-29T13:38:27+00:00"
+        "until": "2026-12-30T13:51:03+00:00"
       }
     },
     "partial": {
@@ -1165,7 +1165,7 @@
       }
     },
     "sessions": {
-      "day": "2026-12-29",
+      "day": "2026-12-30",
       "started": {
         "claude": 2,
         "codex": 1
@@ -1207,6 +1207,9 @@
     },
     "07baedb1e10b13dbe2a9e69a7b26774f44061cde6119d35765eb724b77081705": {
       "evidence_sha": "05372cdabe71827d7b7a61cdd7c756539956ab15e958c948060c19e5e59c2522"
+    },
+    "093def74fa6069ef4bf6de7b8732ce4dd1bd6969b6050520cffa0fcb1315d4c4": {
+      "evidence_sha": "0f1f29c54266d536e9976f9134c92a3b41329e1c09887f9190d3617d1c23f5c1"
     },
     "0da10dfde819dabd1fdb9efbb4a36716be4793eb4e59e7725d34148c3ce00c26": {
       "evidence_sha": "7ce40d6c9fbe72dbcdcf3fc6c243d1545962dfc91e2deafce0e50ed06d85c29d"
@@ -1490,6 +1493,9 @@
     "ce3f750ec2e3503a5238f53e4550abe14deef311dae14f9815e9308e656c8122": {
       "evidence_sha": "b4801c2b9e561dddc50063eb68d7fc59a6383524f07ae43290a12b4ea85cfb7f"
     },
+    "d19f91c2ff4a025a835eac2d096fa79c3f9a8e0b8e8421db0e6d9d2be68cf047": {
+      "evidence_sha": "52f0c6865d37686bcf5426640376d30b565a04a23ed0a59c9632b677bdc4f3e9"
+    },
     "d1abfb688db37da38c164d190b0f4e91a1d512ef8a79fe9cff0977f9a012af50": {
       "evidence_sha": "7a69998d42a4bb1d6a48b9bd79d9290220d6e415fdf87dd8aef8486a59680d92"
     },
@@ -1592,17 +1598,17 @@
         "eval-canary": 1,
         "eval-queue": 1
       },
-      "end": "2026-12-29T12:38:37+00:00",
+      "end": "2026-12-30T12:51:07+00:00",
       "last_success": "2026-12-28T17:05:56+00:00",
       "result": "failed",
-      "run_id": "mac-20261229T122424Z",
+      "run_id": "mac-20261230T113616Z",
       "sha": "dbaaff06ebde8a2aec2ee5367296941e9d47d5f3",
-      "start": "2026-12-29T12:24:25+00:00"
+      "start": "2026-12-30T11:36:17+00:00"
     }
   },
   "issues": {
-    "day": "2026-12-29",
-    "opened": 1,
+    "day": "2026-12-30",
+    "opened": 2,
     "storm_issue": null
   },
   "links": {
@@ -1620,31 +1626,12 @@
     }
   },
   "ops": {
-    "day": "2026-12-29",
+    "day": "2026-12-30",
     "digest_sent": false,
-    "dwell_groups": {
-      "freshness-issue-unpicked": {
-        "attend": [],
-        "fp": "2efcdc6d60d0a526b826943f1d299918605854255500dfb96c1c987b7fa52972",
-        "members": {
-          "2efcdc6d60d0a526b826943f1d299918605854255500dfb96c1c987b7fa52972": "reminder",
-          "538930e8745086d616600423ad998519358c6233a3d8775af424a481a66ac088": "announce",
-          "74559f48287ad0c3beb9b1f6a7892b3cfbd2bb700cd537187a51b7980969c301": "reminder",
-          "9b1959547a90441abe904ceaeda2ce5c71e74ffe6492edf01b3f9685f5bb46f2": "reminder",
-          "ffdb7925dfc8866d0dee933f80c56fafd9cfd9d5e6344772c8a98b5471922136": "announce"
-        }
-      },
-      "mac-code-stale": {
-        "attend": [],
-        "fp": "39b3a6c03f567e4550c884be40e34358ef89cc005f82a87f7adab98a128bce29",
-        "members": {
-          "39b3a6c03f567e4550c884be40e34358ef89cc005f82a87f7adab98a128bce29": "announce"
-        }
-      }
-    },
+    "dwell_groups": {},
     "failed": [],
     "pending": [],
-    "sent": 4
+    "sent": 0
   },
   "pr_seen": {},
   "rereview": {
@@ -1656,230 +1643,230 @@
       "actions_ok": true,
       "actions_run": "actions-52587926544",
       "evals_ok": false,
-      "mac_at": "2026-12-29T12:24:25+00:00",
+      "mac_at": "2026-12-30T11:36:17+00:00",
       "mac_hash": "0e5b74f5823f484db5dc22c5bc2895a0bd4ff02bcc3418231d875d7e1a85bc2e",
       "mac_ok": false,
-      "mac_run": "mac-20261229T122424Z"
+      "mac_run": "mac-20261230T113616Z"
     },
     "cross-review": {
       "actions_hash": "ead0d8b8a2e66a67ecba2a0da90f670fe416fa7e6daf3115007e475198d455ad",
       "actions_ok": true,
       "actions_run": "actions-52587926544",
       "evals_ok": false,
-      "mac_at": "2026-12-29T12:24:25+00:00",
+      "mac_at": "2026-12-30T11:36:17+00:00",
       "mac_hash": "29016a571180fcaadafbbec198630f611e0da0f748e1548b81b9979c8bb10f55",
       "mac_ok": false,
-      "mac_run": "mac-20261229T122424Z"
+      "mac_run": "mac-20261230T113616Z"
     },
     "ctxd-brief": {
       "actions_hash": "77b2d7e4195d6995ee2c00654ea4e073f34036ea48fb7f15a0058f03dbc23373",
       "actions_ok": true,
       "actions_run": "actions-52587926544",
       "evals_ok": false,
-      "mac_at": "2026-12-29T12:24:25+00:00",
+      "mac_at": "2026-12-30T11:36:17+00:00",
       "mac_hash": "47c44beec1d3c4a096d54af7955f090ce9749e78144bdb6a60a404e25fceef28",
       "mac_ok": false,
-      "mac_run": "mac-20261229T122424Z"
+      "mac_run": "mac-20261230T113616Z"
     },
     "ears-notation": {
       "actions_hash": "f9a8052a0dafd0f285cf58addbcb90b2c4a0ab007417b38575ce447424546f2e",
       "actions_ok": true,
       "actions_run": "actions-52587926544",
       "evals_ok": false,
-      "mac_at": "2026-12-29T12:24:25+00:00",
+      "mac_at": "2026-12-30T11:36:17+00:00",
       "mac_hash": "f9a8052a0dafd0f285cf58addbcb90b2c4a0ab007417b38575ce447424546f2e",
       "mac_ok": false,
-      "mac_run": "mac-20261229T122424Z"
+      "mac_run": "mac-20261230T113616Z"
     },
     "ecc-operator": {
       "actions_hash": "bc5a54b0843337f6b9d2383586b73ee6e36b439989b412e6a4eb1d44aadc7d39",
       "actions_ok": true,
       "actions_run": "actions-52587926544",
       "evals_ok": false,
-      "mac_at": "2026-12-29T12:24:25+00:00",
+      "mac_at": "2026-12-30T11:36:17+00:00",
       "mac_hash": "bc5a54b0843337f6b9d2383586b73ee6e36b439989b412e6a4eb1d44aadc7d39",
       "mac_ok": false,
-      "mac_run": "mac-20261229T122424Z"
+      "mac_run": "mac-20261230T113616Z"
     },
     "new-agent": {
       "actions_hash": "d44b0e5c3394812374603896240e2f5b3ae2074b8b3af59924993a331b4f5dde",
       "actions_ok": true,
       "actions_run": "actions-52587926544",
       "evals_ok": false,
-      "mac_at": "2026-12-29T12:24:25+00:00",
+      "mac_at": "2026-12-30T11:36:17+00:00",
       "mac_hash": "d44b0e5c3394812374603896240e2f5b3ae2074b8b3af59924993a331b4f5dde",
       "mac_ok": false,
-      "mac_run": "mac-20261229T122424Z"
+      "mac_run": "mac-20261230T113616Z"
     },
     "new-mcp": {
       "actions_hash": "f7da05b86e62892d515a189818a46dc824e286aaf8c4767db80c62eff79ce3a5",
       "actions_ok": true,
       "actions_run": "actions-52587926544",
       "evals_ok": false,
-      "mac_at": "2026-12-29T12:24:25+00:00",
+      "mac_at": "2026-12-30T11:36:17+00:00",
       "mac_hash": "f7da05b86e62892d515a189818a46dc824e286aaf8c4767db80c62eff79ce3a5",
       "mac_ok": false,
-      "mac_run": "mac-20261229T122424Z"
+      "mac_run": "mac-20261230T113616Z"
     },
     "repo-matrix": {
       "actions_hash": "21f5acc5b2310cef44fb4385b3676b8ce542d2334e613aee9767fbfc92e0d799",
       "actions_ok": true,
       "actions_run": "actions-52587926544",
       "evals_ok": false,
-      "mac_at": "2026-12-29T12:24:25+00:00",
+      "mac_at": "2026-12-30T11:36:17+00:00",
       "mac_hash": "21f5acc5b2310cef44fb4385b3676b8ce542d2334e613aee9767fbfc92e0d799",
       "mac_ok": false,
-      "mac_run": "mac-20261229T122424Z"
+      "mac_run": "mac-20261230T113616Z"
     },
     "review-change": {
       "actions_hash": "45bb715f079fe0bc7d7317bef92b8505dab4b98dd2f5996b501bbdabd9b8233c",
       "actions_ok": true,
       "actions_run": "actions-52587926544",
       "evals_ok": false,
-      "mac_at": "2026-12-29T12:24:25+00:00",
+      "mac_at": "2026-12-30T11:36:17+00:00",
       "mac_hash": "45bb715f079fe0bc7d7317bef92b8505dab4b98dd2f5996b501bbdabd9b8233c",
       "mac_ok": false,
-      "mac_run": "mac-20261229T122424Z"
+      "mac_run": "mac-20261230T113616Z"
     },
     "sdd-adopt": {
       "actions_hash": "1284cef960a7b99e60b24fdb83560ca7dea1fb9265a406618e800306286fd3fe",
       "actions_ok": true,
       "actions_run": "actions-52587926544",
       "evals_ok": false,
-      "mac_at": "2026-12-29T12:24:25+00:00",
+      "mac_at": "2026-12-30T11:36:17+00:00",
       "mac_hash": "1284cef960a7b99e60b24fdb83560ca7dea1fb9265a406618e800306286fd3fe",
       "mac_ok": false,
-      "mac_run": "mac-20261229T122424Z"
+      "mac_run": "mac-20261230T113616Z"
     },
     "sdd-clarify": {
       "actions_hash": "2218dea7d26d4f5506d00d368b08d69841c0e605f3d90ee2df26f4f5e6cb915c",
       "actions_ok": true,
       "actions_run": "actions-52587926544",
       "evals_ok": false,
-      "mac_at": "2026-12-29T12:24:25+00:00",
+      "mac_at": "2026-12-30T11:36:17+00:00",
       "mac_hash": "2218dea7d26d4f5506d00d368b08d69841c0e605f3d90ee2df26f4f5e6cb915c",
       "mac_ok": false,
-      "mac_run": "mac-20261229T122424Z"
+      "mac_run": "mac-20261230T113616Z"
     },
     "sdd-hld": {
       "actions_hash": "3ee9b934792b3e92877d5a64506c115817b47e1c8014b7b560fae3a05e6ad287",
       "actions_ok": true,
       "actions_run": "actions-52587926544",
       "evals_ok": false,
-      "mac_at": "2026-12-29T12:24:25+00:00",
+      "mac_at": "2026-12-30T11:36:17+00:00",
       "mac_hash": "3ee9b934792b3e92877d5a64506c115817b47e1c8014b7b560fae3a05e6ad287",
       "mac_ok": false,
-      "mac_run": "mac-20261229T122424Z"
+      "mac_run": "mac-20261230T113616Z"
     },
     "sdd-implement": {
       "actions_hash": "8332d5b94c05b1518bf9cfee4d6dfb774d0b906a235d03f12c12c0b1e91e8738",
       "actions_ok": true,
       "actions_run": "actions-52587926544",
       "evals_ok": false,
-      "mac_at": "2026-12-29T12:24:25+00:00",
+      "mac_at": "2026-12-30T11:36:17+00:00",
       "mac_hash": "8332d5b94c05b1518bf9cfee4d6dfb774d0b906a235d03f12c12c0b1e91e8738",
       "mac_ok": false,
-      "mac_run": "mac-20261229T122424Z"
+      "mac_run": "mac-20261230T113616Z"
     },
     "sdd-intake": {
       "actions_hash": "78fa60cd5719fa34426d0a622141c3d5ba70656ecf7577dcaf6ab0b7313b8306",
       "actions_ok": true,
       "actions_run": "actions-52587926544",
       "evals_ok": false,
-      "mac_at": "2026-12-29T12:24:25+00:00",
+      "mac_at": "2026-12-30T11:36:17+00:00",
       "mac_hash": "78fa60cd5719fa34426d0a622141c3d5ba70656ecf7577dcaf6ab0b7313b8306",
       "mac_ok": false,
-      "mac_run": "mac-20261229T122424Z"
+      "mac_run": "mac-20261230T113616Z"
     },
     "sdd-lld": {
       "actions_hash": "3cd43e6eb34c98b7da200e7c6c9a5487db822e6ef6d3f1a5dbad80802f8a1497",
       "actions_ok": true,
       "actions_run": "actions-52587926544",
       "evals_ok": false,
-      "mac_at": "2026-12-29T12:24:25+00:00",
+      "mac_at": "2026-12-30T11:36:17+00:00",
       "mac_hash": "3cd43e6eb34c98b7da200e7c6c9a5487db822e6ef6d3f1a5dbad80802f8a1497",
       "mac_ok": false,
-      "mac_run": "mac-20261229T122424Z"
+      "mac_run": "mac-20261230T113616Z"
     },
     "sdd-spec": {
       "actions_hash": "b276bf73cf36482bf90db62c2013918677f9cd54cae574f8f23b0868e960f899",
       "actions_ok": true,
       "actions_run": "actions-52587926544",
       "evals_ok": false,
-      "mac_at": "2026-12-29T12:24:25+00:00",
+      "mac_at": "2026-12-30T11:36:17+00:00",
       "mac_hash": "b276bf73cf36482bf90db62c2013918677f9cd54cae574f8f23b0868e960f899",
       "mac_ok": false,
-      "mac_run": "mac-20261229T122424Z"
+      "mac_run": "mac-20261230T113616Z"
     },
     "sdd-tasks": {
       "actions_hash": "64f53cf5a25ffed3bccc6c0b5d222a89a9538a3fef4694360b68ec809bf6d1f0",
       "actions_ok": true,
       "actions_run": "actions-52587926544",
       "evals_ok": false,
-      "mac_at": "2026-12-29T12:24:25+00:00",
+      "mac_at": "2026-12-30T11:36:17+00:00",
       "mac_hash": "64f53cf5a25ffed3bccc6c0b5d222a89a9538a3fef4694360b68ec809bf6d1f0",
       "mac_ok": false,
-      "mac_run": "mac-20261229T122424Z"
+      "mac_run": "mac-20261230T113616Z"
     },
     "sdd-triage": {
       "actions_hash": "e1c86cdde374e4eccf05fcb444626a5d644c8b06502d1d9a15996ab6b0299f85",
       "actions_ok": true,
       "actions_run": "actions-52587926544",
       "evals_ok": false,
-      "mac_at": "2026-12-29T12:24:25+00:00",
+      "mac_at": "2026-12-30T11:36:17+00:00",
       "mac_hash": "e1c86cdde374e4eccf05fcb444626a5d644c8b06502d1d9a15996ab6b0299f85",
       "mac_ok": false,
-      "mac_run": "mac-20261229T122424Z"
+      "mac_run": "mac-20261230T113616Z"
     },
     "sdd-verify": {
       "actions_hash": "55613d881aac7de8aea113e5480478c82d3e28cd0516174f9d2ec3e147103686",
       "actions_ok": true,
       "actions_run": "actions-52587926544",
       "evals_ok": false,
-      "mac_at": "2026-12-29T12:24:25+00:00",
+      "mac_at": "2026-12-30T11:36:17+00:00",
       "mac_hash": "55613d881aac7de8aea113e5480478c82d3e28cd0516174f9d2ec3e147103686",
       "mac_ok": false,
-      "mac_run": "mac-20261229T122424Z"
+      "mac_run": "mac-20261230T113616Z"
     },
     "security-review": {
       "actions_hash": "69219ddb4fae2909e98bd041d3a98d60d1df2f2018e1d7362e4132709dee53d8",
       "actions_ok": true,
       "actions_run": "actions-52587926544",
       "evals_ok": false,
-      "mac_at": "2026-12-29T12:24:25+00:00",
+      "mac_at": "2026-12-30T11:36:17+00:00",
       "mac_hash": "69219ddb4fae2909e98bd041d3a98d60d1df2f2018e1d7362e4132709dee53d8",
       "mac_ok": false,
-      "mac_run": "mac-20261229T122424Z"
+      "mac_run": "mac-20261230T113616Z"
     },
     "simplify-change": {
       "actions_hash": "fac3aa16b4837a729351fee007197f7903dd0aff6b65792883ee9e62f98b034a",
       "actions_ok": true,
       "actions_run": "actions-52587926544",
       "evals_ok": false,
-      "mac_at": "2026-12-29T12:24:25+00:00",
+      "mac_at": "2026-12-30T11:36:17+00:00",
       "mac_hash": "fac3aa16b4837a729351fee007197f7903dd0aff6b65792883ee9e62f98b034a",
       "mac_ok": false,
-      "mac_run": "mac-20261229T122424Z"
+      "mac_run": "mac-20261230T113616Z"
     },
     "verify-change": {
       "actions_hash": "93531497ac3d45880d09bd7554d23eab7ab78e022d250cf1987d0757c4d9ab6b",
       "actions_ok": true,
       "actions_run": "actions-52587926544",
       "evals_ok": false,
-      "mac_at": "2026-12-29T12:24:25+00:00",
+      "mac_at": "2026-12-30T11:36:17+00:00",
       "mac_hash": "93531497ac3d45880d09bd7554d23eab7ab78e022d250cf1987d0757c4d9ab6b",
       "mac_ok": false,
-      "mac_run": "mac-20261229T122424Z"
+      "mac_run": "mac-20261230T113616Z"
     },
     "zz-canary": {
       "actions_hash": "89ba9581110566b11ae794b2aa34d6a5638ca842037c7ac244cd2c1d98910c7c",
       "actions_ok": false,
       "actions_run": "actions-52587926544",
       "evals_ok": false,
-      "mac_at": "2026-12-29T12:24:25+00:00",
+      "mac_at": "2026-12-30T11:36:17+00:00",
       "mac_hash": "89ba9581110566b11ae794b2aa34d6a5638ca842037c7ac244cd2c1d98910c7c",
       "mac_ok": false,
-      "mac_run": "mac-20261229T122424Z"
+      "mac_run": "mac-20261230T113616Z"
     }
   },
   "sources": {
@@ -2058,24 +2045,5 @@
       "since": "2026-12-23T12:16:55+00:00"
     }
   },
-  "upstream_pending": {
-    "093def74fa6069ef4bf6de7b8732ce4dd1bd6969b6050520cffa0fcb1315d4c4": {
-      "evidence": "--- fastmcp-pypi (stored)\n+++ fastmcp-pypi (fetched)\n@@ -1,3 +1,4 @@\n-latest: 4.2.11\n+latest: 4.2.12\n+4.2.12\n 4.2.11\n 4.2.11a1 (pre-release)\n@@ -49,4 +50,5 @@\n 4.0.0a2 (pre-release)\n 4.0.0a1 (pre-release)\n+3.4.18\n 3.4.17\n 3.4.16",
-      "file": null,
-      "fix": null,
-      "kind": "upstream-change",
-      "line": null,
-      "skill": "fastmcp-pypi",
-      "subject": "fastmcp-pypi:3d153d6a9010074ac64ca8a439ff99dcc01f92570e5b236ff126bae74e054ccc"
-    },
-    "d19f91c2ff4a025a835eac2d096fa79c3f9a8e0b8e8421db0e6d9d2be68cf047": {
-      "evidence": "--- claude-code-plugins-manifest (stored)\n+++ claude-code-plugins-manifest (fetched)\n@@ -204,6 +204,4 @@\n * **Existence**: a path that doesn't exist doesn't load, and the `/plugin` **Errors** tab shows `<component> path not found: <path>`. `claude plugin validate` reports the error `Path not found`\n \n-For `outputStyles`, `lspServers`, `monitors`, and `themes` paths, the `claude plugin validate` check requires Claude Code v2.1.283 or later.\n-\n ### How each key combines with its default location\n ",
-      "file": null,
-      "fix": null,
-      "kind": "upstream-change",
-      "line": null,
-      "skill": "claude-code-plugins-manifest",
-      "subject": "claude-code-plugins-manifest:9bc95c0bebad2869cbb3d3bfaaf3afb2cff9753066c2827aba5546520f854937"
-    }
-  }
+  "upstream_pending": {}
 }
