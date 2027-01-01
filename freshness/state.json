@@ -43,11 +43,11 @@
       "announced": true,
       "clean_runs": [],
       "closed_at": null,
-      "evidence_sha": "0f88eac11f0b73d1823f658b23f14b421724186fdd556677626e5e7d6f2dcb29",
+      "evidence_sha": "aa627e76014d3d5437a100fc22a781dab1d89b2475a3ec99644c36300c795fef",
       "issue": 353,
       "kind": "eval-canary",
-      "last_comment_at": "2026-12-30T11:36:17+00:00",
-      "last_reminder_at": "2026-12-31T11:30:06+00:00",
+      "last_comment_at": "2027-01-01T11:30:06+00:00",
+      "last_reminder_at": "2027-01-01T11:30:06+00:00",
       "subject": "zz-canary:codex"
     },
     "2efcdc6d60d0a526b826943f1d299918605854255500dfb96c1c987b7fa52972": {
@@ -59,7 +59,7 @@
       "issue": 334,
       "kind": "dwell",
       "last_comment_at": "2026-12-31T18:32:39+00:00",
-      "last_reminder_at": "2026-12-31T11:30:06+00:00",
+      "last_reminder_at": "2027-01-01T11:30:06+00:00",
       "subject": "freshness-issue-unpicked:305"
     },
     "331dc60b71c93534125161d2c9f375cfe256f521936a479d4c7729eed16fafa4": {
@@ -94,7 +94,7 @@
       "issue": 342,
       "kind": "dwell",
       "last_comment_at": "2026-12-31T18:32:39+00:00",
-      "last_reminder_at": "2026-12-31T11:30:06+00:00",
+      "last_reminder_at": "2027-01-01T11:30:06+00:00",
       "subject": "mac-code-stale:mac"
     },
     "538930e8745086d616600423ad998519358c6233a3d8775af424a481a66ac088": {
@@ -106,7 +106,7 @@
       "issue": 341,
       "kind": "dwell",
       "last_comment_at": "2026-12-31T18:32:39+00:00",
-      "last_reminder_at": "2026-12-31T11:30:06+00:00",
+      "last_reminder_at": "2027-01-01T11:30:06+00:00",
       "subject": "freshness-issue-unpicked:313"
     },
     "74559f48287ad0c3beb9b1f6a7892b3cfbd2bb700cd537187a51b7980969c301": {
@@ -118,7 +118,7 @@
       "issue": 340,
       "kind": "dwell",
       "last_comment_at": "2026-12-31T18:32:39+00:00",
-      "last_reminder_at": "2026-12-31T11:30:06+00:00",
+      "last_reminder_at": "2027-01-01T11:30:06+00:00",
       "subject": "freshness-issue-unpicked:315"
     },
     "9ada5e9c0d59bc756fda894eec0537f5c8b0cb470e3bc2ddcc8f2b8eaaffdacf": {
@@ -141,7 +141,7 @@
       "issue": 299,
       "kind": "dwell",
       "last_comment_at": "2026-12-31T18:32:39+00:00",
-      "last_reminder_at": "2026-12-31T11:30:06+00:00",
+      "last_reminder_at": "2027-01-01T11:30:06+00:00",
       "subject": "freshness-issue-unpicked:277"
     },
     "ab2cc3b2c7dc3e7e852f9eeed6a0246c56b1d3dd217fb85e875a4270bc22b887": {
@@ -152,7 +152,7 @@
       "issue": 325,
       "kind": "eval-queue",
       "last_comment_at": "2026-12-28T11:37:29+00:00",
-      "last_reminder_at": "2026-12-31T11:30:06+00:00",
+      "last_reminder_at": "2027-01-01T11:30:06+00:00",
       "subject": "queue"
     },
     "ad585da67e2e85a47ebf90e6534edbb60f379c3b6ca0cc2b65421003e0c98385": {
@@ -175,7 +175,7 @@
       "issue": 357,
       "kind": "heartbeat-mac",
       "last_comment_at": "2026-12-31T18:32:39+00:00",
-      "last_reminder_at": "2026-12-31T11:30:06+00:00",
+      "last_reminder_at": "2027-01-01T11:30:06+00:00",
       "subject": "mac-job:mac"
     },
     "cfa605a097cf88bc52a4a603df336f56995309c37306ca68ab0dcddfd0c4eff2": {
@@ -223,7 +223,7 @@
       "issue": 335,
       "kind": "dwell",
       "last_comment_at": "2026-12-31T18:32:39+00:00",
-      "last_reminder_at": "2026-12-31T11:30:06+00:00",
+      "last_reminder_at": "2027-01-01T11:30:06+00:00",
       "subject": "freshness-issue-unpicked:303"
     }
   },
@@ -237,12 +237,12 @@
   },
   "cli": {
     "claude": {
-      "checked_at": "2026-12-31T11:30:06Z",
+      "checked_at": "2027-01-01T11:30:06Z",
       "installed": "2.1.358",
       "latest": "2.1.358"
     },
     "codex": {
-      "checked_at": "2026-12-31T11:30:06Z",
+      "checked_at": "2027-01-01T11:30:06Z",
       "installed": "0.178.0",
       "latest": "0.180.0"
     }
@@ -256,7 +256,7 @@
     "backoff": {
       "claude": {
         "hours": 1,
-        "until": "2026-12-31T12:33:31+00:00"
+        "until": "2027-01-01T12:30:33+00:00"
       }
     },
     "partial": {
@@ -1245,9 +1245,9 @@
       }
     },
     "sessions": {
-      "day": "2026-12-31",
+      "day": "2027-01-01",
       "started": {
-        "claude": 16,
+        "claude": 2,
         "codex": 1
       }
     },
@@ -1678,16 +1678,16 @@
         "eval-canary": 1,
         "eval-queue": 1
       },
-      "end": "2026-12-31T11:33:41+00:00",
+      "end": "2027-01-01T11:30:43+00:00",
       "last_success": "2026-12-28T17:05:56+00:00",
       "result": "failed",
-      "run_id": "mac-20261231T113005Z",
+      "run_id": "mac-20270101T113005Z",
       "sha": "dbaaff06ebde8a2aec2ee5367296941e9d47d5f3",
-      "start": "2026-12-31T11:30:06+00:00"
+      "start": "2027-01-01T11:30:06+00:00"
     }
   },
   "issues": {
-    "day": "2026-12-31",
+    "day": "2027-01-01",
     "opened": 0,
     "storm_issue": null
   },
@@ -1706,7 +1706,7 @@
     }
   },
   "ops": {
-    "day": "2026-12-31",
+    "day": "2027-01-01",
     "digest_sent": false,
     "dwell_groups": {
       "freshness-issue-unpicked": {
@@ -1731,7 +1731,7 @@
         "attend": [],
         "fp": "c6f50388c7a74f170105a149a975e968e59c2b6c05e425ee541e693f9320a639",
         "members": {
-          "c6f50388c7a74f170105a149a975e968e59c2b6c05e425ee541e693f9320a639": "announce"
+          "c6f50388c7a74f170105a149a975e968e59c2b6c05e425ee541e693f9320a639": "reminder"
         }
       }
     },
@@ -1749,230 +1749,230 @@
       "actions_ok": true,
       "actions_run": "actions-53017640245",
       "evals_ok": false,
-      "mac_at": "2026-12-31T11:30:06+00:00",
+      "mac_at": "2027-01-01T11:30:06+00:00",
       "mac_hash": "0e5b74f5823f484db5dc22c5bc2895a0bd4ff02bcc3418231d875d7e1a85bc2e",
       "mac_ok": false,
-      "mac_run": "mac-20261231T113005Z"
+      "mac_run": "mac-20270101T113005Z"
     },
     "cross-review": {
       "actions_hash": "ead0d8b8a2e66a67ecba2a0da90f670fe416fa7e6daf3115007e475198d455ad",
       "actions_ok": true,
       "actions_run": "actions-53017640245",
       "evals_ok": false,
-      "mac_at": "2026-12-31T11:30:06+00:00",
+      "mac_at": "2027-01-01T11:30:06+00:00",
       "mac_hash": "29016a571180fcaadafbbec198630f611e0da0f748e1548b81b9979c8bb10f55",
       "mac_ok": false,
-      "mac_run": "mac-20261231T113005Z"
+      "mac_run": "mac-20270101T113005Z"
     },
     "ctxd-brief": {
       "actions_hash": "77b2d7e4195d6995ee2c00654ea4e073f34036ea48fb7f15a0058f03dbc23373",
       "actions_ok": true,
       "actions_run": "actions-53017640245",
       "evals_ok": false,
-      "mac_at": "2026-12-31T11:30:06+00:00",
+      "mac_at": "2027-01-01T11:30:06+00:00",
       "mac_hash": "47c44beec1d3c4a096d54af7955f090ce9749e78144bdb6a60a404e25fceef28",
       "mac_ok": false,
-      "mac_run": "mac-20261231T113005Z"
+      "mac_run": "mac-20270101T113005Z"
     },
     "ears-notation": {
       "actions_hash": "f9a8052a0dafd0f285cf58addbcb90b2c4a0ab007417b38575ce447424546f2e",
       "actions_ok": true,
       "actions_run": "actions-53017640245",
       "evals_ok": false,
-      "mac_at": "2026-12-31T11:30:06+00:00",
+      "mac_at": "2027-01-01T11:30:06+00:00",
       "mac_hash": "f9a8052a0dafd0f285cf58addbcb90b2c4a0ab007417b38575ce447424546f2e",
       "mac_ok": false,
-      "mac_run": "mac-20261231T113005Z"
+      "mac_run": "mac-20270101T113005Z"
     },
     "ecc-operator": {
       "actions_hash": "bc5a54b0843337f6b9d2383586b73ee6e36b439989b412e6a4eb1d44aadc7d39",
       "actions_ok": true,
       "actions_run": "actions-53017640245",
       "evals_ok": false,
-      "mac_at": "2026-12-31T11:30:06+00:00",
+      "mac_at": "2027-01-01T11:30:06+00:00",
       "mac_hash": "bc5a54b0843337f6b9d2383586b73ee6e36b439989b412e6a4eb1d44aadc7d39",
       "mac_ok": false,
-      "mac_run": "mac-20261231T113005Z"
+      "mac_run": "mac-20270101T113005Z"
     },
     "new-agent": {
       "actions_hash": "d44b0e5c3394812374603896240e2f5b3ae2074b8b3af59924993a331b4f5dde",
       "actions_ok": true,
       "actions_run": "actions-53017640245",
       "evals_ok": false,
-      "mac_at": "2026-12-31T11:30:06+00:00",
+      "mac_at": "2027-01-01T11:30:06+00:00",
       "mac_hash": "d44b0e5c3394812374603896240e2f5b3ae2074b8b3af59924993a331b4f5dde",
       "mac_ok": false,
-      "mac_run": "mac-20261231T113005Z"
+      "mac_run": "mac-20270101T113005Z"
     },
     "new-mcp": {
       "actions_hash": "f7da05b86e62892d515a189818a46dc824e286aaf8c4767db80c62eff79ce3a5",
       "actions_ok": true,
       "actions_run": "actions-53017640245",
       "evals_ok": false,
-      "mac_at": "2026-12-31T11:30:06+00:00",
+      "mac_at": "2027-01-01T11:30:06+00:00",
       "mac_hash": "f7da05b86e62892d515a189818a46dc824e286aaf8c4767db80c62eff79ce3a5",
       "mac_ok": false,
-      "mac_run": "mac-20261231T113005Z"
+      "mac_run": "mac-20270101T113005Z"
     },
     "repo-matrix": {
       "actions_hash": "21f5acc5b2310cef44fb4385b3676b8ce542d2334e613aee9767fbfc92e0d799",
       "actions_ok": true,
       "actions_run": "actions-53017640245",
       "evals_ok": false,
-      "mac_at": "2026-12-31T11:30:06+00:00",
+      "mac_at": "2027-01-01T11:30:06+00:00",
       "mac_hash": "21f5acc5b2310cef44fb4385b3676b8ce542d2334e613aee9767fbfc92e0d799",
       "mac_ok": false,
-      "mac_run": "mac-20261231T113005Z"
+      "mac_run": "mac-20270101T113005Z"
     },
     "review-change": {
       "actions_hash": "45bb715f079fe0bc7d7317bef92b8505dab4b98dd2f5996b501bbdabd9b8233c",
       "actions_ok": true,
       "actions_run": "actions-53017640245",
       "evals_ok": false,
-      "mac_at": "2026-12-31T11:30:06+00:00",
+      "mac_at": "2027-01-01T11:30:06+00:00",
       "mac_hash": "45bb715f079fe0bc7d7317bef92b8505dab4b98dd2f5996b501bbdabd9b8233c",
       "mac_ok": false,
-      "mac_run": "mac-20261231T113005Z"
+      "mac_run": "mac-20270101T113005Z"
     },
     "sdd-adopt": {
       "actions_hash": "1284cef960a7b99e60b24fdb83560ca7dea1fb9265a406618e800306286fd3fe",
       "actions_ok": true,
       "actions_run": "actions-53017640245",
       "evals_ok": false,
-      "mac_at": "2026-12-31T11:30:06+00:00",
+      "mac_at": "2027-01-01T11:30:06+00:00",
       "mac_hash": "1284cef960a7b99e60b24fdb83560ca7dea1fb9265a406618e800306286fd3fe",
       "mac_ok": false,
-      "mac_run": "mac-20261231T113005Z"
+      "mac_run": "mac-20270101T113005Z"
     },
     "sdd-clarify": {
       "actions_hash": "2218dea7d26d4f5506d00d368b08d69841c0e605f3d90ee2df26f4f5e6cb915c",
       "actions_ok": true,
       "actions_run": "actions-53017640245",
       "evals_ok": false,
-      "mac_at": "2026-12-31T11:30:06+00:00",
+      "mac_at": "2027-01-01T11:30:06+00:00",
       "mac_hash": "2218dea7d26d4f5506d00d368b08d69841c0e605f3d90ee2df26f4f5e6cb915c",
       "mac_ok": false,
-      "mac_run": "mac-20261231T113005Z"
+      "mac_run": "mac-20270101T113005Z"
     },
     "sdd-hld": {
       "actions_hash": "3ee9b934792b3e92877d5a64506c115817b47e1c8014b7b560fae3a05e6ad287",
       "actions_ok": true,
       "actions_run": "actions-53017640245",
       "evals_ok": false,
-      "mac_at": "2026-12-31T11:30:06+00:00",
+      "mac_at": "2027-01-01T11:30:06+00:00",
       "mac_hash": "3ee9b934792b3e92877d5a64506c115817b47e1c8014b7b560fae3a05e6ad287",
       "mac_ok": false,
-      "mac_run": "mac-20261231T113005Z"
+      "mac_run": "mac-20270101T113005Z"
     },
     "sdd-implement": {
       "actions_hash": "8332d5b94c05b1518bf9cfee4d6dfb774d0b906a235d03f12c12c0b1e91e8738",
       "actions_ok": true,
       "actions_run": "actions-53017640245",
       "evals_ok": false,
-      "mac_at": "2026-12-31T11:30:06+00:00",
+      "mac_at": "2027-01-01T11:30:06+00:00",
       "mac_hash": "8332d5b94c05b1518bf9cfee4d6dfb774d0b906a235d03f12c12c0b1e91e8738",
       "mac_ok": false,
-      "mac_run": "mac-20261231T113005Z"
+      "mac_run": "mac-20270101T113005Z"
     },
     "sdd-intake": {
       "actions_hash": "78fa60cd5719fa34426d0a622141c3d5ba70656ecf7577dcaf6ab0b7313b8306",
       "actions_ok": true,
       "actions_run": "actions-53017640245",
       "evals_ok": false,
-      "mac_at": "2026-12-31T11:30:06+00:00",
+      "mac_at": "2027-01-01T11:30:06+00:00",
       "mac_hash": "78fa60cd5719fa34426d0a622141c3d5ba70656ecf7577dcaf6ab0b7313b8306",
       "mac_ok": false,
-      "mac_run": "mac-20261231T113005Z"
+      "mac_run": "mac-20270101T113005Z"
     },
     "sdd-lld": {
       "actions_hash": "3cd43e6eb34c98b7da200e7c6c9a5487db822e6ef6d3f1a5dbad80802f8a1497",
       "actions_ok": true,
       "actions_run": "actions-53017640245",
       "evals_ok": false,
-      "mac_at": "2026-12-31T11:30:06+00:00",
+      "mac_at": "2027-01-01T11:30:06+00:00",
       "mac_hash": "3cd43e6eb34c98b7da200e7c6c9a5487db822e6ef6d3f1a5dbad80802f8a1497",
       "mac_ok": false,
-      "mac_run": "mac-20261231T113005Z"
+      "mac_run": "mac-20270101T113005Z"
     },
     "sdd-spec": {
       "actions_hash": "b276bf73cf36482bf90db62c2013918677f9cd54cae574f8f23b0868e960f899",
       "actions_ok": true,
       "actions_run": "actions-53017640245",
       "evals_ok": false,
-      "mac_at": "2026-12-31T11:30:06+00:00",
+      "mac_at": "2027-01-01T11:30:06+00:00",
       "mac_hash": "b276bf73cf36482bf90db62c2013918677f9cd54cae574f8f23b0868e960f899",
       "mac_ok": false,
-      "mac_run": "mac-20261231T113005Z"
+      "mac_run": "mac-20270101T113005Z"
     },
     "sdd-tasks": {
       "actions_hash": "64f53cf5a25ffed3bccc6c0b5d222a89a9538a3fef4694360b68ec809bf6d1f0",
       "actions_ok": true,
       "actions_run": "actions-53017640245",
       "evals_ok": false,
-      "mac_at": "2026-12-31T11:30:06+00:00",
+      "mac_at": "2027-01-01T11:30:06+00:00",
       "mac_hash": "64f53cf5a25ffed3bccc6c0b5d222a89a9538a3fef4694360b68ec809bf6d1f0",
       "mac_ok": false,
-      "mac_run": "mac-20261231T113005Z"
+      "mac_run": "mac-20270101T113005Z"
     },
     "sdd-triage": {
       "actions_hash": "e1c86cdde374e4eccf05fcb444626a5d644c8b06502d1d9a15996ab6b0299f85",
       "actions_ok": true,
       "actions_run": "actions-53017640245",
       "evals_ok": false,
-      "mac_at": "2026-12-31T11:30:06+00:00",
+      "mac_at": "2027-01-01T11:30:06+00:00",
       "mac_hash": "e1c86cdde374e4eccf05fcb444626a5d644c8b06502d1d9a15996ab6b0299f85",
       "mac_ok": false,
-      "mac_run": "mac-20261231T113005Z"
+      "mac_run": "mac-20270101T113005Z"
     },
     "sdd-verify": {
       "actions_hash": "55613d881aac7de8aea113e5480478c82d3e28cd0516174f9d2ec3e147103686",
       "actions_ok": true,
       "actions_run": "actions-53017640245",
       "evals_ok": false,
-      "mac_at": "2026-12-31T11:30:06+00:00",
+      "mac_at": "2027-01-01T11:30:06+00:00",
       "mac_hash": "55613d881aac7de8aea113e5480478c82d3e28cd0516174f9d2ec3e147103686",
       "mac_ok": false,
-      "mac_run": "mac-20261231T113005Z"
+      "mac_run": "mac-20270101T113005Z"
     },
     "security-review": {
       "actions_hash": "69219ddb4fae2909e98bd041d3a98d60d1df2f2018e1d7362e4132709dee53d8",
       "actions_ok": true,
       "actions_run": "actions-53017640245",
       "evals_ok": false,
-      "mac_at": "2026-12-31T11:30:06+00:00",
+      "mac_at": "2027-01-01T11:30:06+00:00",
       "mac_hash": "69219ddb4fae2909e98bd041d3a98d60d1df2f2018e1d7362e4132709dee53d8",
       "mac_ok": false,
-      "mac_run": "mac-20261231T113005Z"
+      "mac_run": "mac-20270101T113005Z"
     },
     "simplify-change": {
       "actions_hash": "fac3aa16b4837a729351fee007197f7903dd0aff6b65792883ee9e62f98b034a",
       "actions_ok": true,
       "actions_run": "actions-53017640245",
       "evals_ok": false,
-      "mac_at": "2026-12-31T11:30:06+00:00",
+      "mac_at": "2027-01-01T11:30:06+00:00",
       "mac_hash": "fac3aa16b4837a729351fee007197f7903dd0aff6b65792883ee9e62f98b034a",
       "mac_ok": false,
-      "mac_run": "mac-20261231T113005Z"
+      "mac_run": "mac-20270101T113005Z"
     },
     "verify-change": {
       "actions_hash": "93531497ac3d45880d09bd7554d23eab7ab78e022d250cf1987d0757c4d9ab6b",
       "actions_ok": true,
       "actions_run": "actions-53017640245",
       "evals_ok": false,
-      "mac_at": "2026-12-31T11:30:06+00:00",
+      "mac_at": "2027-01-01T11:30:06+00:00",
       "mac_hash": "93531497ac3d45880d09bd7554d23eab7ab78e022d250cf1987d0757c4d9ab6b",
       "mac_ok": false,
-      "mac_run": "mac-20261231T113005Z"
+      "mac_run": "mac-20270101T113005Z"
     },
     "zz-canary": {
       "actions_hash": "89ba9581110566b11ae794b2aa34d6a5638ca842037c7ac244cd2c1d98910c7c",
       "actions_ok": false,
       "actions_run": "actions-53017640245",
       "evals_ok": false,
-      "mac_at": "2026-12-31T11:30:06+00:00",
+      "mac_at": "2027-01-01T11:30:06+00:00",
       "mac_hash": "89ba9581110566b11ae794b2aa34d6a5638ca842037c7ac244cd2c1d98910c7c",
       "mac_ok": false,
-      "mac_run": "mac-20261231T113005Z"
+      "mac_run": "mac-20270101T113005Z"
     }
   },
   "sources": {
